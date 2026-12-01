@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback, useEffect } from 'react'
 import { useSearch } from '@/stores/searchStore'
-import { useNavigate, useSearch as useRouterSearch } from '@tanstack/react-router'
+import { useNavigate, useLocation, useSearch as useRouterSearch } from '@tanstack/react-router'
 import { useImageProxy } from '@/hooks/use-image-proxy'
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area'
 import {
@@ -17,6 +17,7 @@ import { Categoria, Producto } from '../services'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { useAuth } from '@/stores/authStore'
 
 const getStockDisponible = (producto: Producto) =>
   Array.isArray(producto.stock_de_productos)
@@ -43,6 +44,7 @@ export default function Home() {
   // Selector de categoría activo (sincronizado con search param `categoria`)
   const routerSearch = useRouterSearch({ strict: false }) as { categoria?: string }
   const navigate = useNavigate()
+  const location = useLocation()
   const focusedCategory = routerSearch?.categoria ?? null
   const setFocusedCategory = useCallback(
     (id: string | null) => {
@@ -51,6 +53,22 @@ export default function Home() {
     [navigate]
   )
   const isMobile = useIsMobile()
+  const { isAuthenticated } = useAuth()
+
+  // Redirección dinámica a la URL default configurada por el admin
+  useEffect(() => {
+    if (!configuracion?.redirect_landing_url) return
+
+    // Usuario autenticado nunca debe aterrizar en /sign-in
+    const finalTarget =
+      isAuthenticated && configuracion.redirect_landing_url === '/sign-in'
+        ? '/'
+        : configuracion.redirect_landing_url
+
+    if (location.pathname !== finalTarget) {
+      navigate({ to: finalTarget, replace: true })
+    }
+  }, [configuracion?.redirect_landing_url, isAuthenticated, location.pathname, navigate])
 
   const categoriasResumenData = categoriasResumen || []
 

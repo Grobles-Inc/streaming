@@ -56,10 +56,13 @@ export default function Home() {
   const { isAuthenticated } = useAuth()
 
   // Redirección dinámica a la URL default configurada por el admin.
-  // Solo aplica a usuarios no autenticados al entrar a la web app.
+  // Solo aplica a usuarios no autenticados al entrar por la raíz '/'.
+  // Es permisiva: no interrumpe navegaciones explícitas (ej. clic en "Iniciar Sesión").
   useEffect(() => {
     if (isAuthenticated) return
     if (!configuracion?.redirect_landing_url) return
+    // Solo redirige cuando el usuario está en la ruta de entrada raíz.
+    if (location.pathname !== '/') return
 
     if (location.pathname !== configuracion.redirect_landing_url) {
       navigate({ to: configuracion.redirect_landing_url, replace: true })

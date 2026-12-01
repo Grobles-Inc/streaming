@@ -8,7 +8,6 @@ import { AppSidebar } from '@/components/layout/app-sidebar'
 import { BottomTabs } from '@/components/layout/bottom-tabs'
 import { getBottomTabs } from '@/components/layout/data/sidebar-data'
 import { type UserRole } from '@/components/layout/types'
-import { useRedirectLanding } from '@/hooks/use-redirect-landing'
 import SkipToMain from '@/components/skip-to-main'
 
 interface Props {
@@ -24,9 +23,6 @@ export function AuthenticatedLayout({ children }: Props) {
   if (!isAuthenticated) {
     return <Navigate to='/sign-in' />
   }
-
-  // Redirigir a la URL default configurada por el admin (solo al entrar al layout)
-  useRedirectLanding(true)
 
   return (
     <SearchProvider>

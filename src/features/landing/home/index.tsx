@@ -55,18 +55,14 @@ export default function Home() {
   const isMobile = useIsMobile()
   const { isAuthenticated } = useAuth()
 
-  // Redirección dinámica a la URL default configurada por el admin
+  // Redirección dinámica a la URL default configurada por el admin.
+  // Solo aplica a usuarios no autenticados al entrar a la web app.
   useEffect(() => {
+    if (isAuthenticated) return
     if (!configuracion?.redirect_landing_url) return
 
-    // Usuario autenticado nunca debe aterrizar en /sign-in
-    const finalTarget =
-      isAuthenticated && configuracion.redirect_landing_url === '/sign-in'
-        ? '/'
-        : configuracion.redirect_landing_url
-
-    if (location.pathname !== finalTarget) {
-      navigate({ to: finalTarget, replace: true })
+    if (location.pathname !== configuracion.redirect_landing_url) {
+      navigate({ to: configuracion.redirect_landing_url, replace: true })
     }
   }, [configuracion?.redirect_landing_url, isAuthenticated, location.pathname, navigate])
 

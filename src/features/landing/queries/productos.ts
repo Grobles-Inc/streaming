@@ -46,10 +46,17 @@ export const useProductosPublicadosByCategoria = (categoriaId: string | null) =>
   })
 }
 
-export const useStockProductosIds = (productoId: number) => {
+export const useStockProductosIds = (
+  productoId: number,
+  enabled = true,
+) => {
   return useQuery({
     queryKey: ['stock-productos-ids', productoId],
     queryFn: () => stockProductosService.getStockProductosIds(productoId),
+    // Sin `enabled` el hook se disparaba una vez por cada tarjeta del catálogo
+    // (N+1). Ahora solo consulta cuando el modal de compra está abierto.
+    enabled: enabled && !!productoId,
+    staleTime: 1000 * 60,
   })
 }
 

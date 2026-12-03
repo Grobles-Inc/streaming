@@ -1,8 +1,19 @@
+/** Ruta de la miniatura: hermano del original con sufijo `-thumb`. */
+function getThumbPath(filePath) {
+  const slash = filePath.lastIndexOf('/');
+  const directory = slash === -1 ? '' : filePath.slice(0, slash + 1);
+  const name = slash === -1 ? filePath : filePath.slice(slash + 1);
+  const dot = name.lastIndexOf('.');
+  const base = dot > 0 ? name.slice(0, dot) : name;
+  const extension = dot > 0 ? name.slice(dot) : '';
+  return `${directory}${base}-thumb${extension}`;
+}
+
 export async function handler(event) {
   try {
-    // Extraer el path de la imagen desde la URL
+    // Extraer el path de la imagen desde la URL (sin query string)
     const imagePath = event.path.replace('/.netlify/functions/image-proxy/', '');
-    
+
     // Validar que el path no esté vacío
     if (!imagePath) {
       return {
@@ -20,11 +31,20 @@ export async function handler(event) {
       };
     }
 
-    const imageUrl = `https://${supabaseProjectId}.supabase.co/storage/v1/object/public/${imagePath}`;
+    const baseUrl = `https://${supabaseProjectId}.supabase.co/storage/v1/object/public/`;
+    const variant = event.queryStringParameters?.v;
 
-    // Descargar la imagen desde Supabase
-    const response = await fetch(imageUrl);
-    
+    const fetchImage = (path) => fetch(`${baseUrl}${path}`);
+
+    // Las imágenes antiguas no tienen miniatura: caer al original.
+    let response = await fetchImage(
+      variant === 'thumb' ? getThumbPath(imagePath) : imagePath,
+    );
+
+    if (!response.ok && variant === 'thumb') {
+      response = await fetchImage(imagePath);
+    }
+
     if (!response.ok) {
       return {
         statusCode: response.status,

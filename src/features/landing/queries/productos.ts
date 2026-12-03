@@ -6,6 +6,7 @@ export const useProductos = () => {
   return useQuery({
     queryKey: ['productos-publicados'],
     queryFn: () => productosService.getProductosPublicados(),
+    staleTime: 1000 * 60 * 5, // 5 minutes
   })
 }
 
@@ -22,6 +23,7 @@ export const useProductoById = (id: string) => {
     queryKey: ['productos', id],
     queryFn: () => productosService.getProductoById(id),
     enabled: !!id,
+    staleTime: 1000 * 60 * 5, // 5 minutes
   })
 }
 
@@ -30,6 +32,7 @@ export const useProductosByCategoria = (categoriaId: string) => {
     queryKey: ['productos', categoriaId],
     queryFn: () => productosService.getProductosByCategoria(categoriaId),
     enabled: !!categoriaId,
+    staleTime: 1000 * 60 * 5, // 5 minutes
   })
 }
 
@@ -39,13 +42,21 @@ export const useProductosPublicadosByCategoria = (categoriaId: string | null) =>
     queryFn: () =>
       productosService.getProductosPublicadosByCategoria(categoriaId as string),
     enabled: !!categoriaId,
+    staleTime: 1000 * 60 * 5, // 5 minutes
   })
 }
 
-export const useStockProductosIds = (productoId: number) => {
+export const useStockProductosIds = (
+  productoId: number,
+  enabled = true,
+) => {
   return useQuery({
     queryKey: ['stock-productos-ids', productoId],
     queryFn: () => stockProductosService.getStockProductosIds(productoId),
+    // Sin `enabled` el hook se disparaba una vez por cada tarjeta del catálogo
+    // (N+1). Ahora solo consulta cuando el modal de compra está abierto.
+    enabled: enabled && !!productoId,
+    staleTime: 1000 * 60,
   })
 }
 

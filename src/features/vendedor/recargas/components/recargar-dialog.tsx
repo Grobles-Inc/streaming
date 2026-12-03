@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Form } from '@/components/ui/form'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { getProxiedImageUrl } from '@/hooks/use-image-proxy'
 import { RecargaMessage } from '@/lib/whatsapp'
 import { asBinanceInfo, asYapeInfo, DEFAULT_BINANCE_INFO, DEFAULT_YAPE_INFO } from '@/lib/recarga-info'
 import { useAuth } from '@/stores/authStore'
@@ -135,7 +136,7 @@ export function RecargarDialog() {
           </DialogHeader>
           {methodModal === 'yape' && (
             <div className='flex flex-col items-center gap-4'>
-              <img src={qrSrc} alt="Yape" className='md:size-52 size-28 object-contain' />
+              <img src={getProxiedImageUrl(qrSrc)} alt="Yape" className='md:size-52 size-28 object-contain' />
               <div className='flex flex-col gap-1 text-center'>
                 <p className="text-xs">
                   <strong className='text-base'>{yapeInfo.yape_number}</strong>
@@ -152,7 +153,7 @@ export function RecargarDialog() {
           {methodModal === 'binance' && (
             <div className='flex flex-col items-center gap-4'>
               {binanceInfo.qr_url && (
-                <img src={binanceInfo.qr_url} alt="Binance" className='md:size-52 size-28 object-contain' />
+                <img src={getProxiedImageUrl(binanceInfo.qr_url)} alt="Binance" className='md:size-52 size-28 object-contain' />
               )}
               <div className='flex flex-col gap-2 text-sm text-center'>
                 <p className="font-bold">Binance</p>

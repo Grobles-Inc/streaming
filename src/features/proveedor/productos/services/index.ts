@@ -931,90 +931,17 @@ export const establecerFechaExpiracionInicial = async (productoId: number): Prom
 }
 
 /**
- * Verifica y actualiza automáticamente productos vencidos a estado "borrador"
- * Esta función se ejecuta automáticamente al cargar productos
- */
-export const verificarYActualizarProductosVencidos = async (
-  proveedorId: string
-): Promise<{ productosActualizados: number; error?: string }> => {
-  
-  try {
-    const ahora = new Date().toISOString()
-    
-    // 1. Buscar productos publicados que ya vencieron
-    const { data: productosVencidos, error: errorBusqueda } = await supabase
-      .from('productos')
-      .select('id, nombre, fecha_expiracion')
-      .eq('proveedor_id', proveedorId)
-      .eq('estado', 'publicado')
-      .not('fecha_expiracion', 'is', null)
-      .lt('fecha_expiracion', ahora)
-
-    if (errorBusqueda) {
-      console.error('Error al buscar productos vencidos:', errorBusqueda)
-      return { productosActualizados: 0, error: errorBusqueda.message }
-    }
-
-    if (!productosVencidos || productosVencidos.length === 0) {
-      return { productosActualizados: 0 }
-    }
-
-    // 2. Actualizar productos vencidos a estado "borrador"
-    const idsProductosVencidos = productosVencidos.map(p => p.id)
-    
-    const { data: productosActualizados, error: errorActualizacion } = await supabase
-      .from('productos')
-      .update({ 
-        estado: 'borrador',
-        updated_at: new Date().toISOString()
-      })
-      .in('id', idsProductosVencidos)
-      .select('id, nombre')
-
-    if (errorActualizacion) {
-      console.error('Error al actualizar productos vencidos:', errorActualizacion)
-      return { productosActualizados: 0, error: errorActualizacion.message }
-    }
-
-    const cantidadActualizada = productosActualizados?.length || 0
-
-    return { productosActualizados: cantidadActualizada }
-  } catch (error) {
-    console.error('Error en verificarYActualizarProductosVencidos:', error)
-    return { 
-      productosActualizados: 0, 
-      error: error instanceof Error ? error.message : 'Error desconocido' 
-    }
-  }
-}
-
-/**
- * Obtiene productos con verificación automática de vencimiento
- * Esta función reemplaza getProductosByProveedorId para incluir verificación automática
+ * Obtiene los productos del proveedor.
+ *
+ * Antes hacía el barrido de vencimientos (SELECT + UPDATE) en cada lectura.
+ * Ahora ese barrido corre en el servidor
+ * (netlify/functions/despublicar-productos-vencidos.js) y esta función queda
+ * como alias para no romper los imports existentes.
  */
 export const getProductosByProveedorConVerificacion = async (
   proveedorId: string
 ): Promise<(Producto & { categorias?: Categoria })[]> => {
-  try {
-    // 1. Primero verificar y actualizar productos vencidos
-    const resultadoVerificacion = await verificarYActualizarProductosVencidos(proveedorId)
-    
-    if (resultadoVerificacion.error) {
-      console.warn('Error en verificación de vencimientos:', resultadoVerificacion.error)
-      // Continuar con la carga normal aunque haya error en verificación
-    }
-
-    if (resultadoVerificacion.productosActualizados > 0) {
-      console.log(`${resultadoVerificacion.productosActualizados} productos despublicados automáticamente`)
-    }
-
-    // 2. Cargar productos con datos actualizados
-    return await getProductosByProveedorId(proveedorId)
-  } catch (error) {
-    console.error('Error en getProductosByProveedorConVerificacion:', error)
-    // Fallback: cargar productos sin verificación
-    return await getProductosByProveedorId(proveedorId)
-  }
+  return await getProductosByProveedorId(proveedorId)
 }
 
 // 🆕 Función utilitaria para verificar el estado de un stock producto después de un reembolso

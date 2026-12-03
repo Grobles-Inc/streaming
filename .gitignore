@@ -16,6 +16,9 @@ dist-ssr
 
 src/routeTree.gen.ts
 
+# Rollback CSV de scripts/optimize-product-images.ts
+scripts/.out
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

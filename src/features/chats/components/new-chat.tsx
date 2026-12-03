@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { ChatUser } from '../data/chat-types'
+import { getProxiedImageUrl } from '@/hooks/use-image-proxy'
 
 type User = Omit<ChatUser, 'messages'>
 
@@ -89,8 +90,10 @@ export function NewChat({ users, onOpenChange, open }: Props) {
                   >
                     <div className='flex items-center gap-2'>
                       <img
-                        src={user.profile || '/placeholder.svg'}
+                        src={getProxiedImageUrl(user.profile, 'thumb') || '/placeholder.svg'}
                         alt={user.username}
+                        loading='lazy'
+                        decoding='async'
                         className='h-8 w-8 rounded-full'
                       />
                       <div className='flex flex-col'>

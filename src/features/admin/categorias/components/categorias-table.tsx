@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { CustomEmpty } from '@/components/custom-empty'
+import { getProxiedImageUrl } from '@/hooks/use-image-proxy'
 import { IconEye, IconEdit, IconTrash, IconMenu2 } from '@tabler/icons-react'
 import { FolderOpen } from 'lucide-react'
 import type { Categoria } from '../data/types'
@@ -70,8 +71,10 @@ export function CategoriasTable({
                     </DialogTrigger>
                     <DialogContent>
                       <img
-                        src={categoria.imagen_url}
+                        src={getProxiedImageUrl(categoria.imagen_url, 'thumb')}
                         alt={categoria.nombre}
+                        loading="lazy"
+                        decoding="async"
                         className="max-w-xs max-h-80 mx-auto"
                       />
                     </DialogContent>

@@ -931,12 +931,17 @@ export type Database = {
         }
         Returns: Json
       }
+      apply_image_url_updates: { Args: { p_updates: Json }; Returns: number }
       costo_cartel_proveedor: {
         Args: { p_dias: number; p_proveedor_id: string; p_tipo: string }
         Returns: number
       }
       delete_imap_config: { Args: { p_compra_id: number }; Returns: undefined }
       delete_user_smart: { Args: { p_user_id: string }; Returns: Json }
+      despublicar_productos_vencidos: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       get_balance_contable: { Args: Record<PropertyKey, never>; Returns: Json }
       get_compras_admin: {
         Args: {
@@ -1136,6 +1141,10 @@ export type Database = {
           updated_at: string
           usuario_id: string
         }[]
+      }
+      jsonb_array_replace: {
+        Args: { p_array: Json; p_new: string; p_old: string }
+        Returns: Json
       }
       marcar_cuenta_actualizada_revisada: {
         Args: { p_compra_id: number }

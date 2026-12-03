@@ -24,6 +24,9 @@ const getStockDisponible = (producto: Producto) =>
     ? producto.stock_de_productos.length
     : 0
 
+/** Productos que se montan inicialmente; el resto se carga con el botón. */
+const PAGE_SIZE = 24
+
 export default function Home() {
   const { getProxiedImageUrl } = useImageProxy()
   const { searchInput, setSearchInput } = useSearch()
@@ -114,6 +117,18 @@ export default function Home() {
     )
   }, [productos, focusedCategory, productosCategoria, searchInput])
 
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+
+  // Al cambiar de categoría o búsqueda, volver a mostrar solo la primera tanda.
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE)
+  }, [focusedCategory, searchInput])
+
+  const productosVisibles = useMemo(
+    () => productosFiltrados.slice(0, visibleCount),
+    [productosFiltrados, visibleCount]
+  )
+
   // Auto-rotar carrusel de banners
   useEffect(() => {
     if (bannerImages.length <= 1) return
@@ -163,8 +178,10 @@ export default function Home() {
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <img
-                      src={getProxiedImageUrl(categoria.imagen_url)}
+                      src={getProxiedImageUrl(categoria.imagen_url, 'thumb')}
                       alt={categoria.nombre}
+                      loading='lazy'
+                      decoding='async'
                       className='size-16'
                     />
                   </TooltipTrigger>
@@ -240,8 +257,8 @@ export default function Home() {
                   className='bg-muted h-64 w-full animate-pulse rounded-lg'
                 />
               ))
-            ) : productosFiltrados.length > 0 ? (
-              productosFiltrados.map((producto) => (
+            ) : productosVisibles.length > 0 ? (
+              productosVisibles.map((producto) => (
                 <ProductoCard key={producto.id} producto={producto} />
               ))
             ) : (
@@ -256,6 +273,17 @@ export default function Home() {
               </div>
             )}
           </div>
+
+          {productosVisibles.length < productosFiltrados.length && (
+            <div className='flex justify-center pt-2'>
+              <Button
+                variant='outline'
+                onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+              >
+                Cargar más ({productosFiltrados.length - productosVisibles.length})
+              </Button>
+            </div>
+          )}
 
           {/* Soporte por WhatsApp */}
           <div className='mt-12 flex flex-col items-center justify-center gap-3 text-center'>

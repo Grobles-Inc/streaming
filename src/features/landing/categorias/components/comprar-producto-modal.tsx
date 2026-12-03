@@ -68,7 +68,7 @@ export default function ComprarProductoModal({
     useRegistrarCompra()
   const { data: billetera } = useBilleteraByUsuario(user?.id || '0')
   const { data: configuracion } = useConfiguracionSistema()
-  const { data: stockProductosIds } = useStockProductosIds(productoId)
+  const { data: stockProductosIds } = useStockProductosIds(productoId, open)
 
   // Una key por apertura del modal. Si el submit falla, se reutiliza para que
   // el reintento sea idempotente; si el modal se cierra/abre, se renueva.
@@ -118,7 +118,16 @@ export default function ComprarProductoModal({
       return
     }
     if (!producto?.proveedor_id || !producto?.id) return
-    if (!stockProductosIds || stockProductosIds.length === 0) {
+
+    // La tarjeta ya deriva la disponibilidad del payload (evita abrir el modal
+    // de un producto agotado). Si la consulta del modal ya trajo datos, esa es
+    // la fuente más fresca; si no, se usa el array del producto.
+    const stockEnPayload = Array.isArray(producto.stock_de_productos)
+      ? producto.stock_de_productos.length
+      : 0
+    const stockDisponible = stockProductosIds?.length ?? stockEnPayload
+
+    if (stockDisponible === 0) {
       toast.error('No hay stock disponible', { duration: 3000 })
       return
     }

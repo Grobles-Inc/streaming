@@ -32,6 +32,7 @@ import { Categoria } from '../services'
 import { useAuth } from '@/stores/authStore'
 import { AlertCircleIcon, ImageIcon, LoaderIcon, UploadIcon, WalletIcon, XIcon } from "lucide-react"
 import { useFileUpload } from "@/hooks/use-file-upload"
+import { getProxiedImageUrl } from '@/hooks/use-image-proxy'
 import { SupabaseStorageService } from '@/lib/supabase'
 import { useBilleteraByUsuario } from '@/features/proveedor/billetera/queries'
 import { toast } from 'sonner'
@@ -354,8 +355,10 @@ export function ProductoFormDialog({
                               ) : field.value ? (
                                 <div className="absolute inset-0 flex items-center justify-center p-4">
                                   <img
-                                    src={field.value}
+                                    src={getProxiedImageUrl(field.value)}
                                     alt="Imagen del producto"
+                                    loading="lazy"
+                                    decoding="async"
                                     className="mx-auto max-h-full rounded object-contain"
                                   />
                                 </div>

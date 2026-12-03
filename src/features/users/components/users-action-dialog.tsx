@@ -43,12 +43,12 @@ const formSchema = z
   })
   .refine((data) => {
     // Solo requerir password para usuarios nuevos
-    if (!data.isEdit && (!data.password || data.password.length < 6)) {
+    if (!data.isEdit && (!data.password || data.password.length < 4)) {
       return false
     }
     return true
   }, {
-    message: "La contraseña debe tener al menos 6 caracteres para usuarios nuevos.",
+    message: "La contraseña debe tener al menos 4 caracteres para usuarios nuevos.",
     path: ["password"], // Esto indica qué campo mostrar el error
   })
 type UserForm = z.infer<typeof formSchema>

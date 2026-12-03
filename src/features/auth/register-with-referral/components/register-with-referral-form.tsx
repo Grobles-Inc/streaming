@@ -55,7 +55,7 @@ const registerWithReferralSchema = z
     password: z
       .string()
       .min(1, { message: 'La contraseña es requerida' })
-      .min(8, { message: 'La contraseña debe tener al menos 8 caracteres' }),
+      .min(4, { message: 'La contraseña debe tener al menos 4 caracteres' }),
     confirmPassword: z.string(),
     // Campos bloqueados que vienen del link
     codigoReferido: z.string(),

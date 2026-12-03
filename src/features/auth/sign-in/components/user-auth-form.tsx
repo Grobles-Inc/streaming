@@ -64,8 +64,8 @@ const formSchema = z.object({
     .min(1, {
       message: 'Por favor, ingrese su contraseña',
     })
-    .min(7, {
-      message: 'La contraseña debe tener al menos 7 caracteres',
+    .min(4, {
+      message: 'La contraseña debe tener al menos 4 caracteres',
     }),
   remember: z.boolean(),
 })

@@ -10,7 +10,7 @@ export const useProductosByProveedor = (proveedorId: string) => {
     queryKey: ['productos', 'proveedor', proveedorId],
     queryFn: () => productosService.getProductosByProveedorConVerificacion(proveedorId),
     enabled: !!proveedorId,
-    staleTime: 1000 * 30, // 30 segundos - para verificar vencimientos frecuentemente
+    staleTime: 1000 * 60 * 5, // 5 minutos
   })
 }
 
@@ -305,35 +305,6 @@ export const useRenovarProducto = () => {
     },
   })
 }
-
-// === HOOKS PARA VERIFICACIÓN DE VENCIMIENTOS ===
-
-export const useVerificarProductosVencidos = () => {
-  const queryClient = useQueryClient()
-  
-  return useMutation({
-    mutationFn: (proveedorId: string) => 
-      productosService.verificarYActualizarProductosVencidos(proveedorId),
-    onSuccess: (result) => {
-      queryClient.invalidateQueries({ queryKey: ['productos'] })
-      
-      if (result.productosActualizados > 0) {
-        toast.success(
-          `${result.productosActualizados} producto(s) vencido(s) despublicado(s) automáticamente`,
-          { duration: 5000 }
-        )
-      }
-      
-      if (result.error) {
-        toast.error(`Error en verificación: ${result.error}`)
-      }
-    },
-    onError: (error: Error) => {
-      console.error('❌ Error al verificar productos vencidos:', error)
-      toast.error(error.message || 'Error al verificar productos vencidos')
-    },
-  })
-} 
 
 // 🆕 Hook para verificar el estado de un stock después de un reembolso
 export const useVerificarEstadoStockDespuesReembolso = (stockProductoId: number) => {

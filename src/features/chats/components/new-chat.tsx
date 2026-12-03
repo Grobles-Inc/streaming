@@ -90,7 +90,7 @@ export function NewChat({ users, onOpenChange, open }: Props) {
                   >
                     <div className='flex items-center gap-2'>
                       <img
-                        src={getProxiedImageUrl(user.profile) || '/placeholder.svg'}
+                        src={getProxiedImageUrl(user.profile, 'thumb') || '/placeholder.svg'}
                         alt={user.username}
                         loading='lazy'
                         decoding='async'

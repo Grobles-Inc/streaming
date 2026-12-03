@@ -86,7 +86,7 @@ function SortableRow({ categoria, onEdit, onDelete, onMoveToFirst, onMoveToLast,
             </DialogTrigger>
             <DialogContent>
               <img
-                src={getProxiedImageUrl(categoria.imagen_url)}
+                src={getProxiedImageUrl(categoria.imagen_url, 'thumb')}
                 alt={categoria.nombre}
                 loading="lazy"
                 decoding="async"

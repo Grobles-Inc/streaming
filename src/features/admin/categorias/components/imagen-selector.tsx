@@ -127,7 +127,7 @@ export function ImagenSelector({
           <div className="relative">
             <div className="w-full aspect-square max-w-xs mx-auto border-2 border-gray-200 rounded-lg overflow-hidden bg-gray-50">
               <img
-                src={getProxiedImageUrl(imagenSeleccionada)}
+                src={getProxiedImageUrl(imagenSeleccionada, 'thumb')}
                 alt="Imagen de categoría"
                 loading="lazy"
                 decoding="async"

@@ -101,7 +101,7 @@ export function ProductosPorCategoria({
                       </DialogTrigger>
                       <DialogContent>
                         <img
-                          src={getProxiedImageUrl(producto.imagen_url)}
+                          src={getProxiedImageUrl(producto.imagen_url, 'thumb')}
                           alt={producto.nombre}
                           loading="lazy"
                           decoding="async"

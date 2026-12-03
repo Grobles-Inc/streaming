@@ -32,8 +32,10 @@ export default function ProductoCard({ producto }: { producto: Producto }) {
         <div className='relative flex flex-col items-center'>
           {/* Product Image using getProxiedImageUrl */}
           <img
-            src={getProxiedImageUrl(producto.imagen_url)}
-                        alt={producto.nombre}
+            src={getProxiedImageUrl(producto.imagen_url, 'thumb')}
+            alt={producto.nombre}
+            loading='lazy'
+            decoding='async'
             className='h-32 w-full md:h-42 object-contain'
           />
         </div>

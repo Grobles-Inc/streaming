@@ -78,7 +78,7 @@ export const useVerificarSaldoSuficiente = (
     queryKey: ['verificar-saldo', proveedorId, tipo, dias],
     queryFn: () => productosService.verificarSaldoSuficiente(proveedorId, tipo, dias),
     enabled: !!proveedorId,
-    refetchInterval: 30000, // Refrescar cada 30 segundos
+    staleTime: 60 * 1000, // 1 minuto; las mutaciones invalidan esta query
   })
 }
 

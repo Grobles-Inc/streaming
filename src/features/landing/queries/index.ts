@@ -35,6 +35,7 @@ export const useProductosByCategoria = (categoriaId: string) => {
     queryKey: ['productos', categoriaId],
     queryFn: () => productosService.getProductosByCategoria(categoriaId),
     enabled: !!categoriaId,
+    staleTime: 1000 * 60 * 5, // 5 minutes
   })
 }
 
@@ -56,6 +57,7 @@ export const useConfiguracionSistema = () => {
   return useQuery({
     queryKey: ['configuracion-sistema'],
     queryFn: () => landingService.getConfiguracionActual(),
+    staleTime: 1000 * 60 * 5, // 5 minutes
   })
 }
 

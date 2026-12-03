@@ -1,7 +1,11 @@
-import { Suspense } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { IconDatabaseOff } from '@tabler/icons-react'
+import { Button } from '@/components/ui/button'
 import { useProductosByCategoria } from '../../queries'
 import ProductoCard from './producto-card'
+
+/** Productos que se montan inicialmente; el resto se carga con el botón. */
+const PAGE_SIZE = 24
 
 function ProductsLoading() {
   return (
@@ -36,6 +40,12 @@ function ProductsLoading() {
 
 function ProductsContent({ categoriaId }: { categoriaId: string }) {
   const { data: productos, isLoading } = useProductosByCategoria(categoriaId)
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+
+  // Al cambiar de categoría, volver a mostrar solo la primera tanda.
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE)
+  }, [categoriaId])
 
   if (isLoading) {
     return <ProductsLoading />
@@ -53,12 +63,28 @@ function ProductsContent({ categoriaId }: { categoriaId: string }) {
     )
   }
 
+  const productosVisibles = productos?.slice(0, visibleCount) ?? []
+  const totalProductos = productos?.length ?? 0
+
   return (
-    <div className='grid grid-cols-2 gap-2 pt-4 md:grid-cols-4 md:gap-4 lg:grid-cols-4'>
-      {productos?.map((producto) => (
-        <ProductoCard key={producto.id} producto={producto} />
-      ))}
-    </div>
+    <>
+      <div className='grid grid-cols-2 gap-2 pt-4 md:grid-cols-4 md:gap-4 lg:grid-cols-4'>
+        {productosVisibles.map((producto) => (
+          <ProductoCard key={producto.id} producto={producto} />
+        ))}
+      </div>
+
+      {totalProductos > visibleCount && (
+        <div className='flex justify-center pt-4'>
+          <Button
+            variant='outline'
+            onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+          >
+            Cargar más ({totalProductos - visibleCount})
+          </Button>
+        </div>
+      )}
+    </>
   )
 }
 

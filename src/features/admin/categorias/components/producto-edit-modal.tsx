@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
+import { getProxiedImageUrl } from '@/hooks/use-image-proxy'
 import { IconLoader2, IconUpload, IconX } from '@tabler/icons-react'
 import { CategoriasService } from '../services'
 import { useCategorias, useProveedores } from '../queries'
@@ -302,8 +303,10 @@ export function ProductoEditModal({ producto, open, onClose, onUpdate }: Product
               {formData.imagen_url && (
                 <div className="mt-2">
                   <img
-                    src={formData.imagen_url}
+                    src={getProxiedImageUrl(formData.imagen_url)}
                     alt="Preview"
+                    loading="lazy"
+                    decoding="async"
                     className="w-20 h-20 object-cover rounded border"
                     onError={(e) => {
                       e.currentTarget.style.display = 'none'

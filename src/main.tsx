@@ -45,7 +45,7 @@ const queryClient = new QueryClient({
         )
       },
       refetchOnWindowFocus: import.meta.env.PROD,
-      staleTime: 10 * 1000, // 10s
+      staleTime: 60 * 1000, // 60s
     },
     mutations: {
       onError: (error) => {

@@ -6,6 +6,7 @@ import {
   IconLoader2
 } from '@tabler/icons-react'
 import { uploadImageToSupabase } from '../services/imagen.service'
+import { getProxiedImageUrl } from '@/hooks/use-image-proxy'
 import { toast } from 'sonner'
 interface ImagenSelectorProps {
   imagenSeleccionada: string
@@ -126,8 +127,10 @@ export function ImagenSelector({
           <div className="relative">
             <div className="w-full aspect-square max-w-xs mx-auto border-2 border-gray-200 rounded-lg overflow-hidden bg-gray-50">
               <img
-                src={imagenSeleccionada}
+                src={getProxiedImageUrl(imagenSeleccionada)}
                 alt="Imagen de categoría"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
                 onError={(e) => {
                   const target = e.target as HTMLImageElement

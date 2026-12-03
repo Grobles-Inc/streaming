@@ -19,6 +19,7 @@ import { PurgaContableCard } from './components/purga-contable-card'
 import { DEFAULT_CONVERSION } from '@/lib/conversion'
 import { DEFAULT_BINANCE_INFO, DEFAULT_YAPE_INFO } from '@/lib/recarga-info'
 import { SupabaseStorageService } from '@/lib/supabase'
+import { getProxiedImageUrl } from '@/hooks/use-image-proxy'
 import YapeQRImage from '@/assets/YapeQR.jpg'
 
 const REDIRECT_LANDING_OPTIONS = [
@@ -481,7 +482,7 @@ export default function ConfiguracionSistemaPage() {
               <div className="space-y-2">
                 <label className="text-sm font-medium">QR de Yape</label>
                 {qrUrl && (
-                  <img src={qrUrl} alt="QR Yape" className="h-40 w-40 object-contain border rounded" />
+                  <img src={getProxiedImageUrl(qrUrl)} alt="QR Yape" loading="lazy" decoding="async" className="h-40 w-40 object-contain border rounded" />
                 )}
                 {!qrUrl && (
                   <img src={YapeQRImage} alt="QR Yape por defecto" className="h-40 w-40 object-contain border rounded opacity-70" />
@@ -537,7 +538,7 @@ export default function ConfiguracionSistemaPage() {
               <div className="space-y-2">
                 <label className="text-sm font-medium">QR de Binance</label>
                 {binanceQrUrl && (
-                  <img src={binanceQrUrl} alt="QR Binance" className="h-40 w-40 object-contain border rounded" />
+                  <img src={getProxiedImageUrl(binanceQrUrl)} alt="QR Binance" loading="lazy" decoding="async" className="h-40 w-40 object-contain border rounded" />
                 )}
                 {!binanceQrUrl && (
                   <p className="text-xs text-muted-foreground">Sin QR configurado</p>
@@ -567,7 +568,7 @@ export default function ConfiguracionSistemaPage() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {bannerImages.map((url) => (
                   <div key={url} className="relative border rounded overflow-hidden">
-                    <img src={url} alt="Banner" className="h-32 w-full object-contain" />
+                    <img src={getProxiedImageUrl(url)} alt="Banner" loading="lazy" decoding="async" className="h-32 w-full object-contain" />
                     <Button
                       type="button"
                       variant="destructive"
@@ -651,7 +652,7 @@ export default function ConfiguracionSistemaPage() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {promotionsImages.map((url) => (
                   <div key={url} className="relative border rounded overflow-hidden">
-                    <img src={url} alt="Promoción" className="h-32 w-full object-contain" />
+                    <img src={getProxiedImageUrl(url)} alt="Promoción" loading="lazy" decoding="async" className="h-32 w-full object-contain" />
                     <Button
                       type="button"
                       variant="destructive"

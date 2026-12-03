@@ -122,7 +122,7 @@ export function createProductosColumns(
         return (
           <div className="flex items-center space-x-3 max-w-[300px]">
             <Avatar className="h-10 w-10">
-              <AvatarImage src={getProxiedImageUrl(producto.imagenUrl)} alt={producto.nombre} />
+              <AvatarImage src={getProxiedImageUrl(producto.imagenUrl, 'thumb')} alt={producto.nombre} />
               <AvatarFallback>
                 <IconPackage className="h-4 w-4" />
               </AvatarFallback>

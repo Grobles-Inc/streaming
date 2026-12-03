@@ -6,6 +6,7 @@ export const useProductos = () => {
   return useQuery({
     queryKey: ['productos-publicados'],
     queryFn: () => productosService.getProductosPublicados(),
+    staleTime: 1000 * 60 * 5, // 5 minutes
   })
 }
 
@@ -22,6 +23,7 @@ export const useProductoById = (id: string) => {
     queryKey: ['productos', id],
     queryFn: () => productosService.getProductoById(id),
     enabled: !!id,
+    staleTime: 1000 * 60 * 5, // 5 minutes
   })
 }
 
@@ -30,6 +32,7 @@ export const useProductosByCategoria = (categoriaId: string) => {
     queryKey: ['productos', categoriaId],
     queryFn: () => productosService.getProductosByCategoria(categoriaId),
     enabled: !!categoriaId,
+    staleTime: 1000 * 60 * 5, // 5 minutes
   })
 }
 
@@ -39,6 +42,7 @@ export const useProductosPublicadosByCategoria = (categoriaId: string | null) =>
     queryFn: () =>
       productosService.getProductosPublicadosByCategoria(categoriaId as string),
     enabled: !!categoriaId,
+    staleTime: 1000 * 60 * 5, // 5 minutes
   })
 }
 

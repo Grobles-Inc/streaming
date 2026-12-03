@@ -17,6 +17,7 @@ import {
   IconLoader2
 } from '@tabler/icons-react'
 import { SupabaseStorageService } from '@/lib/supabase'
+import { getProxiedImageUrl } from '@/hooks/use-image-proxy'
 import { useAuthStore } from '@/stores/authStore'
 import { toast } from 'sonner'
 
@@ -247,8 +248,10 @@ export function ProductoImagenSelector({
       <Label>Imagen del producto</Label>
       <div className="relative group">
         <img
-          src={imagenSeleccionada}
+          src={getProxiedImageUrl(imagenSeleccionada)}
           alt="Imagen del producto"
+          loading="lazy"
+          decoding="async"
           className="w-full h-48 object-cover rounded-lg border"
           onError={() => {
             console.error('Error al cargar imagen:', imagenSeleccionada)

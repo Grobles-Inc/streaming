@@ -9,6 +9,20 @@ export type { Producto }
 export type ProductoInsert = Database['public']['Tables']['productos']['Insert']
 export type ProductoUpdate = Database['public']['Tables']['productos']['Update']
 
+/**
+ * La verificación de vencimientos hace SELECT + UPDATE. Se ejecuta como máximo
+ * una vez cada 5 minutos por sesión para no repetirla en cada lectura.
+ */
+const EXPIRY_CHECK_INTERVAL_MS = 5 * 60 * 1000
+let lastExpiryCheckAt = 0
+
+function shouldCheckExpirations(): boolean {
+  const now = Date.now()
+  if (now - lastExpiryCheckAt < EXPIRY_CHECK_INTERVAL_MS) return false
+  lastExpiryCheckAt = now
+  return true
+}
+
 
 
 export const getProductosPublicadosByCategoria = async (
@@ -19,11 +33,17 @@ export const getProductosPublicadosByCategoria = async (
 
 export const getProductosByCategoria = async (categoriaId: string): Promise<Producto[]> => {
   try {
-    // 1. Primero verificar y actualizar productos vencidos
-    const resultadoVerificacion = await verificarYActualizarTodosLosProductosVencidos()
-    
-    if (resultadoVerificacion.error) {
-      console.warn('Error en verificación de vencimientos:', resultadoVerificacion.error)
+    // 1. Verificar vencimientos (máximo una vez cada 5 minutos por sesión)
+    if (shouldCheckExpirations()) {
+      const resultadoVerificacion =
+        await verificarYActualizarTodosLosProductosVencidos()
+
+      if (resultadoVerificacion.error) {
+        console.warn(
+          'Error en verificación de vencimientos:',
+          resultadoVerificacion.error
+        )
+      }
     }
 
     // 2. Consultar productos por categoría (incluye publicados y ocultos)
@@ -94,14 +114,16 @@ export const getProductos = async (): Promise<Producto[]> => {
 // Get productos publicados (landing, sin paginación)
 export const getProductosPublicados = async (): Promise<Producto[]> => {
   try {
-    const resultadoVerificacion =
-      await verificarYActualizarTodosLosProductosVencidos()
+    if (shouldCheckExpirations()) {
+      const resultadoVerificacion =
+        await verificarYActualizarTodosLosProductosVencidos()
 
-    if (resultadoVerificacion.error) {
-      console.warn(
-        'Error en verificación de vencimientos:',
-        resultadoVerificacion.error
-      )
+      if (resultadoVerificacion.error) {
+        console.warn(
+          'Error en verificación de vencimientos:',
+          resultadoVerificacion.error
+        )
+      }
     }
 
     const { data, error } = await supabase

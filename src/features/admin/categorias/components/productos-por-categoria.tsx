@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { CustomEmpty } from '@/components/custom-empty'
+import { getProxiedImageUrl } from '@/hooks/use-image-proxy'
 import { IconEye, IconTrash, IconMenu2 } from '@tabler/icons-react'
 import { Package } from 'lucide-react'
 import { CategoriasService } from '../services'
@@ -100,8 +101,10 @@ export function ProductosPorCategoria({
                       </DialogTrigger>
                       <DialogContent>
                         <img
-                          src={producto.imagen_url}
+                          src={getProxiedImageUrl(producto.imagen_url)}
                           alt={producto.nombre}
+                          loading="lazy"
+                          decoding="async"
                           className="max-w-xs max-h-80 mx-auto"
                         />
                       </DialogContent>

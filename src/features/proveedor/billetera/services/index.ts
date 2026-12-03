@@ -407,46 +407,78 @@ export const getHistorialReembolsos = async (proveedorId: string) => {
   }
 }
 
-// Get historial completo (recargas + retiros + compras del proveedor + renovaciones + renovaciones pedidos + reembolsos)
+// Get historial completo mediante RPC de movimientos de billetera
 export const getHistorialCompleto = async (usuarioId: string) => {
-  const [recargas, retiros, compras, gastosPublicacion, renovaciones, renovacionesPedidos, reembolsos] = await Promise.all([
-    getHistorialTransacciones(usuarioId),
-    getHistorialRetiros(usuarioId),
-    getHistorialCompras(usuarioId),
-    getHistorialGastosPublicacion(usuarioId),
-    getHistorialRenovaciones(usuarioId),
-    getHistorialRenovacionesPedidos(usuarioId),
-    getHistorialReembolsos(usuarioId)
-  ])
+  if (!usuarioId?.trim()) {
+    const error = new Error('Usuario requerido') as Error & { code: '22004' }
+    error.code = '22004'
+    throw error
+  }
 
-  // Combinar y marcar el tipo
-  const recargasConTipo = recargas.map(r => ({ ...r, tipo: 'recarga' as const }))
-  const retirosConTipo = retiros.map(r => ({ ...r, tipo: 'retiro' as const }))
-  const comprasConTipo = compras.map(c => ({ 
-    ...c, 
-    tipo: 'compra' as const,
-    monto: c.precio,
-    estado: c.estado || 'completado'
-  }))
+  type MovimientosRpcArgs = Omit<
+    Database['public']['Functions']['get_movimientos_billetera']['Args'],
+    'p_tipo' | 'p_subtipo' | 'p_estado' | 'p_fecha_desde' | 'p_fecha_hasta'
+  > & {
+    p_tipo: string | null
+    p_subtipo: string | null
+    p_estado: string | null
+    p_fecha_desde: string | null
+    p_fecha_hasta: string | null
+  }
 
-  const gastosPublicacionConTipo = gastosPublicacion
-  const renovacionesConTipo = renovaciones
-  const renovacionesPedidosConTipo = renovacionesPedidos
-  const reembolsosConTipo = reembolsos
+  const rpcArgs: MovimientosRpcArgs = {
+    p_usuario_id: usuarioId,
+    p_tipo: null,
+    p_subtipo: null,
+    p_estado: null,
+    p_fecha_desde: null,
+    p_fecha_hasta: null,
+    p_page: 1,
+    p_page_size: 50,
+  }
+  const { data, error } = await supabase.rpc(
+    'get_movimientos_billetera',
+    rpcArgs as never
+  )
 
-  // Combinar y ordenar por fecha
-  const historialCompleto = [
-    ...recargasConTipo, 
-    ...retirosConTipo, 
-    ...comprasConTipo,
-    ...gastosPublicacionConTipo,
-    ...renovacionesConTipo,
-    ...renovacionesPedidosConTipo,
-    ...reembolsosConTipo
-  ]
-    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+  if (error) {
+    if (error.code === '42501') {
+      const unauthorized = new Error('Sesión expirada o usuario no autorizado') as Error & { code: '42501' }
+      unauthorized.code = '42501'
+      throw unauthorized
+    }
+    if (error.code === '22004') {
+      const required = new Error('Usuario requerido') as Error & { code: '22004' }
+      required.code = '22004'
+      throw required
+    }
+    throw error
+  }
 
-  return historialCompleto
+  if (!data || typeof data !== 'object') return []
+
+  const result = data as { data?: unknown[] }
+  const rows = Array.isArray(result.data) ? result.data : []
+
+  return rows.map((raw) => {
+    const row = raw as Record<string, unknown>
+    const tipo = String(row.tipo ?? '')
+    const movimientoId = Number(row.id ?? 0)
+
+    return {
+      id: movimientoId,
+      usuario_id: String(row.usuarioId ?? row.usuario_id ?? usuarioId),
+      monto: Number(row.monto ?? 0),
+      estado: String(row.estado ?? ''),
+      created_at: String(row.fecha ?? row.created_at ?? ''),
+      updated_at: String(row.fecha ?? row.updated_at ?? row.created_at ?? ''),
+      tipo: tipo as 'recarga' | 'retiro' | 'compra' | 'renovacion' | 'gasto_publicacion' | 'reembolso',
+      direccion: String(row.direccion ?? ''),
+      subtipo: (row.subtipo ?? null) as 'pedido' | 'producto' | null,
+      descripcion: (row.descripcion ?? null) as string | null,
+    }
+  })
+
 }
 
 // Get stats de billetera para dashboard

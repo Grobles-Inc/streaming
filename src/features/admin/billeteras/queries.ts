@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { BilleterasService } from './services'
 import type {
   Billetera,
+  GetMovimientosBilleteraParams,
   GetMovimientosBilleteraAdminParams,
   GetMovimientosBilleteraAdminResponse,
   Recarga,
@@ -146,6 +147,52 @@ export function useRetiros() {
   }
 }
 
+export function useMovimientosBilletera(
+  params: GetMovimientosBilleteraParams | null
+) {
+  const [data, setData] =
+    useState<GetMovimientosBilleteraAdminResponse | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [errorCode, setErrorCode] = useState<'42501' | '22004' | null>(null)
+
+  useEffect(() => {
+    if (!params?.usuarioId?.trim()) {
+      setData(null)
+      setError(params ? 'Usuario requerido' : null)
+      setErrorCode(params ? '22004' : null)
+      setLoading(false)
+      return
+    }
+
+    let cancelado = false
+    const fetchMovimientos = async () => {
+      try {
+        setLoading(true)
+        setError(null)
+        setErrorCode(null)
+        const result = await BilleterasService.getMovimientosPaginados(params)
+        if (!cancelado) setData(result)
+      } catch (err) {
+        if (!cancelado) {
+          const code = err instanceof Error && 'code' in err
+            ? String((err as Error & { code?: string }).code)
+            : null
+          setErrorCode(code === '42501' || code === '22004' ? code : null)
+          setError(err instanceof Error ? err.message : 'Error al cargar movimientos')
+        }
+      } finally {
+        if (!cancelado) setLoading(false)
+      }
+    }
+
+    fetchMovimientos()
+    return () => { cancelado = true }
+  }, [params])
+
+  return { data, loading, error, errorCode }
+}
+
 export function useMovimientosBilleteraAdmin(
   params: GetMovimientosBilleteraAdminParams | null
 ) {
@@ -153,11 +200,21 @@ export function useMovimientosBilleteraAdmin(
     useState<GetMovimientosBilleteraAdminResponse | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [errorCode, setErrorCode] =
+    useState<'42501' | '22004' | null>(null)
 
   useEffect(() => {
-    if (!params) {
+    if (!params?.usuarioId?.trim()) {
       setData(null)
-      setError(null)
+      setError(params ? 'Usuario requerido' : null)
+      setErrorCode(params ? '22004' : null)
+      setLoading(false)
+      return
+    }
+    if (!params.adminId?.trim()) {
+      setData(null)
+      setError('Sesión expirada o administrador no autorizado')
+      setErrorCode('42501')
       setLoading(false)
       return
     }
@@ -168,11 +225,16 @@ export function useMovimientosBilleteraAdmin(
       try {
         setLoading(true)
         setError(null)
+        setErrorCode(null)
         const result =
-          await BilleterasService.getMovimientosPaginados(params)
+          await BilleterasService.getMovimientosPaginadosAdmin(params)
         if (!cancelado) setData(result)
       } catch (err) {
         if (!cancelado) {
+          const code = err instanceof Error && 'code' in err
+            ? String((err as Error & { code?: string }).code)
+            : null
+          setErrorCode(code === '42501' || code === '22004' ? code : null)
           setError(
             err instanceof Error ? err.message : 'Error al cargar movimientos'
           )
@@ -189,7 +251,7 @@ export function useMovimientosBilleteraAdmin(
     }
   }, [params])
 
-  return { data, loading, error }
+  return { data, loading, error, errorCode }
 }
 
 export function useUsuarios() {

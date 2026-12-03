@@ -8,7 +8,7 @@ import { useConversionRate } from '@/hooks/use-conversion'
 
 // Tipo para transacciones combinadas (recargas + retiros + compras)
 type TransaccionCompleta = {
-  id: string
+  id: string | number
   usuario_id?: string
   proveedor_id?: string
   vendedor_id?: string | null
@@ -339,7 +339,7 @@ export const columns: ColumnDef<TransaccionCompleta>[] = [
                 <span className='font-medium'>Pedido renovado por vendedor:</span>
               </div>
               <div className='text-xs text-muted-foreground'>
-                <span className='font-medium'>ID de Pedido:</span> {transaccion.id.replace('renovacion_pedido_', '')}
+                <span className='font-medium'>ID de Pedido:</span> {String(transaccion.id).replace('renovacion_pedido_', '')}
               </div>
               {transaccion.usuarios && (
                 <div className='text-xs text-muted-foreground'>

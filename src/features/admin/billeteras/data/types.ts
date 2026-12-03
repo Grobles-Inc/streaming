@@ -1,3 +1,31 @@
+import type { Database } from '@/types/public.types'
+
+type NullableRpcArgs<T extends object> = Omit<
+  T,
+  | 'p_tipo'
+  | 'p_subtipo'
+  | 'p_estado'
+  | 'p_fecha_desde'
+  | 'p_fecha_hasta'
+  | 'p_admin_id'
+> & {
+  p_tipo: T extends { p_tipo?: infer V } ? V | null : string | null
+  p_subtipo: T extends { p_subtipo?: infer V } ? V | null : string | null
+  p_estado: T extends { p_estado?: infer V } ? V | null : string | null
+  p_fecha_desde: T extends { p_fecha_desde?: infer V } ? V | null : string | null
+  p_fecha_hasta: T extends { p_fecha_hasta?: infer V } ? V | null : string | null
+}
+
+export type GetMovimientosBilleteraRpcArgs = NullableRpcArgs<
+  Database['public']['Functions']['get_movimientos_billetera']['Args']
+>
+
+export type GetMovimientosBilleteraAdminRpcArgs = NullableRpcArgs<
+  Database['public']['Functions']['get_movimientos_billetera_admin']['Args']
+> & {
+  p_admin_id: string
+}
+
 export type Billetera = {
   id: string
   usuario_id: string
@@ -78,8 +106,8 @@ export type MovimientoBilleteraRow = {
   contraparteRol: 'seller' | 'provider' | null
 }
 
-export type GetMovimientosBilleteraAdminParams = {
-  usuarioId: string
+export type GetMovimientosBilleteraParams = {
+  usuarioId: string | null
   tipo: MovimientoTipo | null
   subtipo: MovimientoSubtipo | null
   estado: string | null
@@ -89,7 +117,11 @@ export type GetMovimientosBilleteraAdminParams = {
   pageSize: number
 }
 
-export type GetMovimientosBilleteraAdminResponse = {
+export type GetMovimientosBilleteraAdminParams = GetMovimientosBilleteraParams & {
+  adminId: string | null
+}
+
+export type MovimientosResponse = {
   data: MovimientoBilleteraRow[]
   total: number
   page: number
@@ -97,6 +129,8 @@ export type GetMovimientosBilleteraAdminResponse = {
   totalPages: number
   totalPorTipo: Record<MovimientoTipo, number>
 }
+
+export type GetMovimientosBilleteraAdminResponse = MovimientosResponse
 
 export type RecargaFormData = {
   usuario_id: string

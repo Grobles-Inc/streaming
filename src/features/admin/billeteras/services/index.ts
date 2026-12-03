@@ -1,13 +1,36 @@
 import { supabase } from '@/lib/supabase'
 import type {
   Billetera,
+  GetMovimientosBilleteraParams,
   GetMovimientosBilleteraAdminParams,
-  GetMovimientosBilleteraAdminResponse,
+  MovimientosResponse,
+  GetMovimientosBilleteraRpcArgs,
+  GetMovimientosBilleteraAdminRpcArgs,
   Recarga,
   Retiro,
   RecargaFormData,
   RetiroFormData,
 } from '../data/types'
+
+const formatDateFilter = (value: string | null) => {
+  if (!value) return null
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : value.slice(0, 10)
+}
+
+const EMPTY_TOTAL_POR_TIPO = {
+  recarga: 0,
+  retiro: 0,
+  compra: 0,
+  renovacion: 0,
+  gasto_publicacion: 0,
+  reembolso: 0,
+}
+
+export class MovimientosRpcError extends Error {
+  constructor(public code: '42501' | '22004' | 'UNKNOWN', message: string) {
+    super(message)
+  }
+}
 
 export class BilleterasService {
   // Obtener todas las billeteras con información de usuarios
@@ -287,41 +310,133 @@ export class BilleterasService {
     return data
   }
 
-  // Obtener movimientos de una billetera (RPC con paginación en servidor)
+  // Obtener movimientos propios (RPC para vistas estándar)
   static async getMovimientosPaginados(
-    params: GetMovimientosBilleteraAdminParams
-  ): Promise<GetMovimientosBilleteraAdminResponse> {
-    const { data, error } = await supabase.rpc('get_movimientos_billetera_admin', {
-      p_usuario_id: params.usuarioId,
-      p_tipo: params.tipo,
-      p_subtipo: params.subtipo,
-      p_estado: params.estado,
-      p_fecha_desde: params.fechaDesde,
-      p_fecha_hasta: params.fechaHasta,
-      p_page: params.page,
-      p_page_size: params.pageSize,
-    })
-
-    if (error) {
-      console.error('Error al obtener movimientos de billetera:', error)
-      throw error
+    params: GetMovimientosBilleteraParams
+  ): Promise<MovimientosResponse> {
+    if (!params.usuarioId?.trim()) {
+      throw new MovimientosRpcError('22004', 'Usuario requerido')
     }
 
-    const result = data as unknown as GetMovimientosBilleteraAdminResponse | null
+    const page = params.page ?? 1
+    const pageSize = params.pageSize ?? 50
+    const rpcArgs: GetMovimientosBilleteraRpcArgs = {
+      p_usuario_id: params.usuarioId as string,
+      p_tipo: params.tipo ?? null,
+      p_subtipo: params.subtipo ?? null,
+      p_estado: params.estado ?? null,
+      p_fecha_desde: formatDateFilter(params.fechaDesde),
+      p_fecha_hasta: formatDateFilter(params.fechaHasta),
+      p_page: page,
+      p_page_size: pageSize,
+    }
+    const { data, error } = await supabase.rpc(
+      'get_movimientos_billetera',
+      rpcArgs as never
+    )
+
+    if (error) {
+      if (error.code === '42501') {
+        throw new MovimientosRpcError('42501', 'Sesión expirada o usuario no autorizado')
+      }
+      if (error.code === '22004') {
+        throw new MovimientosRpcError('22004', 'Usuario requerido')
+      }
+      throw new MovimientosRpcError('UNKNOWN', error.message)
+    }
+
+    return BilleterasService.mapMovimientosResponse(data, page, pageSize)
+  }
+
+  // Obtener movimientos de otro usuario (solo administradores)
+  static async getMovimientosPaginadosAdmin(
+    params: GetMovimientosBilleteraAdminParams
+  ): Promise<MovimientosResponse> {
+    if (!params.usuarioId?.trim()) {
+      throw new MovimientosRpcError('22004', 'Usuario requerido')
+    }
+    if (!params.adminId?.trim()) {
+      throw new MovimientosRpcError('42501', 'Sesión expirada o administrador no autorizado')
+    }
+
+    const page = params.page ?? 1
+    const pageSize = params.pageSize ?? 50
+    const rpcArgs: GetMovimientosBilleteraAdminRpcArgs = {
+      p_admin_id: params.adminId,
+      p_usuario_id: params.usuarioId as string,
+      p_tipo: params.tipo ?? null,
+      p_subtipo: params.subtipo ?? null,
+      p_estado: params.estado ?? null,
+      p_fecha_desde: formatDateFilter(params.fechaDesde),
+      p_fecha_hasta: formatDateFilter(params.fechaHasta),
+      p_page: page,
+      p_page_size: pageSize,
+    }
+    const { data, error } = await supabase.rpc(
+      'get_movimientos_billetera_admin',
+      rpcArgs as never
+    )
+
+    if (error) {
+      if (error.code === '42501') {
+        throw new MovimientosRpcError('42501', 'Sesión expirada o usuario no autorizado')
+      }
+      if (error.code === '22004') {
+        throw new MovimientosRpcError('22004', 'Usuario requerido')
+      }
+      throw new MovimientosRpcError('UNKNOWN', error.message)
+    }
+
+    return BilleterasService.mapMovimientosResponse(data, page, pageSize)
+  }
+
+  private static mapMovimientosResponse(
+    data: unknown,
+    fallbackPage: number,
+    fallbackPageSize: number
+  ): MovimientosResponse {
+    if (!data || typeof data !== 'object') {
+      return { data: [], total: 0, page: fallbackPage, pageSize: fallbackPageSize, totalPages: 0, totalPorTipo: EMPTY_TOTAL_POR_TIPO }
+    }
+
+    const result = data as Record<string, unknown>
+    const rawRows = Array.isArray(result.data) ? result.data : []
+    const rows = rawRows.map((raw) => {
+      const row = raw as Record<string, unknown>
+      return {
+        id: Number(row.id ?? 0),
+        usuarioId: String(row.usuarioId ?? row.usuario_id ?? ''),
+        tipo: String(row.tipo ?? '') as MovimientosResponse['data'][number]['tipo'],
+        subtipo: (row.subtipo ?? null) as MovimientosResponse['data'][number]['subtipo'],
+        direccion: String(row.direccion ?? '') as MovimientosResponse['data'][number]['direccion'],
+        monto: Number(row.monto ?? 0),
+        estado: String(row.estado ?? ''),
+        fecha: String(row.fecha ?? row.created_at ?? ''),
+        referenciaId: row.referenciaId == null && row.referencia_id == null ? null : Number(row.referenciaId ?? row.referencia_id),
+        descripcion: (row.descripcion ?? null) as string | null,
+        contraparteUsuario: (row.contraparteUsuario ?? row.contraparte_usuario ?? null) as string | null,
+        contraparteRol: (row.contraparteRol ?? row.contraparte_rol ?? null) as 'seller' | 'provider' | null,
+      }
+    })
+
+    const rawTotals = result.totalPorTipo ?? result.total_por_tipo
+    const totals = rawTotals && typeof rawTotals === 'object'
+      ? rawTotals as Record<string, unknown>
+      : {}
 
     return {
-      data: result?.data ?? [],
-      total: result?.total ?? 0,
-      page: result?.page ?? params.page,
-      pageSize: result?.pageSize ?? params.pageSize,
-      totalPages: result?.totalPages ?? 0,
-      totalPorTipo: result?.totalPorTipo ?? {
-        recarga: 0,
-        retiro: 0,
-        compra: 0,
-        renovacion: 0,
-        gasto_publicacion: 0,
-        reembolso: 0,
+      data: rows,
+      total: Number(result.total ?? 0),
+      page: Number(result.page ?? fallbackPage),
+      pageSize: Number(result.pageSize ?? result.page_size ?? fallbackPageSize),
+      totalPages: Number(result.totalPages ?? result.total_pages ?? 0),
+      totalPorTipo: {
+        recarga: Number(totals.recarga ?? 0),
+        retiro: Number(totals.retiro ?? 0),
+        compra: Number(totals.compra ?? 0),
+        renovacion: Number(totals.renovacion ?? 0),
+        gasto_publicacion: Number(totals.gasto_publicacion ?? 0),
+        reembolso: Number(totals.reembolso ?? 0),
       },
     }
   }

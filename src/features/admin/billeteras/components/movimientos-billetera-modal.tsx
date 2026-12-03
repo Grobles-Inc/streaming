@@ -15,6 +15,7 @@ import {
 } from '@tabler/icons-react'
 import { History, Loader2 } from 'lucide-react'
 import { useMovimientosBilleteraAdmin } from '../queries'
+import { useAuth } from '@/stores/authStore'
 import type {
   Billetera,
   GetMovimientosBilleteraAdminParams,
@@ -113,6 +114,7 @@ export function MovimientosBilleteraModal({
   open,
   onClose,
 }: MovimientosBilleteraModalProps) {
+  const { user } = useAuth()
   const [currentPage, setCurrentPage] = useState(1)
   const [fechaDesde, setFechaDesde] = useState('')
   const [fechaHasta, setFechaHasta] = useState('')
@@ -132,10 +134,11 @@ export function MovimientosBilleteraModal({
   }, [open])
 
   const params = useMemo<GetMovimientosBilleteraAdminParams | null>(() => {
-    if (!billetera) return null
+    if (!billetera || user?.rol !== 'admin' || !user.id) return null
 
     return {
       usuarioId: billetera.usuario_id,
+      adminId: user.id,
       tipo: tipoFiltro === 'todos' ? null : tipoFiltro,
       subtipo: null,
       estado: estadoFiltro === 'todos' ? null : estadoFiltro,
@@ -144,13 +147,21 @@ export function MovimientosBilleteraModal({
       page: currentPage,
       pageSize: ITEMS_PER_PAGE,
     }
-  }, [billetera, tipoFiltro, estadoFiltro, fechaDesde, fechaHasta, currentPage])
+  }, [billetera, tipoFiltro, estadoFiltro, fechaDesde, fechaHasta, currentPage, user?.rol, user?.id])
 
   const { data, loading, error } = useMovimientosBilleteraAdmin(params)
 
   const movimientos = data?.data ?? []
   const total = data?.total ?? 0
   const totalPages = data?.totalPages ?? 0
+  const totalPorTipo = data?.totalPorTipo ?? {
+    recarga: 0,
+    retiro: 0,
+    compra: 0,
+    renovacion: 0,
+    gasto_publicacion: 0,
+    reembolso: 0,
+  }
 
   const estadosDisponibles =
     tipoFiltro === 'todos' ? [] : ESTADOS_POR_TIPO[tipoFiltro]
@@ -261,6 +272,14 @@ export function MovimientosBilleteraModal({
                 </Badge>
               )}
             </CardTitle>
+            <div className='mt-3 flex flex-wrap gap-2'>
+              <Badge variant='outline'>Recargas: {totalPorTipo.recarga}</Badge>
+              <Badge variant='outline'>Retiros: {totalPorTipo.retiro}</Badge>
+              <Badge variant='outline'>Compras: {totalPorTipo.compra}</Badge>
+              <Badge variant='outline'>Renovaciones: {totalPorTipo.renovacion}</Badge>
+              <Badge variant='outline'>Publicaciones: {totalPorTipo.gasto_publicacion}</Badge>
+              <Badge variant='outline'>Reembolsos: {totalPorTipo.reembolso}</Badge>
+            </div>
           </CardHeader>
           <CardContent>
             <div className='grid grid-cols-1 md:grid-cols-4 gap-4'>

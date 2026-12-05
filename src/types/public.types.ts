@@ -733,6 +733,58 @@ export type Database = {
           },
         ]
       }
+      reglas_correo: {
+        Row: {
+          accion: string
+          activo: boolean
+          created_at: string
+          id: number
+          orden: number
+          patron: string
+          plataforma_id: string
+          proveedor_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          accion: string
+          activo?: boolean
+          created_at?: string
+          id?: never
+          orden?: number
+          patron: string
+          plataforma_id: string
+          proveedor_id: string
+          updated_at?: string
+        }
+        Update: {
+          accion?: string
+          activo?: boolean
+          created_at?: string
+          id?: never
+          orden?: number
+          patron?: string
+          plataforma_id?: string
+          proveedor_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reglas_correo_plataforma_id_fkey"
+            columns: ["plataforma_id"]
+            isOneToOne: false
+            referencedRelation: "plataformas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reglas_correo_proveedor_id_fkey"
+            columns: ["proveedor_id"]
+            isOneToOne: false
+            referencedRelation: "usuarios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       retiros: {
         Row: {
           created_at: string
@@ -1129,6 +1181,14 @@ export type Database = {
         }
         Returns: Json
       }
+      guardar_reglas_correo: {
+        Args: {
+          p_plataforma: string
+          p_reglas: Json
+          p_stock_producto_id: number
+        }
+        Returns: number
+      }
       imap_vault_create_secret: { Args: { p_secret: string }; Returns: string }
       imap_vault_delete_secret: { Args: { p_id: string }; Returns: undefined }
       imap_vault_read_secret: { Args: { p_id: string }; Returns: string }
@@ -1201,6 +1261,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      reglas_correo_reemplazar: {
+        Args: { p_plataforma: string; p_proveedor: string; p_reglas: Json }
+        Returns: number
       }
       set_compras_imap_enabled: {
         Args: {

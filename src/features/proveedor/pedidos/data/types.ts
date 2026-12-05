@@ -1,4 +1,7 @@
 import { Database } from '@/types/supabase'
+// `reglas_correo` y `guardar_reglas_correo` solo existen en los tipos generados
+// más recientes; `@/types/supabase` todavía no las incluye.
+import type { Database as DatabaseGenerado } from '@/types/public.types'
 import { Pedido } from './schema'
 
 // Tipos base de Supabase
@@ -97,6 +100,24 @@ export type SoporteCompra = {
 
 // Estados de soporte para stock de productos
 export type EstadoSoporteStock = 'activo' | 'soporte' | 'vencido'
+
+// Acciones de una regla de correo. La base guarda `accion` como texto libre;
+// este es el set cerrado que entiende la entrega de códigos.
+export type AccionReglaCorreo = 'codigo' | 'enlace' | 'bloquear'
+
+export type ReglaCorreo = Pick<
+  DatabaseGenerado['public']['Tables']['reglas_correo']['Row'],
+  'id' | 'patron' | 'accion' | 'orden' | 'activo'
+>
+
+/**
+ * Una regla en el orden en que se envía a `guardar_reglas_correo`: la posición
+ * del arreglo es el orden de evaluación (la primera coincidencia gana).
+ */
+export type ReglaCorreoPayload = {
+  patron: string
+  accion: AccionReglaCorreo
+}
 
 // Parámetros para actualizar el estado de soporte
 export type UpdateSoporteStatusParams = {

@@ -8,7 +8,9 @@ import type { Database } from '@/types/supabase'
 import { toast } from 'sonner'
 import {
   GetPedidosProveedorParams,
+  Plataforma,
   PlataformaOption,
+  ReglaCorreoPayload,
   UpdateSoporteStatusParams,
 } from '../data/types'
 import * as pedidosService from '../services'
@@ -20,6 +22,11 @@ import {
   setImapEnabled,
 } from '../services/imap'
 import { createPlataforma, getPlataformasActivas } from '../services/plataformas'
+import {
+  getProveedorStockProducto,
+  getReglasCorreo,
+  guardarReglasCorreo,
+} from '../services/reglas-correo'
 
 type CompraUpdate = Database['public']['Tables']['compras']['Update']
 
@@ -476,6 +483,58 @@ export const useToggleImapEnabled = () => {
     },
     onError: (error: Error) => {
       toast.error(error.message || 'Error al actualizar el estado IMAP')
+    },
+  })
+}
+
+export const reglasCorreoQueryKey = (
+  proveedorId: string,
+  plataforma: Plataforma
+) => ['reglas-correo', proveedorId, plataforma] as const
+
+/** Reglas de la plataforma en orden de evaluación. RLS solo deja leer las propias. */
+export const useReglasCorreo = (
+  proveedorId: string | null,
+  plataforma: Plataforma | null,
+  enabled: boolean
+) => {
+  return useQuery({
+    queryKey: reglasCorreoQueryKey(proveedorId ?? '', plataforma ?? ''),
+    queryFn: () => getReglasCorreo(proveedorId as string, plataforma as string),
+    enabled: enabled && !!proveedorId && !!plataforma,
+  })
+}
+
+/** Dueño de la cuenta de stock: compara con la sesión para habilitar la edición. */
+export const useProveedorStockProducto = (
+  stockProductoId: number,
+  enabled: boolean
+) => {
+  return useQuery({
+    queryKey: ['stock-producto-proveedor', stockProductoId],
+    queryFn: () => getProveedorStockProducto(stockProductoId),
+    enabled,
+  })
+}
+
+export const useGuardarReglasCorreo = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (params: {
+      proveedorId: string
+      stockProductoId: number
+      plataforma: Plataforma
+      reglas: ReglaCorreoPayload[]
+    }) =>
+      guardarReglasCorreo({
+        stockProductoId: params.stockProductoId,
+        plataforma: params.plataforma,
+        reglas: params.reglas,
+      }),
+    onSuccess: (_count, params) => {
+      queryClient.invalidateQueries({
+        queryKey: reglasCorreoQueryKey(params.proveedorId, params.plataforma),
+      })
     },
   })
 }

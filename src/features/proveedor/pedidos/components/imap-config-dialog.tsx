@@ -24,6 +24,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useAuth } from '@/stores/authStore'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2 } from 'lucide-react'
@@ -35,9 +36,11 @@ import type { ImapConfigGuardada } from '../data/types'
 import {
   useImapConfigGuardada,
   usePlataformas,
+  useProveedorStockProducto,
   useSaveImapConfig,
 } from '../queries'
 import { CreatePlataformaModal } from './create-plataforma-modal'
+import { ReglasCorreoSection } from './reglas-correo-section'
 
 const formSchema = z.object({
   email: z.string().email('Email inválido'),
@@ -109,7 +112,16 @@ export function ImapConfigDialog({
     usePlataformas()
   const { data: configGuardada, isLoading: configGuardadaLoading } =
     useImapConfigGuardada(stockProductoId, open && estado.configurado)
+  // Dueño de la cuenta de stock: solo él ve y edita las reglas de correo.
+  const { data: proveedorId, isLoading: proveedorLoading } =
+    useProveedorStockProducto(stockProductoId, open)
   const [showCreatePlataforma, setShowCreatePlataforma] = useState(false)
+  // Cambios sin guardar en las reglas de la plataforma actual.
+  const [reglasDirty, setReglasDirty] = useState(false)
+  // Plataforma elegida que espera confirmación para descartar esas reglas.
+  const [plataformaPendiente, setPlataformaPendiente] = useState<string | null>(
+    null
+  )
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -126,8 +138,42 @@ export function ImapConfigDialog({
   }, [open, configGuardada])
 
   useEffect(() => {
-    if (!open) setShowCreatePlataforma(false)
+    if (!open) {
+      setShowCreatePlataforma(false)
+      setReglasDirty(false)
+      setPlataformaPendiente(null)
+    }
   }, [open])
+
+  const plataformaSeleccionada = form.watch('plataforma')
+  const esDuenio = !!user?.id && proveedorId === user.id
+
+  /** Cambio de plataforma: pide confirmación si hay reglas sin guardar. */
+  function onSelectPlataforma(value: string) {
+    if (value === NUEVA_PLATAFORMA) {
+      setShowCreatePlataforma(true)
+      return
+    }
+    if (reglasDirty) {
+      setPlataformaPendiente(value)
+      return
+    }
+    form.setValue('plataforma', value, {
+      shouldValidate: true,
+      shouldDirty: true,
+    })
+  }
+
+  function confirmarCambioPlataforma() {
+    if (plataformaPendiente) {
+      form.setValue('plataforma', plataformaPendiente, {
+        shouldValidate: true,
+        shouldDirty: true,
+      })
+    }
+    setReglasDirty(false)
+    setPlataformaPendiente(null)
+  }
 
   function onSubmit(data: FormData) {
     if (!user?.id) {
@@ -151,7 +197,7 @@ export function ImapConfigDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='sm:max-w-[425px]'>
+      <DialogContent className='max-h-[85vh] overflow-y-auto sm:max-w-[520px]'>
         <DialogHeader>
           <DialogTitle>Configurar IMAP</DialogTitle>
           <DialogDescription>
@@ -186,13 +232,7 @@ export function ImapConfigDialog({
                   <FormItem>
                     <FormLabel>Plataforma</FormLabel>
                     <Select
-                      onValueChange={(value) => {
-                        if (value === NUEVA_PLATAFORMA) {
-                          setShowCreatePlataforma(true)
-                          return
-                        }
-                        field.onChange(value)
-                      }}
+                      onValueChange={onSelectPlataforma}
                       value={field.value}
                       disabled={plataformasLoading}
                     >
@@ -223,6 +263,19 @@ export function ImapConfigDialog({
                   </FormItem>
                 )}
               />
+              {plataformaSeleccionada &&
+                (proveedorLoading ? (
+                  <div className='flex items-center justify-center py-4'>
+                    <Loader2 className='size-4 animate-spin' />
+                  </div>
+                ) : (
+                  <ReglasCorreoSection
+                    stockProductoId={stockProductoId}
+                    plataforma={plataformaSeleccionada}
+                    proveedorId={esDuenio && user ? user.id : null}
+                    onDirtyChange={setReglasDirty}
+                  />
+                ))}
               <div className='grid grid-cols-2 gap-4'>
                 <FormField
                   control={form.control}
@@ -332,12 +385,31 @@ export function ImapConfigDialog({
           </Form>
         )}
       </DialogContent>
+      <ConfirmDialog
+        open={!!plataformaPendiente}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) setPlataformaPendiente(null)
+        }}
+        title='Cambiar de plataforma'
+        desc='Las reglas de correo de la plataforma actual tienen cambios sin guardar y se descartarán. ¿Deseas continuar?'
+        confirmText='Descartar y cambiar'
+        destructive
+        handleConfirm={confirmarCambioPlataforma}
+      />
       <CreatePlataformaModal
         open={showCreatePlataforma}
         onOpenChange={setShowCreatePlataforma}
-        onCreated={(plataforma) =>
-          form.setValue('plataforma', plataforma.id, { shouldValidate: true })
-        }
+        onCreated={(plataforma) => {
+          // Si había reglas sin guardar, también se confirma el descarte.
+          if (reglasDirty) {
+            setPlataformaPendiente(plataforma.id)
+            return
+          }
+          form.setValue('plataforma', plataforma.id, {
+            shouldValidate: true,
+            shouldDirty: true,
+          })
+        }}
       />
     </Dialog>
   )

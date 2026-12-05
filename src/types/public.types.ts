@@ -1186,6 +1186,7 @@ export type Database = {
           p_plataforma: string
           p_reglas: Json
           p_stock_producto_id: number
+          p_usuario_id: string
         }
         Returns: number
       }

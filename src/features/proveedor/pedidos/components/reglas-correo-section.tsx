@@ -58,10 +58,11 @@ interface ReglasCorreoSectionProps {
   stockProductoId: number
   plataforma: string | null
   /**
-   * `id` del proveedor dueño de la cuenta. Si no coincide con la sesión no se
-   * carga ni se muestra el editor: la política RLS solo deja leer las propias.
+   * `usuarios.id` del proveedor dueño de la cuenta (auth custom, sin JWT). Si
+   * no coincide con la sesión no se carga ni se muestra el editor: la política
+   * RLS solo deja leer las propias.
    */
-  proveedorId: string | null
+  usuarioId: string | null
   /** Avisa de cambios sin guardar para confirmar antes de cambiar de plataforma. */
   onDirtyChange: (dirty: boolean) => void
 }
@@ -77,16 +78,16 @@ interface ReglasCorreoSectionProps {
 export function ReglasCorreoSection({
   stockProductoId,
   plataforma,
-  proveedorId,
+  usuarioId,
   onDirtyChange,
 }: ReglasCorreoSectionProps) {
-  const habilitado = !!proveedorId && !!plataforma
+  const habilitado = !!usuarioId && !!plataforma
   const {
     data: reglasGuardadas,
     isLoading,
     isError,
     error,
-  } = useReglasCorreo(proveedorId, plataforma, habilitado)
+  } = useReglasCorreo(usuarioId, plataforma, habilitado)
   const guardar = useGuardarReglasCorreo()
 
   const [reglas, setReglas] = useState<ReglaCorreoPayload[]>([])
@@ -117,7 +118,7 @@ export function ReglasCorreoSection({
 
   if (!plataforma) return null
 
-  if (!proveedorId) {
+  if (!usuarioId) {
     return (
       <div className='space-y-2'>
         <Label>Reglas de correo</Label>
@@ -174,9 +175,9 @@ export function ReglasCorreoSection({
   }
 
   function onGuardar() {
-    if (!proveedorId || !plataforma) return
-    // Locales al closure: `proveedorId`/`plataforma` ya están acotados.
-    const duenioId = proveedorId
+    if (!usuarioId || !plataforma) return
+    // Locales al closure: `usuarioId`/`plataforma` ya están acotados.
+    const duenioId = usuarioId
     const plataformaActual = plataforma
     const nuevosErrores = reglas.map((regla) => validarPatron(regla.patron))
     setErrores(nuevosErrores)
@@ -188,7 +189,7 @@ export function ReglasCorreoSection({
     setErrorGuardado(null)
     guardar.mutate(
       {
-        proveedorId: duenioId,
+        usuarioId: duenioId,
         stockProductoId,
         plataforma: plataformaActual,
         // El trim se hace acá: la base recibe el patrón ya limpio.

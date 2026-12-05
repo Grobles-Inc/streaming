@@ -279,7 +279,7 @@ export function ImapConfigDialog({
                   <ReglasCorreoSection
                     stockProductoId={stockProductoId}
                     plataforma={plataformaSeleccionada}
-                    proveedorId={esDuenio && userId ? userId : null}
+                    usuarioId={esDuenio && userId ? userId : null}
                     onDirtyChange={setReglasDirty}
                   />
                 ))}

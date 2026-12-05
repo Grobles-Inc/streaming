@@ -6,8 +6,15 @@ import type { ReglaCorreo, ReglaCorreoPayload } from '../data/types'
 type GuardarReglasCorreoArgs =
   Database['public']['Functions']['guardar_reglas_correo']['Args']
 
-type ReglasCorreoRow =
-  Database['public']['Tables']['reglas_correo']['Row']
+/**
+ * La función desplegada recibe además `p_usuario_id` (el id de `usuarios`, no un
+ * `auth.uid()`); los tipos generados todavía no lo incluyen.
+ */
+type GuardarReglasCorreoArgsCompleto = GuardarReglasCorreoArgs & {
+  p_usuario_id: Database['public']['Tables']['usuarios']['Row']['id']
+}
+
+type ReglasCorreoRow = Database['public']['Tables']['reglas_correo']['Row']
 
 /**
  * Reglas de correo del proveedor para una plataforma, en orden de evaluación.
@@ -62,12 +69,15 @@ export const getProveedorStockProducto = async (
  * Devuelve el número de reglas guardadas que reporta la base.
  */
 export const guardarReglasCorreo = async (params: {
+  /** `usuarios.id` del proveedor que guarda (auth custom, sin JWT). */
+  usuarioId: string
   stockProductoId: number
   plataforma: ReglasCorreoRow['plataforma_id']
   reglas: ReglaCorreoPayload[]
 }): Promise<number> => {
   // El arreglo va en el orden de la lista: la primera regla que coincide gana.
-  const args: GuardarReglasCorreoArgs = {
+  const args: GuardarReglasCorreoArgsCompleto = {
+    p_usuario_id: params.usuarioId,
     p_stock_producto_id: params.stockProductoId,
     p_plataforma: params.plataforma,
     p_reglas: params.reglas,

@@ -488,20 +488,20 @@ export const useToggleImapEnabled = () => {
 }
 
 export const reglasCorreoQueryKey = (
-  proveedorId: string,
+  usuarioId: string,
   plataforma: Plataforma
-) => ['reglas-correo', proveedorId, plataforma] as const
+) => ['reglas-correo', usuarioId, plataforma] as const
 
 /** Reglas de la plataforma en orden de evaluación. RLS solo deja leer las propias. */
 export const useReglasCorreo = (
-  proveedorId: string | null,
+  usuarioId: string | null,
   plataforma: Plataforma | null,
   enabled: boolean
 ) => {
   return useQuery({
-    queryKey: reglasCorreoQueryKey(proveedorId ?? '', plataforma ?? ''),
-    queryFn: () => getReglasCorreo(proveedorId as string, plataforma as string),
-    enabled: enabled && !!proveedorId && !!plataforma,
+    queryKey: reglasCorreoQueryKey(usuarioId ?? '', plataforma ?? ''),
+    queryFn: () => getReglasCorreo(usuarioId as string, plataforma as string),
+    enabled: enabled && !!usuarioId && !!plataforma,
   })
 }
 
@@ -521,19 +521,21 @@ export const useGuardarReglasCorreo = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (params: {
-      proveedorId: string
+      /** `usuarios.id` del proveedor que guarda. */
+      usuarioId: string
       stockProductoId: number
       plataforma: Plataforma
       reglas: ReglaCorreoPayload[]
     }) =>
       guardarReglasCorreo({
+        usuarioId: params.usuarioId,
         stockProductoId: params.stockProductoId,
         plataforma: params.plataforma,
         reglas: params.reglas,
       }),
     onSuccess: (_count, params) => {
       queryClient.invalidateQueries({
-        queryKey: reglasCorreoQueryKey(params.proveedorId, params.plataforma),
+        queryKey: reglasCorreoQueryKey(params.usuarioId, params.plataforma),
       })
     },
   })

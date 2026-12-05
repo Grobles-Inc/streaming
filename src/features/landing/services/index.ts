@@ -1,9 +1,11 @@
-import { supabase } from '@/lib/supabase'
 import { Database } from '@/types/supabase'
+import { supabase } from '@/lib/supabase'
 
 export type Categoria = Database['public']['Tables']['categorias']['Row']
-export type CategoriaInsert = Database['public']['Tables']['categorias']['Insert']
-export type CategoriaUpdate = Database['public']['Tables']['categorias']['Update']
+export type CategoriaInsert =
+  Database['public']['Tables']['categorias']['Insert']
+export type CategoriaUpdate =
+  Database['public']['Tables']['categorias']['Update']
 /**
  * Producto de la landing. Las consultas agregan el `usuarios` (proveedor) con
  * joins, una relación que el generador de tipos no puede expresar, así que se
@@ -18,7 +20,8 @@ export type Producto = Database['public']['Tables']['productos']['Row'] & {
     billetera_id?: string | null
   } | null
 }
-export type ConfiguracionRow = Database['public']['Tables']['configuracion']['Row']
+export type ConfiguracionRow =
+  Database['public']['Tables']['configuracion']['Row']
 
 export type ResumenCategoria =
   Database['public']['Functions']['obtener_resumen_categorias']['Returns'][number]
@@ -36,7 +39,9 @@ export const getResumenCategorias = async (): Promise<ResumenCategoria[]> => {
 }
 
 // Create a new categoria
-export const createCategoria = async (categoria: CategoriaInsert): Promise<Categoria | null> => {
+export const createCategoria = async (
+  categoria: CategoriaInsert
+): Promise<Categoria | null> => {
   const { data, error } = await supabase
     .from('categorias')
     .insert(categoria)
@@ -52,10 +57,14 @@ export const createCategoria = async (categoria: CategoriaInsert): Promise<Categ
 }
 
 // Get categoria by ID
-export const getCategoriaById = async (id: string): Promise<Categoria | null> => {
+export const getCategoriaById = async (
+  id: string
+): Promise<Categoria | null> => {
   const { data, error } = await supabase
     .from('categorias')
-    .select('created_at, descripcion, id, imagen_url, nombre, orden, updated_at')
+    .select(
+      'created_at, descripcion, id, imagen_url, nombre, orden, updated_at'
+    )
     .eq('id', id)
     .single()
 
@@ -67,9 +76,11 @@ export const getCategoriaById = async (id: string): Promise<Categoria | null> =>
   return data
 }
 
-
 // Update categoria
-export const updateCategoria = async (id: string, updates: CategoriaUpdate): Promise<Categoria | null> => {
+export const updateCategoria = async (
+  id: string,
+  updates: CategoriaUpdate
+): Promise<Categoria | null> => {
   const { data, error } = await supabase
     .from('categorias')
     .update(updates)
@@ -87,10 +98,7 @@ export const updateCategoria = async (id: string, updates: CategoriaUpdate): Pro
 
 // Delete categoria
 export const deleteCategoria = async (id: string): Promise<boolean> => {
-  const { error } = await supabase
-    .from('categorias')
-    .delete()
-    .eq('id', id)
+  const { error } = await supabase.from('categorias').delete().eq('id', id)
 
   if (error) {
     console.error('Error deleting categoria:', error)
@@ -104,7 +112,9 @@ export const deleteCategoria = async (id: string): Promise<boolean> => {
 export const getCategorias = async (): Promise<Categoria[]> => {
   const { data, error } = await supabase
     .from('categorias')
-    .select('created_at, descripcion, id, imagen_url, nombre, orden, updated_at')
+    .select(
+      'created_at, descripcion, id, imagen_url, nombre, orden, updated_at'
+    )
     .order('orden', { ascending: true })
 
   if (error) {
@@ -125,7 +135,10 @@ export const getCategoriasPaginated = async (
 
   const { data, error, count } = await supabase
     .from('categorias')
-    .select('created_at, descripcion, id, imagen_url, nombre, orden, updated_at', { count: 'exact' })
+    .select(
+      'created_at, descripcion, id, imagen_url, nombre, orden, updated_at',
+      { count: 'exact' }
+    )
     .range(from, to)
     .order('orden', { ascending: true })
 
@@ -137,18 +150,21 @@ export const getCategoriasPaginated = async (
   return { data: data || [], count: count || 0 }
 }
 
-export const getConfiguracionActual = async (): Promise<ConfiguracionRow | null> => {
-  const { data, error } = await supabase
-    .from('configuracion')
-    .select('banner_images_urls, binance_info, comision, comision_publicacion_producto, conversion, email_soporte, id, mantenimiento, promotions_images, redirect_landing_url, register_link, registro_requiere_aprobacion, signup_mode, updated_at, yape_info')
-    .order('updated_at', { ascending: false })
-    .limit(1)
-    .single()
+export const getConfiguracionActual =
+  async (): Promise<ConfiguracionRow | null> => {
+    const { data, error } = await supabase
+      .from('configuracion')
+      .select(
+        'banner_images_urls, binance_info, comision, comision_publicacion_producto, conversion, email_soporte, id, mantenimiento, promotions_images, redirect_landing_url, register_link, registro_requiere_aprobacion, signup_mode, updated_at, yape_info'
+      )
+      .order('updated_at', { ascending: false })
+      .limit(1)
+      .single()
 
-  if (error) {
-    console.error('Error obteniendo configuración:', error)
-    return null
+    if (error) {
+      console.error('Error obteniendo configuración:', error)
+      return null
+    }
+
+    return data
   }
-
-  return data
-}

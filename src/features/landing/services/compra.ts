@@ -1,5 +1,5 @@
-import { supabase } from '@/lib/supabase'
 import { Database } from '@/types/supabase'
+import { supabase } from '@/lib/supabase'
 
 export type Compra = Database['public']['Tables']['compras']['Row']
 export type RegistrarCompraParams =

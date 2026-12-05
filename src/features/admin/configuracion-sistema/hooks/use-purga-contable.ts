@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
-
-import { ContabilidadService } from '../services/contabilidad.service'
 import type { ArchivoContableRow, PurgaContableResult } from '../data/types'
+import { ContabilidadService } from '../services/contabilidad.service'
 
 export function usePurgaContable() {
-  const [ultimaPurga, setUltimaPurga] = useState<ArchivoContableRow | null>(null)
+  const [ultimaPurga, setUltimaPurga] = useState<ArchivoContableRow | null>(
+    null
+  )
   const [loading, setLoading] = useState(true)
   const [purging, setPurging] = useState(false)
   const [error, setError] = useState<string | null>(null)

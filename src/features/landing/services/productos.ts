@@ -1,6 +1,5 @@
-import { supabase } from '@/lib/supabase'
 import { Database } from '@/types/supabase'
-
+import { supabase } from '@/lib/supabase'
 import type { Producto } from './index'
 
 // Mismo tipo que el resto de la landing (incluye el join `usuarios`).
@@ -23,15 +22,15 @@ function shouldCheckExpirations(): boolean {
   return true
 }
 
-
-
 export const getProductosPublicadosByCategoria = async (
   categoriaId: string
 ): Promise<Producto[]> => {
   return getProductosByCategoria(categoriaId)
 }
 
-export const getProductosByCategoria = async (categoriaId: string): Promise<Producto[]> => {
+export const getProductosByCategoria = async (
+  categoriaId: string
+): Promise<Producto[]> => {
   try {
     // 1. Verificar vencimientos (máximo una vez cada 5 minutos por sesión)
     if (shouldCheckExpirations()) {
@@ -49,11 +48,13 @@ export const getProductosByCategoria = async (categoriaId: string): Promise<Prod
     // 2. Consultar productos por categoría (incluye publicados y ocultos)
     const { data, error } = await supabase
       .from('productos')
-      .select(`
+      .select(
+        `
         id, proveedor_id, created_at, updated_at, nombre, precio_publico, precio_vendedor, precio_renovacion, categoria_id, tiempo_uso, duracion_cartel_dias, nuevo, disponibilidad, renovable, descripcion, informacion, condiciones, imagen_url, descripcion_completa, solicitud, muestra_disponibilidad_stock, deshabilitar_boton_comprar, estado, fecha_expiracion, stock_de_productos, revisado_id,
         categorias:categoria_id(nombre),
         usuarios:proveedor_id(nombres, apellidos, billetera_id, usuario)
-      `)
+      `
+      )
       .eq('categoria_id', categoriaId)
       .in('estado', ['publicado', 'oculto'])
       .order('created_at', { ascending: true })
@@ -70,16 +71,17 @@ export const getProductosByCategoria = async (categoriaId: string): Promise<Prod
   }
 }
 
-
 // Get producto by ID
 export const getProductoById = async (id: string): Promise<Producto | null> => {
   const { data, error } = await supabase
     .from('productos')
-    .select(`
+    .select(
+      `
       id, proveedor_id, created_at, updated_at, nombre, precio_publico, precio_vendedor, precio_renovacion, categoria_id, tiempo_uso, duracion_cartel_dias, nuevo, disponibilidad, renovable, descripcion, informacion, condiciones, imagen_url, descripcion_completa, solicitud, muestra_disponibilidad_stock, deshabilitar_boton_comprar, estado, fecha_expiracion, stock_de_productos, revisado_id,
       categorias:categoria_id(nombre),
       usuarios:proveedor_id(nombres, usuario)
-    `)
+    `
+    )
     .eq('id', id)
     .single()
 
@@ -91,16 +93,17 @@ export const getProductoById = async (id: string): Promise<Producto | null> => {
   return data as unknown as Producto
 }
 
-
 // Get all productos
 export const getProductos = async (): Promise<Producto[]> => {
   const { data, error } = await supabase
     .from('productos')
-    .select(`
+    .select(
+      `
       id, proveedor_id, created_at, updated_at, nombre, precio_publico, precio_vendedor, precio_renovacion, categoria_id, tiempo_uso, duracion_cartel_dias, nuevo, disponibilidad, renovable, descripcion, informacion, condiciones, imagen_url, descripcion_completa, solicitud, muestra_disponibilidad_stock, deshabilitar_boton_comprar, estado, fecha_expiracion, stock_de_productos, revisado_id,
       categorias:categoria_id(nombre),
       usuarios:proveedor_id(nombres, usuario)
-    `)
+    `
+    )
     .order('created_at', { ascending: false })
 
   if (error) {
@@ -128,11 +131,13 @@ export const getProductosPublicados = async (): Promise<Producto[]> => {
 
     const { data, error } = await supabase
       .from('productos')
-      .select(`
+      .select(
+        `
         id, proveedor_id, created_at, updated_at, nombre, precio_publico, precio_vendedor, precio_renovacion, categoria_id, tiempo_uso, duracion_cartel_dias, nuevo, disponibilidad, renovable, descripcion, informacion, condiciones, imagen_url, descripcion_completa, solicitud, muestra_disponibilidad_stock, deshabilitar_boton_comprar, estado, fecha_expiracion, stock_de_productos, revisado_id,
         categorias:categoria_id(nombre),
         usuarios:proveedor_id(nombres, apellidos, billetera_id, usuario)
-      `)
+      `
+      )
       .in('estado', ['publicado', 'oculto'])
       .order('created_at', { ascending: false })
 
@@ -152,10 +157,13 @@ export const getProductosPublicados = async (): Promise<Producto[]> => {
  * Verifica y actualiza automáticamente productos vencidos a estado "borrador"
  * Versión específica para la landing que no está limitada por proveedor
  */
-const verificarYActualizarTodosLosProductosVencidos = async (): Promise<{ productosActualizados: number; error?: string }> => {
+const verificarYActualizarTodosLosProductosVencidos = async (): Promise<{
+  productosActualizados: number
+  error?: string
+}> => {
   try {
     const ahora = new Date().toISOString()
-    
+
     // 1. Buscar productos publicados que ya vencieron (de todos los proveedores)
     const { data: productosVencidos, error: errorBusqueda } = await supabase
       .from('productos')
@@ -174,34 +182,43 @@ const verificarYActualizarTodosLosProductosVencidos = async (): Promise<{ produc
     }
 
     // 2. Actualizar productos vencidos a estado "borrador"
-    const idsProductosVencidos = productosVencidos.map(p => p.id)
-    
-    const { data: productosActualizados, error: errorActualizacion } = await supabase
-      .from('productos')
-      .update({ 
-        estado: 'borrador',
-        updated_at: new Date().toISOString()
-      })
-      .in('id', idsProductosVencidos)
-      .select('id, nombre')
+    const idsProductosVencidos = productosVencidos.map((p) => p.id)
+
+    const { data: productosActualizados, error: errorActualizacion } =
+      await supabase
+        .from('productos')
+        .update({
+          estado: 'borrador',
+          updated_at: new Date().toISOString(),
+        })
+        .in('id', idsProductosVencidos)
+        .select('id, nombre')
 
     if (errorActualizacion) {
-      console.error('Error al actualizar productos vencidos:', errorActualizacion)
+      console.error(
+        'Error al actualizar productos vencidos:',
+        errorActualizacion
+      )
       return { productosActualizados: 0, error: errorActualizacion.message }
     }
 
     const cantidadActualizada = productosActualizados?.length || 0
 
     if (cantidadActualizada > 0) {
-      console.log(`🔄 Landing: ${cantidadActualizada} producto(s) despublicado(s) automáticamente por vencimiento`)
+      console.log(
+        `🔄 Landing: ${cantidadActualizada} producto(s) despublicado(s) automáticamente por vencimiento`
+      )
     }
 
     return { productosActualizados: cantidadActualizada }
   } catch (error) {
-    console.error('Error en verificarYActualizarTodosLosProductosVencidos:', error)
-    return { 
-      productosActualizados: 0, 
-      error: error instanceof Error ? error.message : 'Error desconocido' 
+    console.error(
+      'Error en verificarYActualizarTodosLosProductosVencidos:',
+      error
+    )
+    return {
+      productosActualizados: 0,
+      error: error instanceof Error ? error.message : 'Error desconocido',
     }
   }
 }

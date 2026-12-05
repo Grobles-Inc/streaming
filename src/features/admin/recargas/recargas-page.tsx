@@ -1,23 +1,14 @@
-import { Main } from '@/components/layout/main'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
-import {
-  IconRefresh
-} from '@tabler/icons-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
-
+import { Badge } from '@/components/ui/badge'
+import { DataTable, DataTableStatusFilter } from '@/components/data-table'
+import { Main } from '@/components/layout/main'
+import { PageHeader } from '@/components/layout/page-header'
 import { RecargaDetailsModal } from './components/recarga-details-modal'
+import { RecargasBulkActions } from './components/recargas-bulk-actions'
 import { createRecargasColumns } from './components/recargas-columns'
-import { RecargasTable } from './components/recargas-table'
-import type { EstadoRecarga, MappedRecarga } from './data/types'
+import { RECARGAS_COLUMNS, estadosRecarga } from './data/data'
+import type { MappedRecarga } from './data/types'
 import { useRecargasTabla } from './hooks/use-recargas-tabla'
 import {
   useAprobarRecarga,
@@ -29,8 +20,9 @@ import {
 } from './queries'
 
 export default function RecargasPage() {
-  const [filtroEstado, setFiltroEstado] = useState<EstadoRecarga | 'todos'>('todos')
-  const [selectedRecarga, setSelectedRecarga] = useState<MappedRecarga | null>(null)
+  const [selectedRecarga, setSelectedRecarga] = useState<MappedRecarga | null>(
+    null
+  )
   const [modalOpen, setModalOpen] = useState(false)
 
   const {
@@ -41,10 +33,10 @@ export default function RecargasPage() {
     error,
     refetch,
     pagination,
-    globalFilter,
+    columnFilters,
     onPaginationChange,
-    onGlobalFilterChange,
-  } = useRecargasTabla(filtroEstado === 'todos' ? null : filtroEstado)
+    onColumnFiltersChange,
+  } = useRecargasTabla()
 
   const aprobarRecarga = useAprobarRecarga()
   const rechazarRecarga = useRechazarRecarga()
@@ -53,7 +45,6 @@ export default function RecargasPage() {
   const rechazarRecargas = useRechazarRecargas()
   const eliminarRecargas = useEliminarRecargas()
 
-  // Manejar aprobación individual
   const handleAprobar = async (id: string) => {
     try {
       await aprobarRecarga.mutateAsync(parseInt(id))
@@ -63,7 +54,6 @@ export default function RecargasPage() {
     }
   }
 
-  // Manejar rechazo individual
   const handleRechazar = async (id: string) => {
     try {
       await rechazarRecarga.mutateAsync(parseInt(id))
@@ -73,27 +63,6 @@ export default function RecargasPage() {
     }
   }
 
-  // Manejar aprobación masiva
-  const handleAprobarSeleccionadas = async (ids: string[]) => {
-    try {
-      await aprobarRecargas.mutateAsync(ids.map(id => parseInt(id)))
-      toast.success(`${ids.length} recarga(s) aprobada(s) exitosamente`)
-    } catch {
-      toast.error('Error al aprobar las recargas seleccionadas')
-    }
-  }
-
-  // Manejar rechazo masivo
-  const handleRechazarSeleccionadas = async (ids: string[]) => {
-    try {
-      await rechazarRecargas.mutateAsync(ids.map(id => parseInt(id)))
-      toast.success(`${ids.length} recarga(s) rechazada(s) exitosamente`)
-    } catch {
-      toast.error('Error al rechazar las recargas seleccionadas')
-    }
-  }
-
-  // Manejar eliminación individual
   const handleEliminar = async (id: string) => {
     try {
       await eliminarRecarga.mutateAsync(parseInt(id))
@@ -103,23 +72,38 @@ export default function RecargasPage() {
     }
   }
 
-  // Manejar eliminación masiva
-  const handleEliminarSeleccionadas = async (ids: string[]) => {
+  const handleAprobarSeleccionadas = async (ids: number[]) => {
     try {
-      await eliminarRecargas.mutateAsync(ids.map(id => parseInt(id)))
+      await aprobarRecargas.mutateAsync(ids)
+      toast.success(`${ids.length} recarga(s) aprobada(s) exitosamente`)
+    } catch {
+      toast.error('Error al aprobar las recargas seleccionadas')
+    }
+  }
+
+  const handleRechazarSeleccionadas = async (ids: number[]) => {
+    try {
+      await rechazarRecargas.mutateAsync(ids)
+      toast.success(`${ids.length} recarga(s) rechazada(s) exitosamente`)
+    } catch {
+      toast.error('Error al rechazar las recargas seleccionadas')
+    }
+  }
+
+  const handleEliminarSeleccionadas = async (ids: number[]) => {
+    try {
+      await eliminarRecargas.mutateAsync(ids)
       toast.success(`${ids.length} recarga(s) eliminada(s) exitosamente`)
     } catch {
       toast.error('Error al eliminar las recargas seleccionadas')
     }
   }
 
-  // Ver detalles de recarga
   const handleVerRecarga = (recarga: MappedRecarga) => {
     setSelectedRecarga(recarga)
     setModalOpen(true)
   }
 
-  // Crear columnas con callbacks
   const columns = createRecargasColumns(
     handleAprobar,
     handleRechazar,
@@ -127,87 +111,65 @@ export default function RecargasPage() {
     handleVerRecarga
   )
 
-  if (error) {
-    return (
-      <Main>
-        <div className="flex items-center justify-center h-64">
-          <div className="text-center">
-            <h3 className="text-lg font-semibold text-red-600">Error al cargar recargas</h3>
-            <p className="text-sm text-gray-600 mt-2">{error.message}</p>
-            <Button
-              onClick={() => refetch()}
-              className="mt-4"
-            >
-              Intentar nuevamente
-            </Button>
-          </div>
-        </div>
-      </Main>
-    )
-  }
-
   return (
     <>
       <Main>
-        <div className='mb-6 flex flex-wrap items-center justify-between space-y-2'>
-          <div>
-            <h2 className='text-2xl font-bold tracking-tight'>Gestión de Recargas</h2>
-            <p className='text-muted-foreground'>
-              Administra las solicitudes de recarga de usuarios.
-              {totalPendientes > 0 && (
-                <Badge variant="secondary" className="ml-2">
-                  {totalPendientes} pendiente(s)
-                </Badge>
-              )}
-            </p>
-          </div>
+        <PageHeader
+          title='Gestión de Recargas'
+          description='Administra las solicitudes de recarga de usuarios.'
+          badge={
+            totalPendientes > 0 ? (
+              <Badge variant='secondary'>{totalPendientes} pendiente(s)</Badge>
+            ) : undefined
+          }
+        />
 
-          <div className="flex items-center space-x-2">
-            <Select
-              value={filtroEstado}
-              onValueChange={(value) => setFiltroEstado(value as EstadoRecarga | 'todos')}
-            >
-              <SelectTrigger >
-                <SelectValue placeholder="Filtrar por estado" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="todos">Ver Todos</SelectItem>
-                <SelectItem value="pendiente">Pendientes</SelectItem>
-                <SelectItem value="aprobado">Aprobadas</SelectItem>
-                <SelectItem value="rechazado">Rechazadas</SelectItem>
-              </SelectContent>
-            </Select>
-
-            <Button variant="outline" size="icon" onClick={() => refetch()} disabled={isLoading}>
-              <IconRefresh className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
-            </Button>
-
-            {/* <Button variant="outline" disabled>
-              <IconDownload className="mr-2 h-4 w-4" />
-              Exportar
-            </Button> */}
-          </div>
-        </div>
-
-        <div className='-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12'>
-          <RecargasTable
-            data={rows}
-            columns={columns}
-            total={total}
-            loading={isLoading}
-            pagination={pagination}
-            onPaginationChange={onPaginationChange}
-            globalFilter={globalFilter}
-            onGlobalFilterChange={onGlobalFilterChange}
-            onAprobarSeleccionadas={handleAprobarSeleccionadas}
-            onRechazarSeleccionadas={handleRechazarSeleccionadas}
-            onEliminarSeleccionadas={handleEliminarSeleccionadas}
-          />
-        </div>
-
+        <DataTable
+          data={rows}
+          columns={columns}
+          total={total}
+          loading={isLoading}
+          error={error}
+          onRetry={() => refetch()}
+          isRefreshing={isLoading}
+          onRefresh={() => refetch()}
+          pagination={pagination}
+          onPaginationChange={onPaginationChange}
+          columnFilters={columnFilters}
+          onColumnFiltersChange={onColumnFiltersChange}
+          search={{
+            columnId: RECARGAS_COLUMNS.usuario,
+            placeholder: 'Buscar por usuario...',
+          }}
+          filters={(table) => (
+            <DataTableStatusFilter
+              table={table}
+              columnId={RECARGAS_COLUMNS.estado}
+              options={estadosRecarga}
+            />
+          )}
+          bulkActions={(selected, table) => (
+            <RecargasBulkActions
+              recargas={selected}
+              onAprobar={handleAprobarSeleccionadas}
+              onRechazar={handleRechazarSeleccionadas}
+              onEliminar={handleEliminarSeleccionadas}
+              onDone={() => table.resetRowSelection()}
+            />
+          )}
+          enableRowSelection
+          getRowId={(row) => String(row.id)}
+          loadingCopy={{
+            title: 'Cargando recargas...',
+            description: 'Estamos obteniendo las solicitudes de recarga.',
+          }}
+          emptyCopy={{
+            title: 'No hay recargas disponibles',
+            description: 'No se encontraron recargas con los filtros actuales.',
+          }}
+        />
       </Main>
 
-      {/* Modal de detalles */}
       <RecargaDetailsModal
         recarga={selectedRecarga}
         open={modalOpen}

@@ -1,6 +1,11 @@
-import { TurnstileWidget } from '@/features/security/components/turnstile-widget'
-import { verifyGate } from '@/features/security/api/verify-gate'
-import { PasswordInput } from '@/components/password-input'
+import { HTMLAttributes, useState } from 'react'
+import { z } from 'zod'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { toast } from 'sonner'
+import { useAuthStore } from '@/stores/authStore'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -12,14 +17,9 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import { cn } from '@/lib/utils'
-import { useAuthStore } from '@/stores/authStore'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { Link, useNavigate } from '@tanstack/react-router'
-import { HTMLAttributes, useState } from 'react'
-import { useForm } from 'react-hook-form'
-import { toast } from 'sonner'
-import { z } from 'zod'
+import { PasswordInput } from '@/components/password-input'
+import { verifyGate } from '@/features/security/api/verify-gate'
+import { TurnstileWidget } from '@/features/security/components/turnstile-widget'
 
 type UserAuthFormProps = HTMLAttributes<HTMLFormElement>
 
@@ -151,7 +151,6 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
                 <PasswordInput placeholder='********' {...field} />
               </FormControl>
               <FormMessage />
-
             </FormItem>
           )}
         />
@@ -179,7 +178,7 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
         <Button className='mt-2 w-full' disabled={isLoading}>
           Iniciar sesión
         </Button>
-        <div className='text-center text-sm text-muted-foreground'>
+        <div className='text-muted-foreground text-center text-sm'>
           ¿No tienes cuenta?{' '}
           <Button variant='link' className='h-auto p-0' asChild>
             <Link to='/sign-up'>Regístrate</Link>

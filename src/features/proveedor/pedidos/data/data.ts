@@ -4,10 +4,26 @@ import {
   IconFlag,
   IconHelpOctagon,
   IconStopwatch,
-  IconRefresh
+  IconRefresh,
 } from '@tabler/icons-react'
 
-export type PedidoEstado = 'resuelto' | 'soporte' | 'vencido' | 'pedido' | 'entregado' | 'renovado'
+/**
+ * Ids de columna de la tabla de pedidos. Son el contrato compartido entre
+ * `components/columns.tsx`, los filtros del toolbar y
+ * `hooks/use-pedidos-tabla.ts`, que traduce cada id a un parámetro del RPC.
+ */
+export const PEDIDOS_COLUMNS = {
+  estado: 'estado_calculado',
+  producto: 'producto_id',
+} as const
+
+export type PedidoEstado =
+  | 'resuelto'
+  | 'soporte'
+  | 'vencido'
+  | 'pedido'
+  | 'entregado'
+  | 'renovado'
 
 export const estadosMap = new Map<PedidoEstado, string>([
   ['resuelto', 'bg-green-500 text-white dark:text-white border-green-500'],
@@ -61,4 +77,4 @@ export const estados = [
     icon: IconRefresh,
     color: 'bg-purple-500 text-white dark:text-white border-purple-500',
   },
-] 
+]

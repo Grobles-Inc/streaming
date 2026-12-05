@@ -1,5 +1,5 @@
-import { supabase } from '@/lib/supabase'
 import type { Database } from '@/types/public.types'
+import { supabase } from '@/lib/supabase'
 import type { ReglaCorreo, ReglaCorreoPayload } from '../data/types'
 
 /** Args generados del RPC: `p_reglas` es `Json` en la base. */

@@ -36,7 +36,9 @@ export const useProductosByCategoria = (categoriaId: string) => {
   })
 }
 
-export const useProductosPublicadosByCategoria = (categoriaId: string | null) => {
+export const useProductosPublicadosByCategoria = (
+  categoriaId: string | null
+) => {
   return useQuery({
     queryKey: ['productos-publicados', categoriaId],
     queryFn: () =>
@@ -46,10 +48,7 @@ export const useProductosPublicadosByCategoria = (categoriaId: string | null) =>
   })
 }
 
-export const useStockProductosIds = (
-  productoId: number,
-  enabled = true,
-) => {
+export const useStockProductosIds = (productoId: number, enabled = true) => {
   return useQuery({
     queryKey: ['stock-productos-ids', productoId],
     queryFn: () => stockProductosService.getStockProductosIds(productoId),
@@ -63,7 +62,8 @@ export const useStockProductosIds = (
 export const useRemoveStockIdFromProducto = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (variables: { productoId: number, stockProductoId: number }) => stockProductosService.removeStockIdFromProducto(variables),
+    mutationFn: (variables: { productoId: number; stockProductoId: number }) =>
+      stockProductosService.removeStockIdFromProducto(variables),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['productos'] })
     },
@@ -73,11 +73,12 @@ export const useRemoveStockIdFromProducto = () => {
 export const useUpdateStockProductoStatusVendido = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id }: { id: number; productoId: number }) => stockProductosService.updateStockProductoStatusVendido(id),
+    mutationFn: ({ id }: { id: number; productoId: number }) =>
+      stockProductosService.updateStockProductoStatusVendido(id),
     onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['stock-productos-ids', variables.productoId] })
+      queryClient.invalidateQueries({
+        queryKey: ['stock-productos-ids', variables.productoId],
+      })
     },
   })
 }
-
-

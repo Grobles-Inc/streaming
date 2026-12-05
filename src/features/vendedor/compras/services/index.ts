@@ -1,5 +1,5 @@
-import { supabase } from '@/lib/supabase'
 import { Database } from '@/types/supabase'
+import { supabase } from '@/lib/supabase'
 
 export type Compra = Database['public']['Tables']['compras']['Row']
 export type Usuario = Database['public']['Tables']['usuarios']['Row']
@@ -11,7 +11,8 @@ export type Producto = Database['public']['Tables']['productos']['Row'] & {
 }
 export type CompraInsert = Database['public']['Tables']['compras']['Insert']
 export type CompraUpdate = Database['public']['Tables']['compras']['Update']
-export type StockProducto = Database['public']['Tables']['stock_productos']['Update']
+export type StockProducto =
+  Database['public']['Tables']['stock_productos']['Update']
 export type Billetera = Database['public']['Tables']['billeteras']['Row']
 
 /**
@@ -72,7 +73,9 @@ export type CompraCuentaActualizada = {
 }
 
 // Create a new compra
-export const createCompra = async (compra: CompraInsert): Promise<Compra | null> => {
+export const createCompra = async (
+  compra: CompraInsert
+): Promise<Compra | null> => {
   const { data, error } = await supabase
     .from('compras')
     .insert(compra)
@@ -88,10 +91,14 @@ export const createCompra = async (compra: CompraInsert): Promise<Compra | null>
 }
 
 // Get latest 5 compras
-export const getLatestCompras = async (usuarioId: string): Promise<Compra[]> => {
+export const getLatestCompras = async (
+  usuarioId: string
+): Promise<Compra[]> => {
   const { data, error } = await supabase
     .from('compras')
-    .select('created_at, cuenta_actualizada, estado, fecha_expiracion, fecha_inicio, id, idempotency_key, imap_enabled, mensaje_notificacion, monto_reembolso, nombre_cliente, precio, producto_id, proveedor_id, renovado, revisado_id, soporte_asunto, soporte_mensaje, soporte_respuesta, stock_producto_id, telefono_cliente, updated_at, vendedor_id, productos:producto_id (nombre, precio_publico)')
+    .select(
+      'created_at, cuenta_actualizada, estado, fecha_expiracion, fecha_inicio, id, idempotency_key, imap_enabled, mensaje_notificacion, monto_reembolso, nombre_cliente, precio, producto_id, proveedor_id, renovado, revisado_id, soporte_asunto, soporte_mensaje, soporte_respuesta, stock_producto_id, telefono_cliente, updated_at, vendedor_id, productos:producto_id (nombre, precio_publico)'
+    )
     .eq('vendedor_id', usuarioId)
     .order('created_at', { ascending: false })
     .limit(5)
@@ -107,7 +114,9 @@ export const getLatestCompras = async (usuarioId: string): Promise<Compra[]> => 
 export const getCompraById = async (id: number): Promise<Compra | null> => {
   const { data, error } = await supabase
     .from('compras')
-    .select('created_at, cuenta_actualizada, estado, fecha_expiracion, fecha_inicio, id, idempotency_key, imap_enabled, mensaje_notificacion, monto_reembolso, nombre_cliente, precio, producto_id, proveedor_id, renovado, revisado_id, soporte_asunto, soporte_mensaje, soporte_respuesta, stock_producto_id, telefono_cliente, updated_at, vendedor_id')
+    .select(
+      'created_at, cuenta_actualizada, estado, fecha_expiracion, fecha_inicio, id, idempotency_key, imap_enabled, mensaje_notificacion, monto_reembolso, nombre_cliente, precio, producto_id, proveedor_id, renovado, revisado_id, soporte_asunto, soporte_mensaje, soporte_respuesta, stock_producto_id, telefono_cliente, updated_at, vendedor_id'
+    )
     .eq('id', id)
     .single()
 
@@ -120,7 +129,10 @@ export const getCompraById = async (id: number): Promise<Compra | null> => {
 }
 
 // Update compra
-export const updateCompra = async (id: number, updates: CompraUpdate): Promise<Compra | null> => {
+export const updateCompra = async (
+  id: number,
+  updates: CompraUpdate
+): Promise<Compra | null> => {
   const { data, error } = await supabase
     .from('compras')
     .update(updates)
@@ -136,15 +148,23 @@ export const updateCompra = async (id: number, updates: CompraUpdate): Promise<C
   return data
 }
 
-export const updateCompraStatus = async (id:number, status: string, message: string, subject: string, response?: string, monto_reembolso?: number): Promise<Compra | null> => {
+export const updateCompraStatus = async (
+  id: number,
+  status: string,
+  message: string,
+  subject: string,
+  response?: string,
+  monto_reembolso?: number
+): Promise<Compra | null> => {
   const { data, error } = await supabase
     .from('compras')
-    .update({ 
-      estado: status, 
-      soporte_mensaje: message, 
-      soporte_asunto: subject, 
+    .update({
+      estado: status,
+      soporte_mensaje: message,
+      soporte_asunto: subject,
       soporte_respuesta: response || null,
-      monto_reembolso: monto_reembolso !== undefined ? monto_reembolso : undefined
+      monto_reembolso:
+        monto_reembolso !== undefined ? monto_reembolso : undefined,
     })
     .eq('id', id)
     .select()
@@ -158,10 +178,12 @@ export const updateCompraStatus = async (id:number, status: string, message: str
   return data
 }
 
-export const updateStockProductoStatus = async (id: number): Promise<StockProducto | null> => {
+export const updateStockProductoStatus = async (
+  id: number
+): Promise<StockProducto | null> => {
   const { data, error } = await supabase
     .from('stock_productos')
-    .update({ soporte_stock_producto: "soporte" })
+    .update({ soporte_stock_producto: 'soporte' })
     .eq('id', id)
     .select()
     .single()
@@ -174,8 +196,9 @@ export const updateStockProductoStatus = async (id: number): Promise<StockProduc
   return data
 }
 
-
-export const updateCompraStatusVencido = async (id: number): Promise<Compra | null> => {
+export const updateCompraStatusVencido = async (
+  id: number
+): Promise<Compra | null> => {
   const { data, error } = await supabase
     .from('compras')
     .update({ estado: 'vencido' })
@@ -190,14 +213,23 @@ export const updateCompraStatusVencido = async (id: number): Promise<Compra | nu
   return data
 }
 
-
-export const renovarCompra = async (id: number, tiempo_uso: number, fecha_expiracion: string, billeteraId: string, saldo: number): Promise<Compra | Billetera | null> => {
+export const renovarCompra = async (
+  id: number,
+  tiempo_uso: number,
+  fecha_expiracion: string,
+  billeteraId: string,
+  saldo: number
+): Promise<Compra | Billetera | null> => {
   const endDate = new Date(fecha_expiracion)
   const newDate = new Date(endDate.setDate(endDate.getDate() + tiempo_uso))
 
   const { data: compraData, error } = await supabase
     .from('compras')
-    .update({ fecha_expiracion: newDate.toISOString(), renovado: true, estado: 'renovado' })
+    .update({
+      fecha_expiracion: newDate.toISOString(),
+      renovado: true,
+      estado: 'renovado',
+    })
     .eq('id', id)
     .select()
     .single()
@@ -215,7 +247,10 @@ export const renovarCompra = async (id: number, tiempo_uso: number, fecha_expira
     .single()
 
   if (billeteraError) {
-    console.error('Error actualizando el saldo de la billetera:', billeteraError)
+    console.error(
+      'Error actualizando el saldo de la billetera:',
+      billeteraError
+    )
     return null
   }
 
@@ -224,10 +259,7 @@ export const renovarCompra = async (id: number, tiempo_uso: number, fecha_expira
 
 // Recycle compra
 export const reciclarCompra = async (id: number): Promise<boolean> => {
-  const { error } = await supabase
-    .from('compras')
-    .delete()
-    .eq('id', id)
+  const { error } = await supabase.from('compras').delete().eq('id', id)
 
   if (error) {
     console.error('Error reciclando compra:', error)
@@ -271,12 +303,15 @@ export const getComprasPaginated = async (
 
   const { data, error, count } = await supabase
     .from('compras')
-    .select(`
+    .select(
+      `
       *,
       productos:producto_id (nombre, precio_publico),
       usuarios:proveedor_id (nombres, apellidos, billetera_id, usuario),
       stock_productos:stock_producto_id (email, perfil, pin, clave, url)
-    `, { count: 'exact' })
+    `,
+      { count: 'exact' }
+    )
     .range(from, to)
     .order('created_at', { ascending: false })
 
@@ -288,15 +323,16 @@ export const getComprasPaginated = async (
   return { data: data || [], count: count || 0 }
 }
 
-
 //Get producto by id
 export const getProductoById = async (id: number): Promise<Producto | null> => {
   const { data, error } = await supabase
     .from('productos')
-    .select(`
+    .select(
+      `
       *,
       usuarios:proveedor_id (nombres, usuario)
-    `)
+    `
+    )
     .eq('id', id)
     .single()
 
@@ -313,14 +349,16 @@ export const getComprasCuentaActualizada = async (
 ): Promise<CompraCuentaActualizada[]> => {
   const { data, error } = await supabase
     .from('compras')
-    .select(`
+    .select(
+      `
       id,
       created_at,
       updated_at,
       mensaje_notificacion,
       productos:producto_id (nombre),
       stock_productos:stock_producto_id (email, perfil, pin, clave, url)
-    `)
+    `
+    )
     .eq('vendedor_id', vendedorId)
     .eq('cuenta_actualizada', true)
     .order('updated_at', { ascending: false, nullsFirst: false })

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -8,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
@@ -15,11 +17,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
+import { useUsersContext } from '../context/users-context'
 import { userTypes } from '../data/data'
 import { MappedUser, UserRole } from '../data/schema'
-import { useUsersContext } from '../context/users-context'
 
 interface UsersChangeRoleDialogProps {
   open: boolean
@@ -45,7 +45,7 @@ export function UsersChangeRoleDialog({
     setIsUpdating(true)
     try {
       const success = await updateUser(currentRow.id, { rol: selectedRole })
-      
+
       if (success) {
         toast.success('Rol actualizado correctamente')
         refreshUsers()
@@ -61,49 +61,64 @@ export function UsersChangeRoleDialog({
     }
   }
 
-  const currentUserType = userTypes.find(type => type.value === currentRow.rol)
+  const currentUserType = userTypes.find(
+    (type) => type.value === currentRow.rol
+  )
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className='sm:max-w-md'>
         <DialogHeader>
           <DialogTitle>Cambiar Rol de Usuario</DialogTitle>
           <DialogDescription>
             Cambia el rol del usuario <strong>{currentRow.usuario}</strong>
           </DialogDescription>
         </DialogHeader>
-        
-        <div className="grid gap-4 py-4">
-          <div className="grid gap-2">
-            <Label htmlFor="current-role">Rol Actual</Label>
-            <div className="flex items-center gap-2 p-3 bg-muted rounded-md">
+
+        <div className='grid gap-4 py-4'>
+          <div className='grid gap-2'>
+            <Label htmlFor='current-role'>Rol Actual</Label>
+            <div className='bg-muted flex items-center gap-2 rounded-md p-3'>
               {currentUserType?.icon && (
-                <currentUserType.icon size={16} className="text-muted-foreground" />
+                <currentUserType.icon
+                  size={16}
+                  className='text-muted-foreground'
+                />
               )}
-              <span className="text-sm font-medium">{currentUserType?.label}</span>
+              <span className='text-sm font-medium'>
+                {currentUserType?.label}
+              </span>
             </div>
           </div>
-          
-          <div className="grid gap-2">
-            <Label htmlFor="new-role">Nuevo Rol</Label>
-            <Select value={selectedRole} onValueChange={(value: UserRole) => setSelectedRole(value)}>
+
+          <div className='grid gap-2'>
+            <Label htmlFor='new-role'>Nuevo Rol</Label>
+            <Select
+              value={selectedRole}
+              onValueChange={(value: UserRole) => setSelectedRole(value)}
+            >
               <SelectTrigger>
-                <SelectValue placeholder="Selecciona un rol" />
+                <SelectValue placeholder='Selecciona un rol' />
               </SelectTrigger>
               <SelectContent>
                 {userTypes.map((userType) => (
-                  <SelectItem 
-                    key={userType.value} 
+                  <SelectItem
+                    key={userType.value}
                     value={userType.value}
                     disabled={userType.value === currentRow.rol}
                   >
-                    <div className="flex items-center gap-2">
+                    <div className='flex items-center gap-2'>
                       {userType.icon && (
-                        <userType.icon size={16} className="text-muted-foreground" />
+                        <userType.icon
+                          size={16}
+                          className='text-muted-foreground'
+                        />
                       )}
                       <span>{userType.label}</span>
                       {userType.value === currentRow.rol && (
-                        <span className="text-xs text-muted-foreground">(actual)</span>
+                        <span className='text-muted-foreground text-xs'>
+                          (actual)
+                        </span>
                       )}
                     </div>
                   </SelectItem>
@@ -114,11 +129,15 @@ export function UsersChangeRoleDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onOpenChange} disabled={isUpdating}>
+          <Button
+            variant='outline'
+            onClick={onOpenChange}
+            disabled={isUpdating}
+          >
             Cancelar
           </Button>
-          <Button 
-            onClick={handleSaveRole} 
+          <Button
+            onClick={handleSaveRole}
             disabled={isUpdating || selectedRole === currentRow.rol}
           >
             {isUpdating ? 'Actualizando...' : 'Cambiar Rol'}

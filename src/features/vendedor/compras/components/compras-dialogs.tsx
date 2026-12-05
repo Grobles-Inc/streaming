@@ -10,7 +10,6 @@ export function ComprasDialogs() {
   const { mutate: reciclarCompra, isPending } = useReciclarCompra()
   return (
     <>
-
       {currentRow && (
         <>
           <ComprasSoporteModal

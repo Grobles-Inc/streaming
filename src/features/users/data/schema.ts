@@ -16,7 +16,7 @@ export type UserRole = z.infer<typeof userRoleSchema>
 // - id: string (FK a auth.users.id)
 // - email: string
 // - nombres: string
-// - apellidos: string  
+// - apellidos: string
 // - usuario: string (nuevo)
 // - password: string (nuevo)
 // - billetera_id: string | null (nuevo, opcional)
@@ -73,7 +73,9 @@ export type MappedUser = z.infer<typeof mappedUserSchema>
 export const userListSchema = z.array(mappedUserSchema)
 
 // Función para mapear usuario de Supabase a formato del componente
-export function mapSupabaseUserToComponent(supabaseUser: SupabaseUserWithWallet): MappedUser {
+export function mapSupabaseUserToComponent(
+  supabaseUser: SupabaseUserWithWallet
+): MappedUser {
   return {
     // `get_users_admin` may return a numeric id; the rest of the app treats it
     // as a string.
@@ -97,17 +99,22 @@ export function mapSupabaseUserToComponent(supabaseUser: SupabaseUserWithWallet)
 }
 
 // Función para mapear datos del componente a Supabase
-export function mapComponentUserToSupabase(componentUser: Partial<MappedUser>): Partial<User> {
+export function mapComponentUserToSupabase(
+  componentUser: Partial<MappedUser>
+): Partial<User> {
   const mapped: Partial<User> = {}
-  
+
   if (componentUser.email) mapped.email = componentUser.email
   if (componentUser.usuario) mapped.usuario = componentUser.usuario
   if (componentUser.password) mapped.password = componentUser.password
-  if (componentUser.telefono !== undefined) mapped.telefono = componentUser.telefono
+  if (componentUser.telefono !== undefined)
+    mapped.telefono = componentUser.telefono
   if (componentUser.rol) mapped.rol = componentUser.rol
-  if (componentUser.billetera_id) mapped.billetera_id = componentUser.billetera_id
-  if (componentUser.codigo_referido) mapped.codigo_referido = componentUser.codigo_referido
+  if (componentUser.billetera_id)
+    mapped.billetera_id = componentUser.billetera_id
+  if (componentUser.codigo_referido)
+    mapped.codigo_referido = componentUser.codigo_referido
   // Nota: El saldo se actualiza en la tabla billeteras, no aquí
-  
+
   return mapped
 }

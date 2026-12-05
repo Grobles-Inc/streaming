@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import * as billeteraService from '../services'
 import { toast } from 'sonner'
+import * as billeteraService from '../services'
+import type { BilleteraUpdate } from '../services'
 
 export const useBilleteraByUsuario = (usuarioId: string) => {
   return useQuery({
@@ -28,15 +29,15 @@ export const useHistorialTransacciones = (usuarioId: string) => {
 
 export const useAgregarFondos = () => {
   const queryClient = useQueryClient()
-  
+
   return useMutation({
-    mutationFn: ({ usuarioId, monto }: { usuarioId: string; monto: number }) => 
+    mutationFn: ({ usuarioId, monto }: { usuarioId: string; monto: number }) =>
       billeteraService.agregarFondos(usuarioId, monto),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['billeteras'] })
       toast.success('Fondos agregados correctamente')
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || 'Error al agregar fondos')
     },
   })
@@ -44,17 +45,18 @@ export const useAgregarFondos = () => {
 
 export const useCreateRetiro = () => {
   const queryClient = useQueryClient()
-  
+
   return useMutation({
     mutationFn: billeteraService.createRetiro,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['billeteras'] })
       queryClient.invalidateQueries({ queryKey: ['recargas'] })
       toast.success('Retiro solicitado', {
-        description: 'Tu solicitud de retiro ha sido enviada y será procesada pronto.',
+        description:
+          'Tu solicitud de retiro ha sido enviada y será procesada pronto.',
       })
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || 'Error al crear el retiro')
     },
   })
@@ -62,15 +64,15 @@ export const useCreateRetiro = () => {
 
 export const useRetirarFondos = () => {
   const queryClient = useQueryClient()
-  
+
   return useMutation({
-    mutationFn: ({ usuarioId, monto }: { usuarioId: string; monto: number }) => 
+    mutationFn: ({ usuarioId, monto }: { usuarioId: string; monto: number }) =>
       billeteraService.retirarFondos(usuarioId, monto),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['billeteras'] })
       toast.success('Fondos retirados correctamente')
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || 'Error al retirar fondos')
     },
   })
@@ -78,10 +80,15 @@ export const useRetirarFondos = () => {
 
 export const useUpdateBilleteraSaldo = () => {
   const queryClient = useQueryClient()
-  
+
   return useMutation({
-    mutationFn: ({ usuarioId, updates }: { usuarioId: string; updates: any }) => 
-      billeteraService.updateBilleteraSaldo(usuarioId, updates),
+    mutationFn: ({
+      usuarioId,
+      updates,
+    }: {
+      usuarioId: string
+      updates: BilleteraUpdate
+    }) => billeteraService.updateBilleteraSaldo(usuarioId, updates),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['billeteras'] })
       toast.success('Saldo actualizado correctamente')
@@ -90,4 +97,4 @@ export const useUpdateBilleteraSaldo = () => {
       toast.error('Error al actualizar el saldo')
     },
   })
-} 
+}

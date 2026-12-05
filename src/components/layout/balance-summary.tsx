@@ -1,7 +1,7 @@
-import { Card, CardContent } from '@/components/ui/card'
-import { supabase } from '@/lib/supabase'
-import { getLatestConversion } from '@/lib/conversion'
 import { useCallback, useEffect, useState } from 'react'
+import { getLatestConversion } from '@/lib/conversion'
+import { supabase } from '@/lib/supabase'
+import { Card, CardContent } from '@/components/ui/card'
 
 type BalanceData = {
   totalGanado: number
@@ -35,12 +35,12 @@ export function BalanceSummary() {
     totalGanadoUSD: 0,
     totalPerdidoUSD: 0,
     balanceTotalUSD: 0,
-    loading: true
+    loading: true,
   })
 
   const loadBalanceData = useCallback(async () => {
     try {
-      setBalanceData(prev => ({ ...prev, loading: true }))
+      setBalanceData((prev) => ({ ...prev, loading: true }))
 
       // Tasa vigente de configuración (dólares a soles)
       const conversionRate = await getLatestConversion()
@@ -70,12 +70,11 @@ export function BalanceSummary() {
         totalGanadoUSD: totalRecargasUSD,
         totalPerdidoUSD: totalRetirosUSD,
         balanceTotalUSD,
-        loading: false
+        loading: false,
       })
-
     } catch (error) {
       console.error('❌ Error loading balance data:', error)
-      setBalanceData(prev => ({ ...prev, loading: false }))
+      setBalanceData((prev) => ({ ...prev, loading: false }))
     }
   }, [])
 
@@ -133,38 +132,38 @@ export function BalanceSummary() {
     return new Intl.NumberFormat('es-PE', {
       style: 'currency',
       currency: 'PEN',
-      minimumFractionDigits: 2
+      minimumFractionDigits: 2,
     }).format(amount)
   }
 
-
-
   return (
-
-    <Card className=" group-data-[collapsible=icon]:hidden bg-lime-400 text-black m-2 rounded-md">
-
+    <Card className='m-2 rounded-md bg-lime-400 text-black group-data-[collapsible=icon]:hidden'>
       <CardContent>
         {balanceData.loading ? (
-          <div className="text-center py-8">Cargando...</div>
+          <div className='py-8 text-center'>Cargando...</div>
         ) : (
           <div>
-
-            <span className="text-sm">Contabilidad</span>
-            <div className="text-2xl font-bold">{formatCurrency(balanceData.balanceTotal)}</div>
-            <div className="flex items-center justify-between">
+            <span className='text-sm'>Contabilidad</span>
+            <div className='text-2xl font-bold'>
+              {formatCurrency(balanceData.balanceTotal)}
+            </div>
+            <div className='flex items-center justify-between'>
               <div>
-                <span className="text-xs  ">Recargas</span>
-                <div className="text-sm font-medium">{formatCurrency(balanceData.totalGanado)}</div>
+                <span className='text-xs'>Recargas</span>
+                <div className='text-sm font-medium'>
+                  {formatCurrency(balanceData.totalGanado)}
+                </div>
               </div>
               <div>
-                <span className="text-xs  ">Retiros</span>
-                <div className="text-sm font-medium">{formatCurrency(balanceData.totalPerdido)}</div>
+                <span className='text-xs'>Retiros</span>
+                <div className='text-sm font-medium'>
+                  {formatCurrency(balanceData.totalPerdido)}
+                </div>
               </div>
             </div>
           </div>
         )}
       </CardContent>
     </Card>
-
   )
 }

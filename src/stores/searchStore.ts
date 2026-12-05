@@ -7,5 +7,5 @@ interface SearchState {
 
 export const useSearch = create<SearchState>((set) => ({
   searchInput: '',
-  setSearchInput: (input) => set({ searchInput: input })
+  setSearchInput: (input) => set({ searchInput: input }),
 }))

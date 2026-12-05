@@ -1,15 +1,17 @@
-import { Database } from '@/types/supabase'
 // `reglas_correo` y `guardar_reglas_correo` solo existen en los tipos generados
 // más recientes; `@/types/supabase` todavía no las incluye.
 import type { Database as DatabaseGenerado } from '@/types/public.types'
+import { Database } from '@/types/supabase'
 import { Pedido } from './schema'
 
 // Tipos base de Supabase
 export type Compra = Database['public']['Tables']['compras']['Row']
-export type StockProducto = Database['public']['Tables']['stock_productos']['Row']
+export type StockProducto =
+  Database['public']['Tables']['stock_productos']['Row']
 
 // `plataformas.id`: value que consume imap-save-config y la FK de imap_configs.
-export type Plataforma = Database['public']['Tables']['plataformas']['Row']['id']
+export type Plataforma =
+  Database['public']['Tables']['plataformas']['Row']['id']
 
 export type PlataformaOption = Pick<
   Database['public']['Tables']['plataformas']['Row'],
@@ -124,4 +126,4 @@ export type UpdateSoporteStatusParams = {
   stockProductoId: number
   estado: EstadoSoporteStock
   respuesta?: string
-} 
+}

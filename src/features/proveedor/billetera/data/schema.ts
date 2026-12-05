@@ -22,4 +22,4 @@ export const retirarFondosSchema = z.object({
 
 export type Transaccion = z.infer<typeof transaccionSchema>
 export type AgregarFondos = z.infer<typeof agregarFondosSchema>
-export type RetirarFondos = z.infer<typeof retirarFondosSchema> 
+export type RetirarFondos = z.infer<typeof retirarFondosSchema>

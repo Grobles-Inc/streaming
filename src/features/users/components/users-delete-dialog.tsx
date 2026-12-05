@@ -2,11 +2,11 @@
 
 import { useState } from 'react'
 import { IconAlertTriangle } from '@tabler/icons-react'
-import { useUsersContext } from '../context/users-context'
+import { toast } from 'sonner'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { useUsersContext } from '../context/users-context'
 import { MappedUser } from '../data/schema'
-import { toast } from 'sonner'
 
 interface Props {
   open: boolean

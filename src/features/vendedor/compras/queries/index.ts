@@ -1,13 +1,14 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
 import * as comprasService from '../services'
-import * as proveedorService from '../services/proveedor'
+import type { CompraUpdate } from '../services'
 import {
   requestCode,
   ImapCodeNotExtractedError,
   ImapNeedsConfigError,
   ImapNotEnabledError,
 } from '../services/imap'
-import { toast } from 'sonner'
+import * as proveedorService from '../services/proveedor'
 
 export const useCompras = () => {
   return useQuery({
@@ -23,8 +24,6 @@ export const useLatestCompras = (usuarioId: string) => {
     enabled: !!usuarioId,
   })
 }
-
-
 
 export const useComprasByVendedor = (vendedorId: string) => {
   return useQuery({
@@ -82,9 +81,9 @@ export const useCreateCompra = () => {
 
 export const useUpdateCompra = () => {
   const queryClient = useQueryClient()
-  
+
   return useMutation({
-    mutationFn: ({ id, updates }: { id: number; updates: any }) => 
+    mutationFn: ({ id, updates }: { id: number; updates: CompraUpdate }) =>
       comprasService.updateCompra(id, updates),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['compras'] })
@@ -99,7 +98,29 @@ export const useUpdateCompra = () => {
 export const useUpdateCompraStatus = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, status, message, subject, response, monto_reembolso }: { id: number; status: string, message : string, subject: string, response?: string, monto_reembolso?: number }) => comprasService.updateCompraStatus(id, status, message, subject, response, monto_reembolso),
+    mutationFn: ({
+      id,
+      status,
+      message,
+      subject,
+      response,
+      monto_reembolso,
+    }: {
+      id: number
+      status: string
+      message: string
+      subject: string
+      response?: string
+      monto_reembolso?: number
+    }) =>
+      comprasService.updateCompraStatus(
+        id,
+        status,
+        message,
+        subject,
+        response,
+        monto_reembolso
+      ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['compras'] })
       toast.success('Estado de la compra actualizado correctamente')
@@ -113,7 +134,8 @@ export const useUpdateCompraStatus = () => {
 export const useUpdateStockProductoStatus = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id }: { id: number }) => comprasService.updateStockProductoStatus(id),
+    mutationFn: ({ id }: { id: number }) =>
+      comprasService.updateStockProductoStatus(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['stock_productos'] })
     },
@@ -132,7 +154,7 @@ export const useUpdateCompraStatusVencido = () => {
 
 export const useReciclarCompra = () => {
   const queryClient = useQueryClient()
-  
+
   return useMutation({
     mutationFn: (id: number) => comprasService.reciclarCompra(id),
     onSuccess: () => {
@@ -156,8 +178,20 @@ export const useProductoById = (id: number) => {
 export const useRenovarCompra = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (params: { id: number, tiempo_uso: number, fecha_expiracion: string, billeteraId: string, saldo: number }) => 
-      comprasService.renovarCompra(params.id, params.tiempo_uso, params.fecha_expiracion, params.billeteraId, params.saldo),
+    mutationFn: (params: {
+      id: number
+      tiempo_uso: number
+      fecha_expiracion: string
+      billeteraId: string
+      saldo: number
+    }) =>
+      comprasService.renovarCompra(
+        params.id,
+        params.tiempo_uso,
+        params.fecha_expiracion,
+        params.billeteraId,
+        params.saldo
+      ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['compras'] })
       queryClient.invalidateQueries({ queryKey: ['billeteras'] })
@@ -166,14 +200,23 @@ export const useRenovarCompra = () => {
     onError: () => {
       toast.error('Error al renovar la compra')
     },
-  
   })
 }
 
 export const useUpdateBilleteraProveedorSaldo = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ idBilletera, precioRenovacion }: { idBilletera: string, precioRenovacion: number }) => proveedorService.updateBilleteraProveedorSaldo(idBilletera, precioRenovacion),
+    mutationFn: ({
+      idBilletera,
+      precioRenovacion,
+    }: {
+      idBilletera: string
+      precioRenovacion: number
+    }) =>
+      proveedorService.updateBilleteraProveedorSaldo(
+        idBilletera,
+        precioRenovacion
+      ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['billeteras'] })
     },
@@ -182,7 +225,7 @@ export const useUpdateBilleteraProveedorSaldo = () => {
 
 export const useRequestCode = () => {
   return useMutation({
-    mutationFn: ({ compraId, userId }: { compraId: number, userId: string }) =>
+    mutationFn: ({ compraId, userId }: { compraId: number; userId: string }) =>
       requestCode(compraId, userId),
     onError: (error: Error) => {
       // needs_config / not_enabled / raw_fallback los muestra el diálogo, sin toast

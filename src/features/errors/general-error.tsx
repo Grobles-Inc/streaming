@@ -20,14 +20,17 @@ export default function GeneralError({
         )}
         <span className='font-medium'>¡Ups! Algo salió mal {`:')`}</span>
         <p className='text-muted-foreground text-center'>
-          Nos disculpamos por las molestias. <br /> Por favor, inténtalo de nuevo más tarde.
+          Nos disculpamos por las molestias. <br /> Por favor, inténtalo de
+          nuevo más tarde.
         </p>
         {!minimal && (
           <div className='mt-6 flex gap-4'>
             <Button variant='outline' onClick={() => history.go(-1)}>
               Regresar
             </Button>
-            <Button onClick={() => navigate({ to: '/' })}>Volver al Inicio</Button>
+            <Button onClick={() => navigate({ to: '/' })}>
+              Volver al Inicio
+            </Button>
           </div>
         )}
       </div>

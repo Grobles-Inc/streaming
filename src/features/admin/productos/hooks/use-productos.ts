@@ -1,32 +1,35 @@
 import { useState, useEffect, useCallback } from 'react'
-import { ProductosService } from '../services/productos.service'
 import { mapSupabaseProductoToComponent } from '../data/schema'
-import type { 
-  MappedProducto, 
+import type {
+  MappedProducto,
   EstadoProducto,
   FiltroProducto,
   CreateProductoData,
   UpdateProductoData,
-  EstadisticasProductos
+  EstadisticasProductos,
 } from '../data/types'
+import { ProductosService } from '../services/productos.service'
 
 export function useProductos() {
   const [productos, setProductos] = useState<MappedProducto[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [estadisticas, setEstadisticas] = useState<EstadisticasProductos | null>(null)
+  const [estadisticas, setEstadisticas] =
+    useState<EstadisticasProductos | null>(null)
 
   // Cargar productos
   const cargarProductos = useCallback(async (filtros?: FiltroProducto) => {
     try {
       setLoading(true)
       setError(null)
-      
+
       const supabaseProductos = await ProductosService.getProductos(filtros)
-      
-      const mappedProductos = supabaseProductos.map(mapSupabaseProductoToComponent)
+
+      const mappedProductos = supabaseProductos.map(
+        mapSupabaseProductoToComponent
+      )
       setProductos(mappedProductos)
-      
+
       // Cargar estadísticas solo si no hay filtros específicos
       if (!filtros || Object.keys(filtros).length === 0) {
         try {
@@ -37,24 +40,28 @@ export function useProductos() {
           // No detener el flujo principal por errores de estadísticas
         }
       }
-      
     } catch (err) {
       console.error('❌ Error loading productos:', err)
-      setError(err instanceof Error ? err.message : 'Error desconocido al cargar productos')
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Error desconocido al cargar productos'
+      )
     } finally {
       setLoading(false)
     }
   }, [])
 
   // Crear producto
-  const crearProducto = async (productoData: CreateProductoData): Promise<boolean> => {
+  const crearProducto = async (
+    productoData: CreateProductoData
+  ): Promise<boolean> => {
     try {
       setError(null)
-      
+
       await ProductosService.createProducto(productoData)
       await cargarProductos() // Recargar la lista
-      
-      
+
       return true
     } catch (err) {
       console.error('❌ Error creating producto:', err)
@@ -64,17 +71,22 @@ export function useProductos() {
   }
 
   // Actualizar producto
-  const actualizarProducto = async (id: number, productoData: Partial<UpdateProductoData>): Promise<boolean> => {
+  const actualizarProducto = async (
+    id: number,
+    productoData: Partial<UpdateProductoData>
+  ): Promise<boolean> => {
     try {
       setError(null)
-      
+
       await ProductosService.updateProducto(id, productoData)
       await cargarProductos() // Recargar la lista
-      
+
       return true
     } catch (err) {
       console.error('❌ Error updating producto:', err)
-      setError(err instanceof Error ? err.message : 'Error al actualizar producto')
+      setError(
+        err instanceof Error ? err.message : 'Error al actualizar producto'
+      )
       return false
     }
   }
@@ -83,30 +95,39 @@ export function useProductos() {
   const eliminarProducto = async (id: number): Promise<boolean> => {
     try {
       setError(null)
-      
+
       await ProductosService.deleteProducto(id)
       await cargarProductos() // Recargar la lista
-      
+
       return true
     } catch (err) {
       console.error('❌ Error deleting producto:', err)
-      setError(err instanceof Error ? err.message : 'Error al eliminar producto')
+      setError(
+        err instanceof Error ? err.message : 'Error al eliminar producto'
+      )
       return false
     }
   }
 
   // Cambiar estado del producto
-  const cambiarEstadoProducto = async (id: number, nuevoEstado: EstadoProducto): Promise<boolean> => {
+  const cambiarEstadoProducto = async (
+    id: number,
+    nuevoEstado: EstadoProducto
+  ): Promise<boolean> => {
     try {
       setError(null)
-      
+
       await ProductosService.cambiarEstadoProducto(id, nuevoEstado)
       await cargarProductos() // Recargar la lista
-      
+
       return true
     } catch (err) {
       console.error('❌ Error changing producto state:', err)
-      setError(err instanceof Error ? err.message : 'Error al cambiar estado del producto')
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Error al cambiar estado del producto'
+      )
       return false
     }
   }
@@ -115,14 +136,16 @@ export function useProductos() {
   const duplicarProducto = async (id: number): Promise<boolean> => {
     try {
       setError(null)
-      
+
       await ProductosService.duplicarProducto(id)
       await cargarProductos() // Recargar la lista
-      
+
       return true
     } catch (err) {
       console.error('❌ Error duplicating producto:', err)
-      setError(err instanceof Error ? err.message : 'Error al duplicar producto')
+      setError(
+        err instanceof Error ? err.message : 'Error al duplicar producto'
+      )
       return false
     }
   }
@@ -138,11 +161,13 @@ export function useProductos() {
   }
 
   // Obtener producto por ID
-  const obtenerProductoPorId = async (id: number): Promise<MappedProducto | null> => {
+  const obtenerProductoPorId = async (
+    id: number
+  ): Promise<MappedProducto | null> => {
     try {
       const supabaseProducto = await ProductosService.getProductoById(id)
       if (!supabaseProducto) return null
-      
+
       return mapSupabaseProductoToComponent(supabaseProducto)
     } catch (err) {
       console.error('❌ Error fetching producto by ID:', err)
@@ -162,10 +187,13 @@ export function useProductos() {
   }, [cargarProductos])
 
   // Calcular contadores
-  const cantidadPublicados = productos.filter(p => p.estado === 'publicado').length
-  const cantidadBorradores = productos.filter(p => p.estado === 'borrador').length
-  const cantidadNuevos = productos.filter(p => p.nuevo).length
-
+  const cantidadPublicados = productos.filter(
+    (p) => p.estado === 'publicado'
+  ).length
+  const cantidadBorradores = productos.filter(
+    (p) => p.estado === 'borrador'
+  ).length
+  const cantidadNuevos = productos.filter((p) => p.nuevo).length
 
   return {
     // Estado
@@ -173,22 +201,21 @@ export function useProductos() {
     loading,
     error,
     estadisticas,
-    
+
     // Contadores
     cantidadPublicados,
     cantidadBorradores,
     cantidadNuevos,
 
-    
     // Acciones CRUD
     crearProducto,
     actualizarProducto,
     eliminarProducto,
     duplicarProducto,
-    
+
     // Acciones de estado
     cambiarEstadoProducto,
-    
+
     // Utilidades
     aplicarFiltros,
     refreshProductos,

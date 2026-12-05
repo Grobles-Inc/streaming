@@ -1,3 +1,10 @@
+import { useEffect, useState } from 'react'
+import { z } from 'zod'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
+import { useAuth } from '@/stores/authStore'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -25,13 +32,6 @@ import {
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { ConfirmDialog } from '@/components/confirm-dialog'
-import { useAuth } from '@/stores/authStore'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { useForm } from 'react-hook-form'
-import { toast } from 'sonner'
-import { z } from 'zod'
 import type { ImapConfigGuardada } from '../data/types'
 import {
   useImapConfigGuardada,
@@ -45,7 +45,10 @@ import { ReglasCorreoSection } from './reglas-correo-section'
 const formSchema = z.object({
   email: z.string().email('Email inválido'),
   host: z.string().min(1, 'El host es requerido'),
-  port: z.coerce.number().min(1, 'Puerto inválido').max(65535, 'Puerto inválido'),
+  port: z.coerce
+    .number()
+    .min(1, 'Puerto inválido')
+    .max(65535, 'Puerto inválido'),
   usuario: z.string().min(1, 'El usuario es requerido'),
   // Vacía = reusa la que ya está en Vault (nunca se recuperó al cliente).
   password: z.string(),
@@ -208,8 +211,9 @@ export function ImapConfigDialog({
         <DialogHeader>
           <DialogTitle>Configurar IMAP</DialogTitle>
           <DialogDescription>
-            Conecta el correo de esta cuenta para obtener códigos de verificación
-            automáticamente. La conexión se verifica antes de guardar.
+            Conecta el correo de esta cuenta para obtener códigos de
+            verificación automáticamente. La conexión se verifica antes de
+            guardar.
           </DialogDescription>
         </DialogHeader>
         {configGuardadaLoading ? (
@@ -304,7 +308,12 @@ export function ImapConfigDialog({
                     <FormItem>
                       <FormLabel>Puerto</FormLabel>
                       <FormControl>
-                        <Input type='number' placeholder='993' {...field} />
+                        <Input
+                          type='text'
+                          inputMode='numeric'
+                          placeholder='993'
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -350,8 +359,8 @@ export function ImapConfigDialog({
                     {estado.configurado && (
                       <p className='text-muted-foreground text-xs'>
                         Hay una configuración guardada para esta cuenta. La
-                        contraseña no se muestra por seguridad; solo se usa la que
-                        escribas aquí.
+                        contraseña no se muestra por seguridad; solo se usa la
+                        que escribas aquí.
                       </p>
                     )}
                   </FormItem>

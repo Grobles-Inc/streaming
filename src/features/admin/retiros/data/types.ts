@@ -48,7 +48,7 @@ export type EstadisticasRetiros = {
 export type MappedRetiro = {
   id: number
   usuarioId: string | null
-  usuario: string          // Nuevo campo: username del usuario
+  usuario: string // Nuevo campo: username del usuario
   usuarioNombre: string
   usuarioNombres: string
   usuarioApellidos: string

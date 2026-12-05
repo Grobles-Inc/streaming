@@ -2,17 +2,26 @@ import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { ImagenSelector } from './imagen-selector'
 import type { Categoria } from '../data/types'
+import { ImagenSelector } from './imagen-selector'
 
 interface CategoriaFormProps {
   categoria?: Categoria | null
-  onSubmit: (data: { nombre: string; descripcion: string; imagen_url: string }) => Promise<void>
+  onSubmit: (data: {
+    nombre: string
+    descripcion: string
+    imagen_url: string
+  }) => Promise<void>
   onCancel: () => void
   isEditing?: boolean
 }
 
-export function CategoriaForm({ categoria, onSubmit, onCancel, isEditing = false }: CategoriaFormProps) {
+export function CategoriaForm({
+  categoria,
+  onSubmit,
+  onCancel,
+  isEditing = false,
+}: CategoriaFormProps) {
   const [nombre, setNombre] = useState('')
   const [descripcion, setDescripcion] = useState('')
   const [imagenUrl, setImagenUrl] = useState('')
@@ -39,9 +48,9 @@ export function CategoriaForm({ categoria, onSubmit, onCancel, isEditing = false
       await onSubmit({
         nombre: nombre.trim(),
         descripcion: descripcion.trim(),
-        imagen_url: imagenUrl.trim()
+        imagen_url: imagenUrl.trim(),
       })
-      
+
       if (!isEditing) {
         setNombre('')
         setDescripcion('')
@@ -55,34 +64,34 @@ export function CategoriaForm({ categoria, onSubmit, onCancel, isEditing = false
   }
 
   return (
-    <div className="space-y-4">
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label htmlFor="nombre">Nombre de la categoría</Label>
+    <div className='space-y-4'>
+      <form onSubmit={handleSubmit} className='space-y-4'>
+        <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+          <div className='space-y-2'>
+            <Label htmlFor='nombre'>Nombre de la categoría</Label>
             <Input
-              id="nombre"
-              placeholder="Ej: Streaming, Gaming, Software..."
+              id='nombre'
+              placeholder='Ej: Streaming, Gaming, Software...'
               value={nombre}
-              onChange={e => setNombre(e.target.value)}
+              onChange={(e) => setNombre(e.target.value)}
               required
               disabled={isSubmitting}
             />
           </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="descripcion">Descripción</Label>
+
+          <div className='space-y-2'>
+            <Label htmlFor='descripcion'>Descripción</Label>
             <Input
-              id="descripcion"
-              placeholder="Descripción breve de la categoría"
+              id='descripcion'
+              placeholder='Descripción breve de la categoría'
               value={descripcion}
-              onChange={e => setDescripcion(e.target.value)}
+              onChange={(e) => setDescripcion(e.target.value)}
               disabled={isSubmitting}
             />
           </div>
         </div>
 
-        <div className="space-y-2">
+        <div className='space-y-2'>
           <Label>Imagen de la categoría</Label>
           <ImagenSelector
             imagenSeleccionada={imagenUrl}
@@ -91,12 +100,21 @@ export function CategoriaForm({ categoria, onSubmit, onCancel, isEditing = false
           />
         </div>
 
-        <div className="flex gap-2 pt-4">
-          <Button type="submit" disabled={isSubmitting || !nombre.trim()}>
-            {isSubmitting ? 'Guardando...' : (isEditing ? 'Actualizar' : 'Agregar')}
+        <div className='flex gap-2 pt-4'>
+          <Button type='submit' disabled={isSubmitting || !nombre.trim()}>
+            {isSubmitting
+              ? 'Guardando...'
+              : isEditing
+                ? 'Actualizar'
+                : 'Agregar'}
           </Button>
           {isEditing && (
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
+            <Button
+              type='button'
+              variant='outline'
+              onClick={onCancel}
+              disabled={isSubmitting}
+            >
               Cancelar
             </Button>
           )}

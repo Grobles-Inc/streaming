@@ -1,11 +1,11 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { 
-  IconClock, 
-  IconCheck, 
+import {
+  IconClock,
+  IconCheck,
   IconX,
-  IconTrendingDown 
+  IconTrendingDown,
 } from '@tabler/icons-react'
+import { Badge } from '@/components/ui/badge'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import type { EstadisticasRetiros } from '../data/types'
 
 interface EstadisticasRetirosProps {
@@ -13,19 +13,22 @@ interface EstadisticasRetirosProps {
   loading?: boolean
 }
 
-export function EstadisticasRetirosCard({ estadisticas, loading = false }: EstadisticasRetirosProps) {
+export function EstadisticasRetirosCard({
+  estadisticas,
+  loading = false,
+}: EstadisticasRetirosProps) {
   if (loading) {
     return (
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className='grid gap-4 md:grid-cols-2 lg:grid-cols-4'>
         {Array.from({ length: 4 }).map((_, i) => (
           <Card key={i}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <div className="h-4 bg-gray-200 rounded w-24 animate-pulse" />
-              <div className="h-4 w-4 bg-gray-200 rounded animate-pulse" />
+            <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
+              <div className='h-4 w-24 animate-pulse rounded bg-gray-200' />
+              <div className='h-4 w-4 animate-pulse rounded bg-gray-200' />
             </CardHeader>
             <CardContent>
-              <div className="h-8 bg-gray-200 rounded w-32 animate-pulse mb-2" />
-              <div className="h-3 bg-gray-200 rounded w-20 animate-pulse" />
+              <div className='mb-2 h-8 w-32 animate-pulse rounded bg-gray-200' />
+              <div className='h-3 w-20 animate-pulse rounded bg-gray-200' />
             </CardContent>
           </Card>
         ))}
@@ -35,9 +38,9 @@ export function EstadisticasRetirosCard({ estadisticas, loading = false }: Estad
 
   if (!estadisticas) {
     return (
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className='grid gap-4 md:grid-cols-2 lg:grid-cols-4'>
         <Card>
-          <CardContent className="p-6 text-center text-muted-foreground">
+          <CardContent className='text-muted-foreground p-6 text-center'>
             No hay datos disponibles
           </CardContent>
         </Card>
@@ -54,21 +57,22 @@ export function EstadisticasRetirosCard({ estadisticas, loading = false }: Estad
     }).format(monto)
   }
 
-  const porcentajeAprobados = estadisticas.total > 0 
-    ? ((estadisticas.aprobadas / estadisticas.total) * 100).toFixed(1)
-    : '0'
+  const porcentajeAprobados =
+    estadisticas.total > 0
+      ? ((estadisticas.aprobadas / estadisticas.total) * 100).toFixed(1)
+      : '0'
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+    <div className='grid gap-4 md:grid-cols-2 lg:grid-cols-4'>
       {/* Total de retiros */}
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Total Retiros</CardTitle>
-          <IconTrendingDown className="h-4 w-4 text-muted-foreground" />
+        <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
+          <CardTitle className='text-sm font-medium'>Total Retiros</CardTitle>
+          <IconTrendingDown className='text-muted-foreground h-4 w-4' />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{estadisticas.total}</div>
-          <p className="text-xs text-muted-foreground">
+          <div className='text-2xl font-bold'>{estadisticas.total}</div>
+          <p className='text-muted-foreground text-xs'>
             Monto total: {formatMonto(estadisticas.montoTotal)}
           </p>
         </CardContent>
@@ -76,19 +80,19 @@ export function EstadisticasRetirosCard({ estadisticas, loading = false }: Estad
 
       {/* Retiros pendientes */}
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Pendientes</CardTitle>
-          <IconClock className="h-4 w-4 text-yellow-600" />
+        <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
+          <CardTitle className='text-sm font-medium'>Pendientes</CardTitle>
+          <IconClock className='h-4 w-4 text-yellow-600' />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold text-yellow-600">
+          <div className='text-2xl font-bold text-yellow-600'>
             {estadisticas.pendientes}
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className='text-muted-foreground text-xs'>
             Monto: {formatMonto(estadisticas.montoPendiente)}
           </p>
           {estadisticas.pendientes > 0 && (
-            <Badge variant="secondary" className="mt-2">
+            <Badge variant='secondary' className='mt-2'>
               Requieren atención
             </Badge>
           )}
@@ -97,18 +101,18 @@ export function EstadisticasRetirosCard({ estadisticas, loading = false }: Estad
 
       {/* Retiros aprobados */}
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Aprobados</CardTitle>
-          <IconCheck className="h-4 w-4 text-green-600" />
+        <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
+          <CardTitle className='text-sm font-medium'>Aprobados</CardTitle>
+          <IconCheck className='h-4 w-4 text-green-600' />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold text-green-600">
+          <div className='text-2xl font-bold text-green-600'>
             {estadisticas.aprobadas}
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className='text-muted-foreground text-xs'>
             Monto: {formatMonto(estadisticas.montoAprobado)}
           </p>
-          <p className="text-xs text-green-600 font-medium">
+          <p className='text-xs font-medium text-green-600'>
             {porcentajeAprobados}% del total
           </p>
         </CardContent>
@@ -116,20 +120,23 @@ export function EstadisticasRetirosCard({ estadisticas, loading = false }: Estad
 
       {/* Retiros rechazados */}
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Rechazados</CardTitle>
-          <IconX className="h-4 w-4 text-red-600" />
+        <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
+          <CardTitle className='text-sm font-medium'>Rechazados</CardTitle>
+          <IconX className='h-4 w-4 text-red-600' />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold text-red-600">
+          <div className='text-2xl font-bold text-red-600'>
             {estadisticas.rechazadas}
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className='text-muted-foreground text-xs'>
             Monto: {formatMonto(estadisticas.montoRechazado)}
           </p>
           {estadisticas.rechazadas > 0 && (
-            <p className="text-xs text-red-600">
-              {((estadisticas.rechazadas / estadisticas.total) * 100).toFixed(1)}% rechazado
+            <p className='text-xs text-red-600'>
+              {((estadisticas.rechazadas / estadisticas.total) * 100).toFixed(
+                1
+              )}
+              % rechazado
             </p>
           )}
         </CardContent>

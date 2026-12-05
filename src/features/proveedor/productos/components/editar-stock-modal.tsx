@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
+import { z } from 'zod'
+import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { IconEdit, IconEye, IconEyeOff } from '@tabler/icons-react'
-import { useForm } from 'react-hook-form'
-import { z } from 'zod'
+import type { Database } from '@/types/supabase'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -21,7 +22,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import type { Database } from '@/types/supabase'
 import { useUpdateStockProducto } from '../queries'
 
 type StockProducto = Database['public']['Tables']['stock_productos']['Row']
@@ -161,7 +161,7 @@ export function EditarStockModal({
                   placeholder='correo@ejemplo.com'
                 />
                 {errors.email && (
-                  <p className='text-sm text-destructive'>
+                  <p className='text-destructive text-sm'>
                     {errors.email.message}
                   </p>
                 )}
@@ -190,7 +190,7 @@ export function EditarStockModal({
                   </Button>
                 </div>
                 {errors.clave && (
-                  <p className='text-sm text-destructive'>
+                  <p className='text-destructive text-sm'>
                     {errors.clave.message}
                   </p>
                 )}

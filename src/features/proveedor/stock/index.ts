@@ -1,1 +1,1 @@
-export { StockPage } from './stock-page' 
+export { StockPage } from './stock-page'

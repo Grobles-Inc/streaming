@@ -1,18 +1,20 @@
 import { useState, useEffect, useCallback } from 'react'
-import { ComprasService } from '../services/compras.service'
 import { mapSupabaseCompraToComponent } from '../data/schema'
-import type { 
-  MappedCompra, 
-  EstadoCompra, 
-  EstadisticasCompras, 
-  FiltroCompra 
+import type {
+  MappedCompra,
+  EstadoCompra,
+  EstadisticasCompras,
+  FiltroCompra,
 } from '../data/types'
+import { ComprasService } from '../services/compras.service'
 
 export function useCompras(filtrosIniciales?: FiltroCompra) {
   const [compras, setCompras] = useState<MappedCompra[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [estadisticas, setEstadisticas] = useState<EstadisticasCompras | null>(null)
+  const [estadisticas, setEstadisticas] = useState<EstadisticasCompras | null>(
+    null
+  )
   const [filtros, setFiltros] = useState<FiltroCompra>(filtrosIniciales || {})
 
   // Cargar compras - función estable
@@ -54,7 +56,10 @@ export function useCompras(filtrosIniciales?: FiltroCompra) {
   }, [loadCompras, loadEstadisticas])
 
   // Cambiar estado de compra
-  const cambiarEstadoCompra = async (id: number, nuevoEstado: EstadoCompra): Promise<{
+  const cambiarEstadoCompra = async (
+    id: number,
+    nuevoEstado: EstadoCompra
+  ): Promise<{
     success: boolean
     reembolsoProcessed?: boolean
     reembolsoAmount?: number
@@ -66,10 +71,12 @@ export function useCompras(filtrosIniciales?: FiltroCompra) {
       return {
         success: true,
         reembolsoProcessed: result.reembolsoProcessed,
-        reembolsoAmount: result.reembolsoAmount
+        reembolsoAmount: result.reembolsoAmount,
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error al cambiar estado de compra')
+      setError(
+        err instanceof Error ? err.message : 'Error al cambiar estado de compra'
+      )
       console.error('Error changing compra status:', err)
       return { success: false }
     }
@@ -97,7 +104,10 @@ export function useCompras(filtrosIniciales?: FiltroCompra) {
   }
 
   // Cambiar estado masivo
-  const cambiarEstadoMasivo = async (ids: number[], nuevoEstado: EstadoCompra): Promise<{
+  const cambiarEstadoMasivo = async (
+    ids: number[],
+    nuevoEstado: EstadoCompra
+  ): Promise<{
     success: number
     failed: number
     reembolsoTotal?: number
@@ -108,7 +118,9 @@ export function useCompras(filtrosIniciales?: FiltroCompra) {
       await loadEstadisticas()
       return result
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error al cambiar estado masivo')
+      setError(
+        err instanceof Error ? err.message : 'Error al cambiar estado masivo'
+      )
       console.error('Error changing compras status massively:', err)
       return { success: 0, failed: ids.length }
     }
@@ -137,7 +149,9 @@ export function useCompras(filtrosIniciales?: FiltroCompra) {
   const clearError = () => setError(null)
 
   // Ver detalles de una compra
-  const verDetallesCompra = async (id: number): Promise<MappedCompra | null> => {
+  const verDetallesCompra = async (
+    id: number
+  ): Promise<MappedCompra | null> => {
     try {
       const compra = await ComprasService.getCompraById(id)
       if (compra) {
@@ -171,11 +185,14 @@ export function useCompras(filtrosIniciales?: FiltroCompra) {
     verDetallesCompra,
     // Estado
     hayCompras: compras.length > 0,
-    comprasResueltas: compras.filter(c => c.estado === 'resuelto'),
-    comprasEnSoporte: compras.filter(c => c.estado === 'soporte'),
-    cantidadResueltas: compras.filter(c => c.estado === 'resuelto').length,
-    cantidadEnSoporte: compras.filter(c => c.estado === 'soporte').length,
-    cantidadReembolsadas: compras.filter(c => c.estado === 'reembolsado').length,
-    cantidadPedidoEntregado: compras.filter(c => c.estado === 'pedido_entregado').length,
+    comprasResueltas: compras.filter((c) => c.estado === 'resuelto'),
+    comprasEnSoporte: compras.filter((c) => c.estado === 'soporte'),
+    cantidadResueltas: compras.filter((c) => c.estado === 'resuelto').length,
+    cantidadEnSoporte: compras.filter((c) => c.estado === 'soporte').length,
+    cantidadReembolsadas: compras.filter((c) => c.estado === 'reembolsado')
+      .length,
+    cantidadPedidoEntregado: compras.filter(
+      (c) => c.estado === 'pedido_entregado'
+    ).length,
   }
 }

@@ -160,6 +160,8 @@ export const deleteImapConfig = async (compraId: number): Promise<void> => {
   })
 
   if (error) {
-    throw new Error(error.message || 'No se pudo eliminar la configuración IMAP')
+    throw new Error(
+      error.message || 'No se pudo eliminar la configuración IMAP'
+    )
   }
 }

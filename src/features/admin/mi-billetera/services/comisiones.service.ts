@@ -1,25 +1,25 @@
 import { supabase } from '@/lib/supabase'
-import type { 
-  ComisionPublicacion, 
-  ComisionRetiro, 
-  ComisionGeneral, 
+import type {
+  ComisionPublicacion,
+  ComisionRetiro,
+  ComisionGeneral,
   FiltrosComisiones,
-  EstadisticasComisiones 
+  EstadisticasComisiones,
 } from '../data/types'
 
 export class ComisionesService {
-  
   /**
    * Obtiene las comisiones por publicación de productos
    */
   static async getComisionesPublicacion(
-    adminId: string, 
+    adminId: string,
     filtros?: FiltrosComisiones
   ): Promise<ComisionPublicacion[]> {
     try {
       let query = supabase
         .from('productos')
-        .select(`
+        .select(
+          `
           id,
           nombre,
           precio_publico,
@@ -31,14 +31,15 @@ export class ComisionesService {
             apellidos,
             usuario
           )
-        `)
+        `
+        )
         .eq('estado', 'publicado')
         .order('updated_at', { ascending: false })
 
       if (filtros?.fechaInicio) {
         query = query.gte('updated_at', filtros.fechaInicio)
       }
-      
+
       if (filtros?.fechaFin) {
         query = query.lte('updated_at', filtros.fechaFin)
       }
@@ -60,39 +61,48 @@ export class ComisionesService {
       if (configError) throw configError
 
       // Calcular comisiones basadas en la configuración vigente al momento de publicación
-      const comisiones: ComisionPublicacion[] = productos?.map((producto) => {
-        // Encontrar la configuración vigente al momento de la publicación
-        const configVigente = configuraciones?.find(config => 
-          new Date(config.updated_at) <= new Date(producto.updated_at)
-        ) || configuraciones?.[configuraciones.length - 1]
+      const comisiones: ComisionPublicacion[] =
+        productos?.map((producto) => {
+          // Encontrar la configuración vigente al momento de la publicación
+          const configVigente =
+            configuraciones?.find(
+              (config) =>
+                new Date(config.updated_at) <= new Date(producto.updated_at)
+            ) || configuraciones?.[configuraciones.length - 1]
 
-        // La comision_publicacion_producto debe ser el monto en dólares, no porcentaje
-        const montoComisionEnDolares = configVigente?.comision_publicacion_producto || 0
-        // Calcular el porcentaje para referencia (opcional)
-        const porcentajeComision = producto.precio_publico > 0 ? (montoComisionEnDolares / producto.precio_publico) * 100 : 0
-        const usuarioData = Array.isArray(producto.usuarios) ? producto.usuarios[0] : producto.usuarios
+          // La comision_publicacion_producto debe ser el monto en dólares, no porcentaje
+          const montoComisionEnDolares =
+            configVigente?.comision_publicacion_producto || 0
+          // Calcular el porcentaje para referencia (opcional)
+          const porcentajeComision =
+            producto.precio_publico > 0
+              ? (montoComisionEnDolares / producto.precio_publico) * 100
+              : 0
+          const usuarioData = Array.isArray(producto.usuarios)
+            ? producto.usuarios[0]
+            : producto.usuarios
 
-        return {
-          id: `pub_${producto.id}`,
-          producto_id: producto.id,
-          proveedor_id: producto.proveedor_id,
-          admin_id: adminId,
-          monto_comision: montoComisionEnDolares,
-          porcentaje_comision: porcentajeComision,
-          fecha_publicacion: producto.updated_at,
-          producto: {
-            nombre: producto.nombre,
-            precio_publico: producto.precio_publico,
-            estado: producto.estado
-          },
-          proveedor: {
-            nombres: usuarioData?.nombres || '',
-            apellidos: usuarioData?.apellidos || '',
-            usuario: usuarioData?.usuario || ''
-          },
-          created_at: producto.updated_at
-        }
-      }) || []
+          return {
+            id: `pub_${producto.id}`,
+            producto_id: producto.id,
+            proveedor_id: producto.proveedor_id,
+            admin_id: adminId,
+            monto_comision: montoComisionEnDolares,
+            porcentaje_comision: porcentajeComision,
+            fecha_publicacion: producto.updated_at,
+            producto: {
+              nombre: producto.nombre,
+              precio_publico: producto.precio_publico,
+              estado: producto.estado,
+            },
+            proveedor: {
+              nombres: usuarioData?.nombres || '',
+              apellidos: usuarioData?.apellidos || '',
+              usuario: usuarioData?.usuario || '',
+            },
+            created_at: producto.updated_at,
+          }
+        }) || []
 
       return comisiones
     } catch (error) {
@@ -105,13 +115,14 @@ export class ComisionesService {
    * Obtiene las comisiones por retiros
    */
   static async getComisionesRetiro(
-    adminId: string, 
+    adminId: string,
     filtros?: FiltrosComisiones
   ): Promise<ComisionRetiro[]> {
     try {
       let query = supabase
         .from('retiros')
-        .select(`
+        .select(
+          `
           id,
           usuario_id,
           monto,
@@ -123,7 +134,8 @@ export class ComisionesService {
             usuario,
             rol
           )
-        `)
+        `
+        )
         .neq('usuarios.rol', 'admin') // Excluir retiros del admin
         .eq('estado', 'aprobado')
         .order('created_at', { ascending: false })
@@ -131,7 +143,7 @@ export class ComisionesService {
       if (filtros?.fechaInicio) {
         query = query.gte('created_at', filtros.fechaInicio)
       }
-      
+
       if (filtros?.fechaFin) {
         query = query.lte('created_at', filtros.fechaFin)
       }
@@ -149,33 +161,38 @@ export class ComisionesService {
       if (configError) throw configError
 
       // Calcular comisiones basadas en la configuración vigente al momento del retiro
-      const comisiones: ComisionRetiro[] = retiros?.map((retiro) => {
-        // Encontrar la configuración vigente al momento del retiro
-        const configVigente = configuraciones?.find(config => 
-          new Date(config.updated_at) <= new Date(retiro.created_at)
-        ) || configuraciones?.[configuraciones.length - 1]
+      const comisiones: ComisionRetiro[] =
+        retiros?.map((retiro) => {
+          // Encontrar la configuración vigente al momento del retiro
+          const configVigente =
+            configuraciones?.find(
+              (config) =>
+                new Date(config.updated_at) <= new Date(retiro.created_at)
+            ) || configuraciones?.[configuraciones.length - 1]
 
-        const porcentajeComision = configVigente?.comision || 0
-        const montoComision = (retiro.monto * porcentajeComision) / 100
-        const usuarioData = Array.isArray(retiro.usuarios) ? retiro.usuarios[0] : retiro.usuarios
+          const porcentajeComision = configVigente?.comision || 0
+          const montoComision = (retiro.monto * porcentajeComision) / 100
+          const usuarioData = Array.isArray(retiro.usuarios)
+            ? retiro.usuarios[0]
+            : retiro.usuarios
 
-        return {
-          id: `ret_${retiro.id}`,
-          retiro_id: retiro.id,
-          usuario_id: retiro.usuario_id,
-          admin_id: adminId,
-          monto_retiro: retiro.monto,
-          monto_comision: montoComision,
-          porcentaje_comision: porcentajeComision,
-          fecha_retiro: retiro.created_at,
-          usuario: {
-            nombres: usuarioData?.nombres || '',
-            apellidos: usuarioData?.apellidos || '',
-            usuario: usuarioData?.usuario || ''
-          },
-          created_at: retiro.created_at
-        }
-      }) || []
+          return {
+            id: `ret_${retiro.id}`,
+            retiro_id: retiro.id,
+            usuario_id: retiro.usuario_id,
+            admin_id: adminId,
+            monto_retiro: retiro.monto,
+            monto_comision: montoComision,
+            porcentaje_comision: porcentajeComision,
+            fecha_retiro: retiro.created_at,
+            usuario: {
+              nombres: usuarioData?.nombres || '',
+              apellidos: usuarioData?.apellidos || '',
+              usuario: usuarioData?.usuario || '',
+            },
+            created_at: retiro.created_at,
+          }
+        }) || []
 
       return comisiones
     } catch (error) {
@@ -188,20 +205,26 @@ export class ComisionesService {
    * Obtiene todas las comisiones combinadas
    */
   static async getComisionesGenerales(
-    adminId: string, 
+    adminId: string,
     filtros?: FiltrosComisiones
   ): Promise<ComisionGeneral[]> {
     try {
       const [comisionesPublicacion, comisionesRetiro] = await Promise.all([
-        this.getComisionesPublicacion(adminId, filtros?.tipo === 'retiro' ? undefined : filtros),
-        this.getComisionesRetiro(adminId, filtros?.tipo === 'publicacion' ? undefined : filtros)
+        this.getComisionesPublicacion(
+          adminId,
+          filtros?.tipo === 'retiro' ? undefined : filtros
+        ),
+        this.getComisionesRetiro(
+          adminId,
+          filtros?.tipo === 'publicacion' ? undefined : filtros
+        ),
       ])
 
       const comisionesGenerales: ComisionGeneral[] = []
 
       // Agregar comisiones de publicación
       if (filtros?.tipo !== 'retiro') {
-        comisionesPublicacion.forEach(comision => {
+        comisionesPublicacion.forEach((comision) => {
           comisionesGenerales.push({
             id: comision.id,
             tipo: 'publicacion',
@@ -214,19 +237,19 @@ export class ComisionesService {
             usuario: {
               nombres: comision.proveedor.nombres,
               apellidos: comision.proveedor.apellidos,
-              usuario: comision.proveedor.usuario
+              usuario: comision.proveedor.usuario,
             },
             producto: {
-              nombre: comision.producto.nombre
+              nombre: comision.producto.nombre,
             },
-            created_at: comision.created_at
+            created_at: comision.created_at,
           })
         })
       }
 
       // Agregar comisiones de retiro
       if (filtros?.tipo !== 'publicacion') {
-        comisionesRetiro.forEach(comision => {
+        comisionesRetiro.forEach((comision) => {
           comisionesGenerales.push({
             id: comision.id,
             tipo: 'retiro',
@@ -239,16 +262,18 @@ export class ComisionesService {
             usuario: {
               nombres: comision.usuario.nombres,
               apellidos: comision.usuario.apellidos,
-              usuario: comision.usuario.usuario
+              usuario: comision.usuario.usuario,
             },
-            created_at: comision.created_at
+            created_at: comision.created_at,
           })
         })
       }
 
       // Ordenar por fecha más reciente
-      return comisionesGenerales.sort((a, b) => 
-        new Date(b.fecha_transaccion).getTime() - new Date(a.fecha_transaccion).getTime()
+      return comisionesGenerales.sort(
+        (a, b) =>
+          new Date(b.fecha_transaccion).getTime() -
+          new Date(a.fecha_transaccion).getTime()
       )
     } catch (error) {
       console.error('Error al obtener comisiones generales:', error)
@@ -260,21 +285,23 @@ export class ComisionesService {
    * Obtiene estadísticas de comisiones
    */
   static async getEstadisticasComisiones(
-    adminId: string, 
+    adminId: string,
     filtros?: FiltrosComisiones
   ): Promise<EstadisticasComisiones> {
     try {
       const [comisionesPublicacion, comisionesRetiro] = await Promise.all([
         this.getComisionesPublicacion(adminId, filtros),
-        this.getComisionesRetiro(adminId, filtros)
+        this.getComisionesRetiro(adminId, filtros),
       ])
 
       const totalComisionesPublicacion = comisionesPublicacion.reduce(
-        (total, comision) => total + comision.monto_comision, 0
+        (total, comision) => total + comision.monto_comision,
+        0
       )
 
       const totalComisionesRetiro = comisionesRetiro.reduce(
-        (total, comision) => total + comision.monto_comision, 0
+        (total, comision) => total + comision.monto_comision,
+        0
       )
 
       const totalComisiones = totalComisionesPublicacion + totalComisionesRetiro
@@ -282,13 +309,13 @@ export class ComisionesService {
       const cantidadPublicaciones = comisionesPublicacion.length
       const cantidadRetiros = comisionesRetiro.length
 
-      const promedioComisionPublicacion = cantidadPublicaciones > 0 
-        ? totalComisionesPublicacion / cantidadPublicaciones 
-        : 0
+      const promedioComisionPublicacion =
+        cantidadPublicaciones > 0
+          ? totalComisionesPublicacion / cantidadPublicaciones
+          : 0
 
-      const promedioComisionRetiro = cantidadRetiros > 0 
-        ? totalComisionesRetiro / cantidadRetiros 
-        : 0
+      const promedioComisionRetiro =
+        cantidadRetiros > 0 ? totalComisionesRetiro / cantidadRetiros : 0
 
       return {
         totalComisionesPublicacion,
@@ -297,7 +324,7 @@ export class ComisionesService {
         cantidadPublicaciones,
         cantidadRetiros,
         promedioComisionPublicacion,
-        promedioComisionRetiro
+        promedioComisionRetiro,
       }
     } catch (error) {
       console.error('Error al obtener estadísticas de comisiones:', error)

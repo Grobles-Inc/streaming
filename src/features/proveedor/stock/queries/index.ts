@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import * as stockService from '../services'
 import type { GetStockProveedorParams } from '../data/types'
+import * as stockService from '../services'
 
 // Stock del proveedor con paginación, búsqueda y filtros resueltos en el
 // servidor vía RPC `get_stock_proveedor`.

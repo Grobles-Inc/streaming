@@ -1,12 +1,16 @@
-import { supabase } from '@/lib/supabase'
 import { Database } from '@/types/supabase'
+import { supabase } from '@/lib/supabase'
 
 export type Billetera = Database['public']['Tables']['billeteras']['Row']
-export type BilleteraUpdate = Database['public']['Tables']['billeteras']['Update']
+export type BilleteraUpdate =
+  Database['public']['Tables']['billeteras']['Update']
 
 // Create a new compra
-export const updateBilleteraProveedorSaldo = async (idBilletera: string, precioRenovacion: number): Promise<Billetera | null> => {
-  const { data : billeteraData, error } = await supabase
+export const updateBilleteraProveedorSaldo = async (
+  idBilletera: string,
+  precioRenovacion: number
+): Promise<Billetera | null> => {
+  const { data: billeteraData, error } = await supabase
     .from('billeteras')
     .select('created_at, id, saldo, updated_at, usuario_id')
     .eq('id', idBilletera)
@@ -31,4 +35,3 @@ export const updateBilleteraProveedorSaldo = async (idBilletera: string, precioR
 
   return billeteraUpdated
 }
-

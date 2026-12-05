@@ -1,6 +1,17 @@
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Loader2 } from 'lucide-react'
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { useProductoById } from '../queries'
 
 type ComprasProductoDialogProps = {
@@ -9,78 +20,93 @@ type ComprasProductoDialogProps = {
   id: number
 }
 
-export default function ComprasProductoDialog({ open, onOpenChange, id }: ComprasProductoDialogProps) {
-
+export default function ComprasProductoDialog({
+  open,
+  onOpenChange,
+  id,
+}: ComprasProductoDialogProps) {
   const { data: producto, isLoading } = useProductoById(id)
-
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      {
-        isLoading ? <DialogContent>
+      {isLoading ? (
+        <DialogContent>
           <DialogHeader>
             <DialogTitle>Cargando...</DialogTitle>
           </DialogHeader>
-          <div className='flex justify-center items-center h-full'>
-            <Loader2 className='w-4 h-4 animate-spin' />
+          <div className='flex h-full items-center justify-center'>
+            <Loader2 className='h-4 w-4 animate-spin' />
           </div>
-        </DialogContent> :
-          <DialogContent className="max-w-md w-full">
-            <DialogHeader className='flex flex-col gap-3'>
-              <DialogTitle>{producto?.nombre.toUpperCase()}</DialogTitle>
-              <DialogDescription>{producto?.nombre}</DialogDescription>
-            </DialogHeader>
-            <div className='flex justify-between'>
-              <span className=" text-gray-500 font-semibold mb-1">Proveedor: {producto?.usuarios?.usuario}</span>
-              <span className="font-bold text-2xl">${producto?.precio_publico.toFixed(2)}</span>
-            </div>
+        </DialogContent>
+      ) : (
+        <DialogContent className='w-full max-w-md'>
+          <DialogHeader className='flex flex-col gap-3'>
+            <DialogTitle>{producto?.nombre.toUpperCase()}</DialogTitle>
+            <DialogDescription>{producto?.nombre}</DialogDescription>
+          </DialogHeader>
+          <div className='flex justify-between'>
+            <span className='mb-1 font-semibold text-gray-500'>
+              Proveedor: {producto?.usuarios?.usuario}
+            </span>
+            <span className='text-2xl font-bold'>
+              ${producto?.precio_publico.toFixed(2)}
+            </span>
+          </div>
 
-            {/* Accordion for Product Information */}
-            <Accordion type="single" collapsible className="w-full">
-              <AccordionItem value="detalles">
-                <AccordionTrigger>Detalles del producto</AccordionTrigger>
-                <AccordionContent>
-                  <p className="text-sm text-muted-foreground">{producto?.descripcion}</p>
-                </AccordionContent>
-              </AccordionItem>
+          {/* Accordion for Product Information */}
+          <Accordion type='single' collapsible className='w-full'>
+            <AccordionItem value='detalles'>
+              <AccordionTrigger>Detalles del producto</AccordionTrigger>
+              <AccordionContent>
+                <p className='text-muted-foreground text-sm'>
+                  {producto?.descripcion}
+                </p>
+              </AccordionContent>
+            </AccordionItem>
 
-              <AccordionItem value="informacion">
-                <AccordionTrigger>Información adicional</AccordionTrigger>
-                <AccordionContent>
-                  <p className="text-sm text-muted-foreground">{producto?.informacion}</p>
-                </AccordionContent>
-              </AccordionItem>
+            <AccordionItem value='informacion'>
+              <AccordionTrigger>Información adicional</AccordionTrigger>
+              <AccordionContent>
+                <p className='text-muted-foreground text-sm'>
+                  {producto?.informacion}
+                </p>
+              </AccordionContent>
+            </AccordionItem>
 
-              <AccordionItem value="condiciones">
-                <AccordionTrigger>Condiciones de uso</AccordionTrigger>
-                <AccordionContent>
-                  <p className="text-sm text-muted-foreground">{producto?.condiciones}</p>
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
+            <AccordionItem value='condiciones'>
+              <AccordionTrigger>Condiciones de uso</AccordionTrigger>
+              <AccordionContent>
+                <p className='text-muted-foreground text-sm'>
+                  {producto?.condiciones}
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
 
-            {/* Plan Selector (Read-only) */}
-            <div className="mb-4">
-              <div className="font-semibold mb-4">Tiempo de compra</div>
+          {/* Plan Selector (Read-only) */}
+          <div className='mb-4'>
+            <div className='mb-4 font-semibold'>Tiempo de compra</div>
 
-              <label
-                className="flex-1 border rounded-lg p-4 cursor-not-allowed transition-colors border-primary bg-secondary flex items-start gap-3"
-              >
-                <input
-                  type="radio"
-                  name="plan"
-                  value={producto?.tiempo_uso}
-                  checked={!!producto?.tiempo_uso}
-                  className="accent-primary mt-1"
-                />
-                <div>
-                  <span className="font-semibold text-white dark:text-black">{producto?.tiempo_uso} días</span>
-                  <div className="text-xs text-white/50 dark:text-black/50">Acceso por {producto?.tiempo_uso} días.</div>
+            <label className='border-primary bg-secondary flex flex-1 cursor-not-allowed items-start gap-3 rounded-lg border p-4 transition-colors'>
+              <input
+                type='radio'
+                name='plan'
+                value={producto?.tiempo_uso}
+                checked={!!producto?.tiempo_uso}
+                className='accent-primary mt-1'
+              />
+              <div>
+                <span className='font-semibold text-white dark:text-black'>
+                  {producto?.tiempo_uso} días
+                </span>
+                <div className='text-xs text-white/50 dark:text-black/50'>
+                  Acceso por {producto?.tiempo_uso} días.
                 </div>
-              </label>
-            </div>
-          </DialogContent>
-      }
+              </div>
+            </label>
+          </div>
+        </DialogContent>
+      )}
     </Dialog>
   )
 }

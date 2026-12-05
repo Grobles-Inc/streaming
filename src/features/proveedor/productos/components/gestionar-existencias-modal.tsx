@@ -1,11 +1,26 @@
 import { useState } from 'react'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { Checkbox } from '@/components/ui/checkbox'
-import { CustomEmpty } from '@/components/custom-empty'
+import {
+  IconPlus,
+  IconEdit,
+  IconTrash,
+  IconPackage,
+  IconEye,
+  IconEyeOff,
+  IconDots,
+  IconLoader2,
+} from '@tabler/icons-react'
+import type { Database } from '@/types/supabase'
+import { cn } from '@/lib/utils'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { IconPlus, IconEdit, IconTrash, IconPackage, IconEye, IconEyeOff, IconDots, IconLoader2 } from '@tabler/icons-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,18 +28,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { ConfirmDialog } from '@/components/confirm-dialog'
-import { AgregarStockModal } from './agregar-stock-modal'
-import { EditarStockModal } from './editar-stock-modal'
-import { GestionarExistenciasBulkActions } from './gestionar-existencias-bulk-actions'
-import { 
-  useStockProductosByProductoId, 
-  useDeleteStockProducto,
-  useUpdateStockProducto 
-} from '../queries'
-import { useBulkExistencias, type BulkAccion } from '../hooks/use-bulk-existencias'
-import type { Producto } from '../data/schema'
-import type { Database } from '@/types/supabase'
 import {
   Table,
   TableBody,
@@ -33,7 +36,21 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { cn } from '@/lib/utils'
+import { ConfirmDialog } from '@/components/confirm-dialog'
+import { CustomEmpty } from '@/components/custom-empty'
+import type { Producto } from '../data/schema'
+import {
+  useBulkExistencias,
+  type BulkAccion,
+} from '../hooks/use-bulk-existencias'
+import {
+  useStockProductosByProductoId,
+  useDeleteStockProducto,
+  useUpdateStockProducto,
+} from '../queries'
+import { AgregarStockModal } from './agregar-stock-modal'
+import { EditarStockModal } from './editar-stock-modal'
+import { GestionarExistenciasBulkActions } from './gestionar-existencias-bulk-actions'
 
 type StockProducto = Database['public']['Tables']['stock_productos']['Row']
 
@@ -43,10 +60,10 @@ interface GestionarExistenciasModalProps {
   producto: Producto
 }
 
-export function GestionarExistenciasModal({ 
-  open, 
-  onOpenChange, 
-  producto 
+export function GestionarExistenciasModal({
+  open,
+  onOpenChange,
+  producto,
 }: GestionarExistenciasModalProps) {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const [showPublicarDialog, setShowPublicarDialog] = useState(false)
@@ -58,7 +75,11 @@ export function GestionarExistenciasModal({
   const [bulkAction, setBulkAction] = useState<BulkAccion | null>(null)
   const [modalPrincipalCerrado, setModalPrincipalCerrado] = useState(false)
 
-  const { data: stockItems, isLoading, error } = useStockProductosByProductoId(producto.id)
+  const {
+    data: stockItems,
+    isLoading,
+    error,
+  } = useStockProductosByProductoId(producto.id)
   const deleteStockMutation = useDeleteStockProducto()
   const updateStockMutation = useUpdateStockProducto()
 
@@ -102,7 +123,7 @@ export function GestionarExistenciasModal({
           // Reabrir modal principal
           setModalPrincipalCerrado(false)
           onOpenChange(true)
-        }
+        },
       }
     )
   }
@@ -123,7 +144,7 @@ export function GestionarExistenciasModal({
       setShowAdvertenciaDialog(true)
       return
     }
-    
+
     setSelectedStock(stock)
     setShowPublicarDialog(true)
   }
@@ -136,29 +157,35 @@ export function GestionarExistenciasModal({
   const confirmPublicar = () => {
     if (!selectedStock) return
 
-    updateStockMutation.mutate({
-      id: selectedStock.id,
-      updates: { publicado: true }
-    }, {
-      onSuccess: () => {
-        setShowPublicarDialog(false)
-        setSelectedStock(null)
+    updateStockMutation.mutate(
+      {
+        id: selectedStock.id,
+        updates: { publicado: true },
+      },
+      {
+        onSuccess: () => {
+          setShowPublicarDialog(false)
+          setSelectedStock(null)
+        },
       }
-    })
+    )
   }
 
   const confirmDespublicar = () => {
     if (!selectedStock) return
 
-    updateStockMutation.mutate({
-      id: selectedStock.id,
-      updates: { publicado: false }
-    }, {
-      onSuccess: () => {
-        setShowDespublicarDialog(false)
-        setSelectedStock(null)
+    updateStockMutation.mutate(
+      {
+        id: selectedStock.id,
+        updates: { publicado: false },
+      },
+      {
+        onSuccess: () => {
+          setShowDespublicarDialog(false)
+          setSelectedStock(null)
+        },
       }
-    })
+    )
   }
 
   // === Acciones en lote ===
@@ -213,23 +240,33 @@ export function GestionarExistenciasModal({
       confirmText: 'Eliminar',
       destructive: true,
     },
-  } satisfies Record<BulkAccion, {
-    title: string
-    desc: string
-    confirmText: string
-    destructive: boolean
-  }>
+  } satisfies Record<
+    BulkAccion,
+    {
+      title: string
+      desc: string
+      confirmText: string
+      destructive: boolean
+    }
+  >
 
   const bulkConfig = bulkConfigs[bulkAction ?? 'publicar']
 
   const getEstadoBadge = (estado: string) => {
     const colors = {
-      'disponible': 'bg-green-50 text-green-700 border-green-200',
-      'vendido': 'bg-red-50 text-red-700 border-red-200',
+      disponible: 'bg-green-50 text-green-700 border-green-200',
+      vendido: 'bg-red-50 text-red-700 border-red-200',
     }
 
     return (
-      <Badge variant="outline" className={cn('text-xs', colors[estado as keyof typeof colors] || 'bg-gray-50 text-gray-700 border-gray-200')}>
+      <Badge
+        variant='outline'
+        className={cn(
+          'text-xs',
+          colors[estado as keyof typeof colors] ||
+            'border-gray-200 bg-gray-50 text-gray-700'
+        )}
+      >
         {estado === 'disponible' ? 'Disponible' : 'Vendido'}
       </Badge>
     )
@@ -237,28 +274,50 @@ export function GestionarExistenciasModal({
 
   const getTipoBadge = (tipo: string) => {
     const colors = {
-      'cuenta': 'bg-blue-50 text-blue-700 border-blue-200',
-      'perfiles': 'bg-purple-50 text-purple-700 border-purple-200',
-      'combo': 'bg-orange-50 text-orange-700 border-orange-200',
+      cuenta: 'bg-blue-50 text-blue-700 border-blue-200',
+      perfiles: 'bg-purple-50 text-purple-700 border-purple-200',
+      combo: 'bg-orange-50 text-orange-700 border-orange-200',
     }
 
     return (
-      <Badge variant="outline" className={cn('text-xs', colors[tipo as keyof typeof colors] || 'bg-gray-50 text-gray-700 border-gray-200')}>
-        {tipo === 'cuenta' ? 'Cuenta' : tipo === 'perfiles' ? 'Perfiles' : 'Combo'}
+      <Badge
+        variant='outline'
+        className={cn(
+          'text-xs',
+          colors[tipo as keyof typeof colors] ||
+            'border-gray-200 bg-gray-50 text-gray-700'
+        )}
+      >
+        {tipo === 'cuenta'
+          ? 'Cuenta'
+          : tipo === 'perfiles'
+            ? 'Perfiles'
+            : 'Combo'}
       </Badge>
     )
   }
 
   const getSoporteBadge = (soporte: string) => {
     const colors = {
-      'activo': 'bg-green-50 text-green-700 border-green-200',
-      'vencido': 'bg-red-50 text-red-700 border-red-200',
-      'soporte': 'bg-yellow-50 text-yellow-700 border-yellow-200',
+      activo: 'bg-green-50 text-green-700 border-green-200',
+      vencido: 'bg-red-50 text-red-700 border-red-200',
+      soporte: 'bg-yellow-50 text-yellow-700 border-yellow-200',
     }
 
     return (
-      <Badge variant="outline" className={cn('text-xs', colors[soporte as keyof typeof colors] || 'bg-gray-50 text-gray-700 border-gray-200')}>
-        {soporte === 'activo' ? 'Activo' : soporte === 'vencido' ? 'Vencido' : 'Soporte'}
+      <Badge
+        variant='outline'
+        className={cn(
+          'text-xs',
+          colors[soporte as keyof typeof colors] ||
+            'border-gray-200 bg-gray-50 text-gray-700'
+        )}
+      >
+        {soporte === 'activo'
+          ? 'Activo'
+          : soporte === 'vencido'
+            ? 'Vencido'
+            : 'Soporte'}
       </Badge>
     )
   }
@@ -272,17 +331,17 @@ export function GestionarExistenciasModal({
           onOpenChange(nextOpen)
         }}
       >
-        <DialogContent className="!max-w-[90vw] !max-h-[150vh] overflow-hidden flex flex-col">
+        <DialogContent className='flex !max-h-[150vh] !max-w-[90vw] flex-col overflow-hidden'>
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
+            <DialogTitle className='flex items-center gap-2'>
               Stock de Cuentas
             </DialogTitle>
           </DialogHeader>
 
-          <div className="flex-1 overflow-hidden flex flex-col">
+          <div className='flex flex-1 flex-col overflow-hidden'>
             {/* Barra de acciones en lote */}
             {bulk.hasSelection && (
-              <div className="mb-4">
+              <div className='mb-4'>
                 <GestionarExistenciasBulkActions
                   selectedCount={bulk.selectedCount}
                   isPending={bulk.isPending}
@@ -294,9 +353,9 @@ export function GestionarExistenciasModal({
             )}
 
             {/* Botón para agregar nuevo stock */}
-            <div className="mb-4">
+            <div className='mb-4'>
               <Button onClick={handleAgregarStock}>
-                <IconPlus size={16} className="mr-2" />
+                <IconPlus size={16} className='mr-2' />
                 Agregar Stock
               </Button>
             </div>
@@ -311,17 +370,18 @@ export function GestionarExistenciasModal({
                 />
               </div>
             ) : error ? (
-              <Alert variant="destructive" className="m-4">
+              <Alert variant='destructive' className='m-4'>
                 <AlertDescription>
-                  Error al cargar las existencias. Por favor, intenta nuevamente.
+                  Error al cargar las existencias. Por favor, intenta
+                  nuevamente.
                 </AlertDescription>
               </Alert>
             ) : stockItems && stockItems.length > 0 ? (
-              <div className="overflow-auto max-h-[400px]">
+              <div className='max-h-[400px] overflow-auto'>
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="w-10 lg:h-14">
+                      <TableHead className='w-10 lg:h-14'>
                         <Checkbox
                           checked={
                             bulk.allSelected ||
@@ -347,13 +407,13 @@ export function GestionarExistenciasModal({
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {stockItems.map((stock: any) => (
+                    {stockItems.map((stock: StockProducto) => (
                       <TableRow
                         key={stock.id}
                         data-state={bulk.isSelected(stock.id) && 'selected'}
-                        className="h-12 lg:h-16"
+                        className='h-12 lg:h-16'
                       >
-                        <TableCell className="w-10 lg:p-3">
+                        <TableCell className='w-10 lg:p-3'>
                           <Checkbox
                             checked={bulk.isSelected(stock.id)}
                             onCheckedChange={(value) =>
@@ -363,37 +423,46 @@ export function GestionarExistenciasModal({
                             className='translate-y-[2px]'
                           />
                         </TableCell>
-                        <TableCell className="font-mono text-sm lg:text-base">
+                        <TableCell className='font-mono text-sm lg:text-base'>
                           #{stock.id}
                         </TableCell>
-                        <TableCell className="max-w-32 lg:max-w-48">
+                        <TableCell className='max-w-32 lg:max-w-48'>
                           {getTipoBadge(stock.tipo)}
                         </TableCell>
-                        <TableCell className="max-w-24 lg:max-w-40">
-                          <div className="truncate" title={stock.email || 'N/A'}>
+                        <TableCell className='max-w-24 lg:max-w-40'>
+                          <div
+                            className='truncate'
+                            title={stock.email || 'N/A'}
+                          >
                             {stock.email || 'N/A'}
                           </div>
                         </TableCell>
-                        <TableCell className="max-w-24 lg:max-w-40">
-                          <div className="truncate font-mono text-sm" title={stock.clave || 'N/A'}>
+                        <TableCell className='max-w-24 lg:max-w-40'>
+                          <div
+                            className='truncate font-mono text-sm'
+                            title={stock.clave || 'N/A'}
+                          >
                             {stock.clave || 'N/A'}
                           </div>
                         </TableCell>
-                        <TableCell className="max-w-24 lg:max-w-40">
-                          <div className="truncate" title={stock.perfil || 'N/A'}>
+                        <TableCell className='max-w-24 lg:max-w-40'>
+                          <div
+                            className='truncate'
+                            title={stock.perfil || 'N/A'}
+                          >
                             {stock.perfil || 'N/A'}
                           </div>
                         </TableCell>
-                        <TableCell className="font-mono text-sm lg:text-base">
+                        <TableCell className='font-mono text-sm lg:text-base'>
                           {stock.pin || 'N/A'}
                         </TableCell>
-                        <TableCell className="max-w-32 lg:max-w-48">
+                        <TableCell className='max-w-32 lg:max-w-48'>
                           {stock.url ? (
                             <a
                               href={stock.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-blue-600 hover:underline text-sm lg:text-base truncate block"
+                              target='_blank'
+                              rel='noopener noreferrer'
+                              className='block truncate text-sm text-blue-600 hover:underline lg:text-base'
                               title={stock.url}
                             >
                               {stock.url}
@@ -402,66 +471,76 @@ export function GestionarExistenciasModal({
                             'N/A'
                           )}
                         </TableCell>
-                        <TableCell>
-                          {getEstadoBadge(stock.estado)}
-                        </TableCell>
-                        <TableCell className="lg:text-sm">
+                        <TableCell>{getEstadoBadge(stock.estado)}</TableCell>
+                        <TableCell className='lg:text-sm'>
                           {getSoporteBadge(stock.soporte_stock_producto)}
                         </TableCell>
                         <TableCell>
-                          <Badge 
-                            variant="outline" 
+                          <Badge
+                            variant='outline'
                             className={cn(
                               'text-xs lg:text-sm',
-                              stock.publicado 
-                                ? 'bg-green-50 text-green-700 border-green-200' 
-                                : 'bg-red-50 text-red-700 border-red-200'
+                              stock.publicado
+                                ? 'border-green-200 bg-green-50 text-green-700'
+                                : 'border-red-200 bg-red-50 text-red-700'
                             )}
                           >
                             {stock.publicado ? 'Publicado' : 'Sin Publicar'}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-sm lg:text-base text-muted-foreground">
-                          {new Date(stock.created_at).toLocaleDateString('es-ES')}
+                        <TableCell className='text-muted-foreground text-sm lg:text-base'>
+                          {new Date(stock.created_at).toLocaleDateString(
+                            'es-ES'
+                          )}
                         </TableCell>
                         <TableCell>
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button
-                                variant="ghost"
-                                className="flex h-8 w-8 p-0 data-[state=open]:bg-muted lg:h-10 lg:w-10"
+                                variant='ghost'
+                                className='data-[state=open]:bg-muted flex h-8 w-8 p-0 lg:h-10 lg:w-10'
                               >
-                                <IconDots className="h-4 w-4 lg:h-5 lg:w-5" />
-                                <span className="sr-only">Abrir menú</span>
+                                <IconDots className='h-4 w-4 lg:h-5 lg:w-5' />
+                                <span className='sr-only'>Abrir menú</span>
                               </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-[160px] lg:w-[200px]">
+                            <DropdownMenuContent
+                              align='end'
+                              className='w-[160px] lg:w-[200px]'
+                            >
                               {stock.publicado ? (
-                                <DropdownMenuItem onClick={() => handleDespublicar(stock)} disabled={updateStockMutation.isPending}>
-                                  <IconEyeOff className="mr-2 lg:mr-3 h-4 lg:w-4 lg:h-4" />
+                                <DropdownMenuItem
+                                  onClick={() => handleDespublicar(stock)}
+                                  disabled={updateStockMutation.isPending}
+                                >
+                                  <IconEyeOff className='mr-2 h-4 lg:mr-3 lg:h-4 lg:w-4' />
                                   Despublicar
                                 </DropdownMenuItem>
                               ) : (
-                                <DropdownMenuItem 
-                                  onClick={() => handlePublicar(stock)} 
+                                <DropdownMenuItem
+                                  onClick={() => handlePublicar(stock)}
                                   disabled={updateStockMutation.isPending}
-                                  className={!productoEstaPublicado ? 'text-red-500' : ''}
+                                  className={
+                                    !productoEstaPublicado ? 'text-red-500' : ''
+                                  }
                                 >
-                                  <IconEye className="mr-2 lg:mr-3 h-4 lg:w-4 lg:h-4" />
+                                  <IconEye className='mr-2 h-4 lg:mr-3 lg:h-4 lg:w-4' />
                                   Publicar {!productoEstaPublicado}
                                 </DropdownMenuItem>
                               )}
                               <DropdownMenuSeparator />
-                              <DropdownMenuItem onClick={() => handleEdit(stock)}>
-                                <IconEdit className="mr-2 lg:mr-3 h-4 lg:w-4 lg:h-4" />
+                              <DropdownMenuItem
+                                onClick={() => handleEdit(stock)}
+                              >
+                                <IconEdit className='mr-2 h-4 lg:mr-3 lg:h-4 lg:w-4' />
                                 Editar
                               </DropdownMenuItem>
                               <DropdownMenuSeparator />
                               <DropdownMenuItem
-                                className="text-red-600"
+                                className='text-red-600'
                                 onClick={() => handleDelete(stock)}
                               >
-                                <IconTrash className="mr-2 lg:mr-3 h-4 lg:w-4 lg:h-4" />
+                                <IconTrash className='mr-2 h-4 lg:mr-3 lg:h-4 lg:w-4' />
                                 Eliminar
                               </DropdownMenuItem>
                             </DropdownMenuContent>
@@ -480,7 +559,7 @@ export function GestionarExistenciasModal({
                   icon={<IconPackage className='size-10' />}
                 />
                 <Button onClick={() => setShowAgregarStockDialog(true)}>
-                  <IconPlus size={16} className="mr-2" />
+                  <IconPlus size={16} className='mr-2' />
                   Agregar Primera Existencia
                 </Button>
               </div>
@@ -509,15 +588,19 @@ export function GestionarExistenciasModal({
         onOpenChange={(open) => {
           if (!open) handleCloseSubModals()
         }}
-        title={stockEstaVendido ? "No se puede eliminar" : "¿Eliminar existencia?"}
-        desc={
-          stockEstaVendido 
-            ? "No se puede eliminar esta cuenta porque ya está vendida y tiene referencias en el sistema. Las cuentas vendidas deben permanecer en el historial."
-            : "Esta acción eliminará permanentemente esta existencia del stock. Esta acción no se puede deshacer."
+        title={
+          stockEstaVendido ? 'No se puede eliminar' : '¿Eliminar existencia?'
         }
-        confirmText={stockEstaVendido ? "Entendido" : "Eliminar"}
+        desc={
+          stockEstaVendido
+            ? 'No se puede eliminar esta cuenta porque ya está vendida y tiene referencias en el sistema. Las cuentas vendidas deben permanecer en el historial.'
+            : 'Esta acción eliminará permanentemente esta existencia del stock. Esta acción no se puede deshacer.'
+        }
+        confirmText={stockEstaVendido ? 'Entendido' : 'Eliminar'}
         destructive={!stockEstaVendido}
-        handleConfirm={stockEstaVendido ? () => setShowDeleteDialog(false) : confirmDelete}
+        handleConfirm={
+          stockEstaVendido ? () => setShowDeleteDialog(false) : confirmDelete
+        }
         isLoading={deleteStockMutation.isPending}
       />
 
@@ -546,9 +629,9 @@ export function GestionarExistenciasModal({
           setShowPublicarDialog(open)
           if (!open) setSelectedStock(null)
         }}
-        title="¿Publicar existencia?"
+        title='¿Publicar existencia?'
         desc={`¿Estás seguro de que deseas publicar esta existencia? Aparecerá en el conteo de stock disponible para los clientes.`}
-        confirmText="Publicar"
+        confirmText='Publicar'
         handleConfirm={confirmPublicar}
         isLoading={updateStockMutation.isPending}
       />
@@ -560,9 +643,9 @@ export function GestionarExistenciasModal({
           setShowDespublicarDialog(open)
           if (!open) setSelectedStock(null)
         }}
-        title="¿Despublicar existencia?"
+        title='¿Despublicar existencia?'
         desc={`¿Estás seguro de que deseas despublicar esta existencia? Se ocultará del conteo de stock disponible para los clientes.`}
-        confirmText="Despublicar"
+        confirmText='Despublicar'
         handleConfirm={confirmDespublicar}
         isLoading={updateStockMutation.isPending}
       />
@@ -574,27 +657,33 @@ export function GestionarExistenciasModal({
           setShowAdvertenciaDialog(open)
           if (!open) setSelectedStock(null)
         }}
-        title="No se puede publicar stock"
+        title='No se puede publicar stock'
         desc={
           <div>
-            <p className="text-sm text-muted-foreground mb-3">
-              No puedes publicar cuentas de stock porque el producto está en estado <span className="font-semibold text-orange-600">BORRADOR</span>.
+            <p className='text-muted-foreground mb-3 text-sm'>
+              No puedes publicar cuentas de stock porque el producto está en
+              estado{' '}
+              <span className='font-semibold text-orange-600'>BORRADOR</span>.
             </p>
-            <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-sm font-medium text-orange-800">Para publicar stock necesitas:</span>
+            <div className='rounded-lg border border-orange-200 bg-orange-50 p-3'>
+              <div className='mb-2 flex items-center gap-2'>
+                <span className='text-sm font-medium text-orange-800'>
+                  Para publicar stock necesitas:
+                </span>
               </div>
-              <ol className="text-sm text-orange-700 space-y-1 ml-4 list-decimal">
-                <li>Primero publicar el producto desde la tabla de productos</li>
+              <ol className='ml-4 list-decimal space-y-1 text-sm text-orange-700'>
+                <li>
+                  Primero publicar el producto desde la tabla de productos
+                </li>
                 <li>Luego podrás publicar las cuentas de stock individuales</li>
               </ol>
             </div>
           </div>
         }
-        confirmText="Entendido"
+        confirmText='Entendido'
         handleConfirm={() => setShowAdvertenciaDialog(false)}
         isLoading={false}
       />
     </>
   )
-} 
+}

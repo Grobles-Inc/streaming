@@ -10,7 +10,10 @@ interface UseReferralValidationResult {
 }
 
 // Cache para evitar múltiples llamadas al mismo código
-const validationCache = new Map<string, { isValid: boolean; referentName: string | null }>()
+const validationCache = new Map<
+  string,
+  { isValid: boolean; referentName: string | null }
+>()
 
 export function useReferralValidation(): UseReferralValidationResult {
   const [isValid, setIsValid] = useState<boolean | null>(null)
@@ -26,7 +29,7 @@ export function useReferralValidation(): UseReferralValidationResult {
     }
 
     const trimmedCode = code.trim()
-    
+
     // Verificar caché primero
     if (validationCache.has(trimmedCode)) {
       const cached = validationCache.get(trimmedCode)!
@@ -44,28 +47,32 @@ export function useReferralValidation(): UseReferralValidationResult {
 
     currentValidationRef.current = trimmedCode
     setIsLoading(true)
-    console.log("Validando código de referido:", trimmedCode)
-    
+    console.log('Validando código de referido:', trimmedCode)
+
     try {
       // Usar el servicio de usuarios para validar el código
-      const referidoUsuario = await UsersService.validateReferralCode(trimmedCode)
-      
+      const referidoUsuario =
+        await UsersService.validateReferralCode(trimmedCode)
+
       let result: { isValid: boolean; referentName: string | null }
-      
+
       if (!referidoUsuario) {
-        console.log('No se encontró usuario con el código de referido:', trimmedCode)
+        console.log(
+          'No se encontró usuario con el código de referido:',
+          trimmedCode
+        )
         result = { isValid: false, referentName: null }
       } else {
         console.log('Usuario referido encontrado:', referidoUsuario)
-        result = { 
-          isValid: true, 
-          referentName: referidoUsuario.usuario 
+        result = {
+          isValid: true,
+          referentName: referidoUsuario.usuario,
         }
       }
-      
+
       // Cachear el resultado
       validationCache.set(trimmedCode, result)
-      
+
       // Solo actualizar el estado si este código sigue siendo el actual
       if (currentValidationRef.current === trimmedCode) {
         setIsValid(result.isValid)
@@ -73,11 +80,11 @@ export function useReferralValidation(): UseReferralValidationResult {
       }
     } catch (error) {
       console.error('Error validando código de referido:', error)
-      
+
       // Cachear error como resultado inválido
       const errorResult = { isValid: false, referentName: null }
       validationCache.set(trimmedCode, errorResult)
-      
+
       if (currentValidationRef.current === trimmedCode) {
         setIsValid(false)
         setReferentName(null)
@@ -102,6 +109,6 @@ export function useReferralValidation(): UseReferralValidationResult {
     isLoading,
     referentName,
     validateCode,
-    reset
+    reset,
   }
 }

@@ -1,41 +1,46 @@
 import { useState, useEffect, useCallback } from 'react'
-import { RetirosService } from '../services/retiros.service'
 import { mapSupabaseRetiroToComponent } from '../data/schema'
-import type { 
-  MappedRetiro, 
-  EstadoRetiro, 
-  EstadisticasRetiros, 
-  FiltroRetiro 
+import type {
+  MappedRetiro,
+  EstadoRetiro,
+  EstadisticasRetiros,
+  FiltroRetiro,
 } from '../data/types'
+import { RetirosService } from '../services/retiros.service'
 
 export function useRetiros(filtrosIniciales?: FiltroRetiro) {
   const [retiros, setRetiros] = useState<MappedRetiro[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [estadisticas, setEstadisticas] = useState<EstadisticasRetiros | null>(null)
+  const [estadisticas, setEstadisticas] = useState<EstadisticasRetiros | null>(
+    null
+  )
   const [filtros, setFiltros] = useState<FiltroRetiro>(filtrosIniciales || {})
 
   // Cargar retiros
-  const loadRetiros = useCallback(async (nuevosFiltros?: FiltroRetiro) => {
-    console.log('🎣 useRetiros.loadRetiros called with:', nuevosFiltros)
-    try {
-      setLoading(true)
-      const filtrosAUsar = nuevosFiltros || filtros
-      console.log('📋 Loading retiros with filters:', filtrosAUsar)
-      const supabaseRetiros = await RetirosService.getRetiros(filtrosAUsar)
-      console.log('📊 Received retiros from service:', supabaseRetiros.length)
-      const mappedRetiros = supabaseRetiros.map(mapSupabaseRetiroToComponent)
-      console.log('🗺️ Mapped retiros:', mappedRetiros.length)
-      setRetiros(mappedRetiros)
-      setError(null)
-    } catch (err) {
-      console.error('❌ Error in loadRetiros:', err)
-      setError(err instanceof Error ? err.message : 'Error al cargar retiros')
-      console.error('Error loading retiros:', err)
-    } finally {
-      setLoading(false)
-    }
-  }, [filtros])
+  const loadRetiros = useCallback(
+    async (nuevosFiltros?: FiltroRetiro) => {
+      console.log('🎣 useRetiros.loadRetiros called with:', nuevosFiltros)
+      try {
+        setLoading(true)
+        const filtrosAUsar = nuevosFiltros || filtros
+        console.log('📋 Loading retiros with filters:', filtrosAUsar)
+        const supabaseRetiros = await RetirosService.getRetiros(filtrosAUsar)
+        console.log('📊 Received retiros from service:', supabaseRetiros.length)
+        const mappedRetiros = supabaseRetiros.map(mapSupabaseRetiroToComponent)
+        console.log('🗺️ Mapped retiros:', mappedRetiros.length)
+        setRetiros(mappedRetiros)
+        setError(null)
+      } catch (err) {
+        console.error('❌ Error in loadRetiros:', err)
+        setError(err instanceof Error ? err.message : 'Error al cargar retiros')
+        console.error('Error loading retiros:', err)
+      } finally {
+        setLoading(false)
+      }
+    },
+    [filtros]
+  )
 
   // Cargar estadísticas
   const loadEstadisticas = useCallback(async () => {
@@ -56,12 +61,12 @@ export function useRetiros(filtrosIniciales?: FiltroRetiro) {
       } catch (err) {
         console.error('Connection test failed:', err)
       }
-      
+
       // Luego cargar los datos
       await loadRetiros()
       await loadEstadisticas()
     }
-    
+
     loadData()
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -96,7 +101,10 @@ export function useRetiros(filtrosIniciales?: FiltroRetiro) {
   }
 
   // Actualizar estado de retiro (genérica para el modal)
-  const updateEstadoRetiro = async (id: number, estado: EstadoRetiro): Promise<boolean> => {
+  const updateEstadoRetiro = async (
+    id: number,
+    estado: EstadoRetiro
+  ): Promise<boolean> => {
     if (estado === 'aprobado') {
       return await aprobarRetiro(id)
     } else if (estado === 'rechazado') {
@@ -109,7 +117,9 @@ export function useRetiros(filtrosIniciales?: FiltroRetiro) {
         await loadEstadisticas()
         return true
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Error al actualizar retiro')
+        setError(
+          err instanceof Error ? err.message : 'Error al actualizar retiro'
+        )
         console.error('Error updating retiro to pending:', err)
         return false
       }
@@ -170,7 +180,9 @@ export function useRetiros(filtrosIniciales?: FiltroRetiro) {
   const clearError = () => setError(null)
 
   // Ver detalles de un retiro
-  const verDetallesRetiro = async (id: number): Promise<MappedRetiro | null> => {
+  const verDetallesRetiro = async (
+    id: number
+  ): Promise<MappedRetiro | null> => {
     try {
       const retiro = await RetirosService.getRetiroById(id)
       if (retiro) {
@@ -202,7 +214,7 @@ export function useRetiros(filtrosIniciales?: FiltroRetiro) {
     verDetallesRetiro,
     // Estado
     hayRetiros: retiros.length > 0,
-    retirosPendientes: retiros.filter(r => r.estado === 'pendiente'),
-    cantidadPendientes: retiros.filter(r => r.estado === 'pendiente').length,
+    retirosPendientes: retiros.filter((r) => r.estado === 'pendiente'),
+    cantidadPendientes: retiros.filter((r) => r.estado === 'pendiente').length,
   }
 }

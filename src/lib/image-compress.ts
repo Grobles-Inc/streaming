@@ -50,7 +50,7 @@ function replaceExtension(name: string, extension: string): string {
 function toBlob(
   canvas: HTMLCanvasElement,
   type: string,
-  quality: number,
+  quality: number
 ): Promise<Blob | null> {
   return new Promise<Blob | null>((resolve) => {
     canvas.toBlob((blob) => resolve(blob), type, quality)
@@ -61,7 +61,7 @@ async function renderVariant(
   bitmap: ImageBitmap,
   file: File,
   maxDimension: number,
-  quality: number,
+  quality: number
 ): Promise<File> {
   const { width, height } = bitmap
   const maxSide = Math.max(width, height)
@@ -104,7 +104,7 @@ async function renderVariant(
  */
 export async function compressImageVariants(
   file: File,
-  options: ImageVariantOptions = {},
+  options: ImageVariantOptions = {}
 ): Promise<ImageVariants> {
   if (!file.type.startsWith('image/')) return { medium: file, thumb: null }
   if (SKIPPED_TYPES.includes(file.type)) return { medium: file, thumb: null }
@@ -124,7 +124,7 @@ export async function compressImageVariants(
       decoded,
       file,
       mediumMaxDimension,
-      quality,
+      quality
     )
 
     const thumbCandidate =

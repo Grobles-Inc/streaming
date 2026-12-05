@@ -16,7 +16,9 @@ export default function ForbiddenError() {
           <Button variant='outline' onClick={() => history.go(-1)}>
             Volver
           </Button>
-          <Button onClick={() => navigate({ to: '/' })}>Volver a la página principal</Button>
+          <Button onClick={() => navigate({ to: '/' })}>
+            Volver a la página principal
+          </Button>
         </div>
       </div>
     </div>

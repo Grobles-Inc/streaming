@@ -12,8 +12,12 @@ type NullableRpcArgs<T extends object> = Omit<
   p_tipo: T extends { p_tipo?: infer V } ? V | null : string | null
   p_subtipo: T extends { p_subtipo?: infer V } ? V | null : string | null
   p_estado: T extends { p_estado?: infer V } ? V | null : string | null
-  p_fecha_desde: T extends { p_fecha_desde?: infer V } ? V | null : string | null
-  p_fecha_hasta: T extends { p_fecha_hasta?: infer V } ? V | null : string | null
+  p_fecha_desde: T extends { p_fecha_desde?: infer V }
+    ? V | null
+    : string | null
+  p_fecha_hasta: T extends { p_fecha_hasta?: infer V }
+    ? V | null
+    : string | null
 }
 
 export type GetMovimientosBilleteraRpcArgs = NullableRpcArgs<
@@ -117,9 +121,10 @@ export type GetMovimientosBilleteraParams = {
   pageSize: number
 }
 
-export type GetMovimientosBilleteraAdminParams = GetMovimientosBilleteraParams & {
-  adminId: string | null
-}
+export type GetMovimientosBilleteraAdminParams =
+  GetMovimientosBilleteraParams & {
+    adminId: string | null
+  }
 
 export type MovimientosResponse = {
   data: MovimientoBilleteraRow[]

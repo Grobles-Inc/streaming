@@ -19,6 +19,7 @@ import {
   CommandSeparator,
 } from '@/components/ui/command'
 import { getNavGroups } from './layout/data/sidebar-data'
+import { type NavItem, type NavLink } from './layout/types'
 import { ScrollArea } from './ui/scroll-area'
 
 export function CommandMenu() {
@@ -45,7 +46,7 @@ export function CommandMenu() {
           <CommandEmpty>No results found.</CommandEmpty>
           {navGroups.map((group) => (
             <CommandGroup key={group.title} heading={group.title}>
-              {group.items.map((navItem: any, i: number) => {
+              {group.items.map((navItem: NavItem, i: number) => {
                 if (navItem.url)
                   return (
                     <CommandItem
@@ -62,7 +63,7 @@ export function CommandMenu() {
                     </CommandItem>
                   )
 
-                return navItem.items?.map((subItem: any, i: number) => (
+                return navItem.items?.map((subItem: NavLink, i: number) => (
                   <CommandItem
                     key={`${navItem.title}-${subItem.url}-${i}`}
                     value={`${navItem.title}-${subItem.url}`}

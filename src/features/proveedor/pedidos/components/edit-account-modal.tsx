@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react'
+import { Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -9,10 +11,16 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { toast } from 'sonner'
-import { useUpdateStockProductoAccountData, useUpdateProductoPrecioRenovacion, useUpdatePedidoFechas } from '../queries'
-import { formatearFechaParaInput, calcularDuracionEnDias, combinarFechaYHora } from '../utils/fecha-utils'
-import { Loader2 } from 'lucide-react'
+import {
+  useUpdateStockProductoAccountData,
+  useUpdateProductoPrecioRenovacion,
+  useUpdatePedidoFechas,
+} from '../queries'
+import {
+  formatearFechaParaInput,
+  calcularDuracionEnDias,
+  combinarFechaYHora,
+} from '../utils/fecha-utils'
 
 interface EditAccountModalProps {
   open: boolean
@@ -43,7 +51,7 @@ export function EditAccountModal({
   pedidoId,
   currentData,
   onClose,
-  onSuccess
+  onSuccess,
 }: EditAccountModalProps) {
   const updateStockProducto = useUpdateStockProductoAccountData()
   const updatePrecioRenovacion = useUpdateProductoPrecioRenovacion()
@@ -75,11 +83,16 @@ export function EditAccountModal({
     url: currentData.url || '',
     precio_renovacion: currentData.precio_renovacion?.toString() || '',
     fecha_inicio: formatearFechaParaInput(currentData.fecha_inicio ?? null),
-    fecha_expiracion: formatearFechaParaInput(currentData.fecha_expiracion ?? null),
+    fecha_expiracion: formatearFechaParaInput(
+      currentData.fecha_expiracion ?? null
+    ),
   })
 
   // Calcular días de uso actual usando la nueva utilidad
-  const diasUsoCalculado = calcularDuracionEnDias(formData.fecha_inicio, formData.fecha_expiracion)
+  const diasUsoCalculado = calcularDuracionEnDias(
+    formData.fecha_inicio,
+    formData.fecha_expiracion
+  )
 
   // Actualizar formulario cuando cambien los datos actuales o se abra el modal
   useEffect(() => {
@@ -104,7 +117,9 @@ export function EditAccountModal({
         url: currentData.url || '',
         precio_renovacion: currentData.precio_renovacion?.toString() || '',
         fecha_inicio: formatearFechaParaInput(currentData.fecha_inicio ?? null),
-        fecha_expiracion: formatearFechaParaInput(currentData.fecha_expiracion ?? null),
+        fecha_expiracion: formatearFechaParaInput(
+          currentData.fecha_expiracion ?? null
+        ),
       })
     }
   }, [open, currentData])
@@ -125,15 +140,19 @@ export function EditAccountModal({
           clave: formData.clave || null,
           pin: formData.pin || null,
           perfil: formData.perfil || null,
-          url: formData.url || null
-        }
+          url: formData.url || null,
+        },
       })
 
       // Actualizar precio de renovación en productos si está disponible
-      if (productoId && formData.precio_renovacion && formData.precio_renovacion.trim() !== '') {
+      if (
+        productoId &&
+        formData.precio_renovacion &&
+        formData.precio_renovacion.trim() !== ''
+      ) {
         await updatePrecioRenovacion.mutateAsync({
           productoId,
-          precioRenovacion: parseFloat(formData.precio_renovacion)
+          precioRenovacion: parseFloat(formData.precio_renovacion),
         })
       }
 
@@ -153,7 +172,8 @@ export function EditAccountModal({
               originalDatetimes.fecha_inicio
             )
             // Si no se pudo combinar (porque original era null), usar nueva fecha con 00:00:00
-            fechaInicioParaEnviar = fechaCombinada || `${formData.fecha_inicio} 00:00:00+00`
+            fechaInicioParaEnviar =
+              fechaCombinada || `${formData.fecha_inicio} 00:00:00+00`
           } else {
             // Campo NO fue editado: usar fecha original completa (preserva hora)
             fechaInicioParaEnviar = originalDatetimes.fecha_inicio
@@ -168,7 +188,8 @@ export function EditAccountModal({
               originalDatetimes.fecha_expiracion
             )
             // Si no se pudo combinar (porque original era null), usar nueva fecha con 00:00:00
-            fechaExpiracionParaEnviar = fechaCombinada || `${formData.fecha_expiracion} 00:00:00+00`
+            fechaExpiracionParaEnviar =
+              fechaCombinada || `${formData.fecha_expiracion} 00:00:00+00`
           } else {
             // Campo NO fue editado: usar fecha original completa (preserva hora)
             fechaExpiracionParaEnviar = originalDatetimes.fecha_expiracion
@@ -180,7 +201,7 @@ export function EditAccountModal({
           await updatePedidoFechas.mutateAsync({
             pedidoId,
             fechaInicio: fechaInicioParaEnviar,
-            fechaExpiracion: fechaExpiracionParaEnviar
+            fechaExpiracion: fechaExpiracionParaEnviar,
           })
         }
       }
@@ -197,21 +218,21 @@ export function EditAccountModal({
   }
 
   const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [field]: value
+      [field]: value,
     }))
 
     // Rastrear si los campos de fecha fueron editados
     if (field === 'fecha_inicio') {
-      setDateFieldsEdited(prev => ({
+      setDateFieldsEdited((prev) => ({
         ...prev,
-        fecha_inicio: true
+        fecha_inicio: true,
       }))
     } else if (field === 'fecha_expiracion') {
-      setDateFieldsEdited(prev => ({
+      setDateFieldsEdited((prev) => ({
         ...prev,
-        fecha_expiracion: true
+        fecha_expiracion: true,
       }))
     }
   }
@@ -224,12 +245,14 @@ export function EditAccountModal({
   //   return expiracion.toISOString().split('T')[0]
   // }
 
-  const isLoading = updateStockProducto.isPending || updatePrecioRenovacion.isPending ||
+  const isLoading =
+    updateStockProducto.isPending ||
+    updatePrecioRenovacion.isPending ||
     updatePedidoFechas.isPending
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
+      <DialogContent className='max-h-[90vh] overflow-y-auto sm:max-w-[700px]'>
         <DialogHeader>
           <DialogTitle>Editar Pedido</DialogTitle>
           <DialogDescription>
@@ -237,147 +260,154 @@ export function EditAccountModal({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-1 gap-4">
-
+        <form onSubmit={handleSubmit} className='space-y-4'>
+          <div className='grid grid-cols-1 gap-4'>
             {/* Sección de Fechas y Duración */}
-            <div className="space-y-4 p-4 border rounded-lg bg-card">
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className='bg-card space-y-4 rounded-lg border p-4'>
+              <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
                 {/* Fecha Inicio */}
-                <div className="space-y-2">
-                  <Label htmlFor="fecha_inicio">Fecha de Inicio</Label>
+                <div className='space-y-2'>
+                  <Label htmlFor='fecha_inicio'>Fecha de Inicio</Label>
                   <Input
-                    id="fecha_inicio"
-                    type="date"
+                    id='fecha_inicio'
+                    type='date'
                     value={formData.fecha_inicio}
-                    onChange={(e) => handleInputChange('fecha_inicio', e.target.value)}
+                    onChange={(e) =>
+                      handleInputChange('fecha_inicio', e.target.value)
+                    }
                   />
                 </div>
 
                 {/* Fecha Expiración */}
-                <div className="space-y-2">
-                  <Label htmlFor="fecha_expiracion">Fecha de Expiración</Label>
+                <div className='space-y-2'>
+                  <Label htmlFor='fecha_expiracion'>Fecha de Expiración</Label>
                   <Input
-                    id="fecha_expiracion"
-                    type="date"
+                    id='fecha_expiracion'
+                    type='date'
                     value={formData.fecha_expiracion}
-                    onChange={(e) => handleInputChange('fecha_expiracion', e.target.value)}
+                    onChange={(e) =>
+                      handleInputChange('fecha_expiracion', e.target.value)
+                    }
                   />
                 </div>
 
                 {/* Duración Calculada (Solo lectura) */}
-                <div className="space-y-2">
-                  <Label htmlFor="tiempo_uso_calculado">Duración (días) - Calculado</Label>
+                <div className='space-y-2'>
+                  <Label htmlFor='tiempo_uso_calculado'>
+                    Duración (días) - Calculado
+                  </Label>
                   <Input
-                    id="tiempo_uso_calculado"
-                    type="number"
+                    id='tiempo_uso_calculado'
+                    type='text'
+                    inputMode='numeric'
                     value={diasUsoCalculado}
                     readOnly
-                    className="bg-gray-100 cursor-not-allowed"
+                    className='cursor-not-allowed bg-gray-100'
                     title={`Calculado automáticamente: ${diasUsoCalculado} días entre ${formData.fecha_inicio || 'fecha inicio'} y ${formData.fecha_expiracion || 'fecha expiración'}`}
                   />
-                  <p className="text-xs text-gray-500">
-                    Se calcula automáticamente basado en las fechas de inicio y expiración
+                  <p className='text-xs text-gray-500'>
+                    Se calcula automáticamente basado en las fechas de inicio y
+                    expiración
                   </p>
                 </div>
 
                 {/* Precio de Renovación */}
-                <div className="space-y-2">
-                  <Label htmlFor="precio_renovacion">Precio de Renovación</Label>
+                <div className='space-y-2'>
+                  <Label htmlFor='precio_renovacion'>
+                    Precio de Renovación
+                  </Label>
                   <Input
-                    id="precio_renovacion"
-                    type="number"
-                    step="0.01"
-                    min="0"
+                    id='precio_renovacion'
+                    type='text'
+                    inputMode='decimal'
                     value={formData.precio_renovacion}
-                    onChange={(e) => handleInputChange('precio_renovacion', e.target.value)}
-                    placeholder="0.00"
+                    onChange={(e) =>
+                      handleInputChange('precio_renovacion', e.target.value)
+                    }
+                    placeholder='0.00'
                   />
                 </div>
               </div>
             </div>
 
             {/* Sección de Datos de Cuenta */}
-            <div className="space-y-4 p-4 border rounded-lg bg-card">
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className='bg-card space-y-4 rounded-lg border p-4'>
+              <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
                 {/* Email */}
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email de la Cuenta</Label>
+                <div className='space-y-2'>
+                  <Label htmlFor='email'>Email de la Cuenta</Label>
                   <Input
-                    id="email"
-                    type="text"
+                    id='email'
+                    type='text'
                     value={formData.email}
                     onChange={(e) => handleInputChange('email', e.target.value)}
-                    placeholder="Email de la cuenta"
+                    placeholder='Email de la cuenta'
                   />
                 </div>
 
                 {/* Clave */}
-                <div className="space-y-2">
-                  <Label htmlFor="clave">Contraseña</Label>
+                <div className='space-y-2'>
+                  <Label htmlFor='clave'>Contraseña</Label>
                   <Input
-                    id="clave"
-                    type="text"
+                    id='clave'
+                    type='text'
                     value={formData.clave}
                     onChange={(e) => handleInputChange('clave', e.target.value)}
-                    placeholder="Contraseña de la cuenta"
+                    placeholder='Contraseña de la cuenta'
                   />
                 </div>
 
                 {/* Perfil */}
-                <div className="space-y-2">
-                  <Label htmlFor="perfil">Perfil de la cuenta</Label>
+                <div className='space-y-2'>
+                  <Label htmlFor='perfil'>Perfil de la cuenta</Label>
                   <Input
-                    id="perfil"
+                    id='perfil'
                     value={formData.perfil}
-                    onChange={(e) => handleInputChange('perfil', e.target.value)}
-                    placeholder="Perfil de la cuenta"
+                    onChange={(e) =>
+                      handleInputChange('perfil', e.target.value)
+                    }
+                    placeholder='Perfil de la cuenta'
                   />
                 </div>
 
                 {/* PIN */}
-                <div className="space-y-2">
-                  <Label htmlFor="pin">PIN</Label>
+                <div className='space-y-2'>
+                  <Label htmlFor='pin'>PIN</Label>
                   <Input
-                    id="pin"
-                    type="text"
+                    id='pin'
+                    type='text'
                     value={formData.pin}
                     onChange={(e) => handleInputChange('pin', e.target.value)}
-                    placeholder="PIN de acceso"
+                    placeholder='PIN de acceso'
                   />
                 </div>
               </div>
 
               {/* URL */}
-              <div className="space-y-2">
-                <Label htmlFor="url">URL de Acceso</Label>
+              <div className='space-y-2'>
+                <Label htmlFor='url'>URL de Acceso</Label>
                 <Input
-                  id="url"
-                  type="url"
+                  id='url'
+                  type='url'
                   value={formData.url}
                   onChange={(e) => handleInputChange('url', e.target.value)}
-                  placeholder="https://ejemplo.com"
+                  placeholder='https://ejemplo.com'
                 />
               </div>
             </div>
           </div>
 
-          <div className="flex justify-end space-x-2 pt-4">
+          <div className='flex justify-end space-x-2 pt-4'>
             <Button
-              type="button"
-              variant="outline"
+              type='button'
+              variant='outline'
               onClick={onClose}
               disabled={isLoading}
             >
               Cancelar
             </Button>
-            <Button
-              type="submit"
-              disabled={isLoading}
-            >
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            <Button type='submit' disabled={isLoading}>
+              {isLoading && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
               Guardar
             </Button>
           </div>
@@ -385,4 +415,4 @@ export function EditAccountModal({
       </DialogContent>
     </Dialog>
   )
-} 
+}

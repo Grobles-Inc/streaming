@@ -1,20 +1,32 @@
+import { Database } from '@/types/supabase'
 import { create } from 'zustand'
 import { supabase } from '@/lib/supabase'
-import { Database } from '@/types/supabase'
 
 type User = Database['public']['Tables']['usuarios']['Row']
 type UserUpdate = Database['public']['Tables']['usuarios']['Update']
+
+interface AuthError {
+  message: string
+}
+
+const toAuthError = (err: unknown): AuthError => ({
+  message: err instanceof Error ? err.message : 'Error inesperado',
+})
+
 interface AuthState {
   user: User | null
   loading: boolean
-  signIn: (usuario: string, password: string) => Promise<{ error: any }>
-  signUp: (userData: Omit<User, 'id' | 'created_at' | 'updated_at'>) => Promise<{ error: any }>
+  signIn: (
+    usuario: string,
+    password: string
+  ) => Promise<{ error: AuthError | null }>
+  signUp: (
+    userData: Omit<User, 'id' | 'created_at' | 'updated_at'>
+  ) => Promise<{ error: AuthError | null }>
   signOut: () => Promise<void>
-  updateUser: (userData: UserUpdate) => Promise<{ error: any }>
+  updateUser: (userData: UserUpdate) => Promise<{ error: AuthError | null }>
   refreshUser: () => Promise<void>
 }
-
-
 
 export const useAuthStore = create<AuthState>((set, _get) => ({
   user: null,
@@ -27,7 +39,9 @@ export const useAuthStore = create<AuthState>((set, _get) => ({
       // Find user by username
       const { data: userData, error } = await supabase
         .from('usuarios')
-        .select('id, email, nombres, apellidos, usuario, password, billetera_id, codigo_referido, referido_id, telefono, rol, created_at, updated_at, estado_habilitado, ip_registro')
+        .select(
+          'id, email, nombres, apellidos, usuario, password, billetera_id, codigo_referido, referido_id, telefono, rol, created_at, updated_at, estado_habilitado, ip_registro'
+        )
         .eq('usuario', usuario)
         .single()
 
@@ -55,7 +69,7 @@ export const useAuthStore = create<AuthState>((set, _get) => ({
       return { error: null }
     } catch (err) {
       set({ loading: false })
-      return { error: err }
+      return { error: toAuthError(err) }
     }
   },
 
@@ -75,7 +89,6 @@ export const useAuthStore = create<AuthState>((set, _get) => ({
         return { error: { message: 'Usuario o email ya existe' } }
       }
 
-
       // Create user record
       const { data: newUser, error } = await supabase
         .from('usuarios')
@@ -92,12 +105,10 @@ export const useAuthStore = create<AuthState>((set, _get) => ({
       }
 
       // Create wallet for the user
-      const { error: walletError } = await supabase
-        .from('billeteras')
-        .insert({
-          usuario_id: newUser.id,
-          saldo: 0,
-        })
+      const { error: walletError } = await supabase.from('billeteras').insert({
+        usuario_id: newUser.id,
+        saldo: 0,
+      })
 
       if (walletError) {
         console.error('Error creating wallet:', walletError)
@@ -107,12 +118,11 @@ export const useAuthStore = create<AuthState>((set, _get) => ({
       return { error: null }
     } catch (err) {
       set({ loading: false })
-      return { error: err }
+      return { error: toAuthError(err) }
     }
   },
 
   updateUser: async (userData: UserUpdate) => {
-
     try {
       const { data, error } = await supabase
         .from('usuarios')
@@ -129,18 +139,17 @@ export const useAuthStore = create<AuthState>((set, _get) => ({
       return { error: null }
     } catch (err) {
       set({ loading: false })
-      return { error: err }
+      return { error: toAuthError(err) }
     }
   },
 
   signOut: async () => {
     set({ loading: true })
-    
+
     // Remove session from localStorage
     localStorage.removeItem('currentUserId')
-    
+
     set({ user: null, loading: false })
-    
   },
 
   refreshUser: async () => {
@@ -157,7 +166,9 @@ export const useAuthStore = create<AuthState>((set, _get) => ({
     // Fetch user data from usuarios table
     const { data: userData, error: userError } = await supabase
       .from('usuarios')
-      .select('id, email, nombres, apellidos, usuario, password, billetera_id, codigo_referido, referido_id, telefono, rol, created_at, updated_at, estado_habilitado, ip_registro')
+      .select(
+        'id, email, nombres, apellidos, usuario, password, billetera_id, codigo_referido, referido_id, telefono, rol, created_at, updated_at, estado_habilitado, ip_registro'
+      )
       .eq('id', currentUserId)
       .single()
 
@@ -180,8 +191,9 @@ export const initializeAuth = async () => {
 
 // Custom hook for easier usage
 export const useAuth = () => {
-  const { user, loading, signIn, signUp, signOut, refreshUser, updateUser } = useAuthStore()
-  
+  const { user, loading, signIn, signUp, signOut, refreshUser, updateUser } =
+    useAuthStore()
+
   return {
     user,
     loading,

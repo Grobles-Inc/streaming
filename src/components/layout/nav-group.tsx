@@ -71,7 +71,6 @@ const SidebarMenuLink = ({ item, href }: { item: NavLink; href: string }) => {
           <span>{item.title}</span>
           {item.badge && <NavBadge>{item.badge}</NavBadge>}
         </Link>
-
       </SidebarMenuButton>
     </SidebarMenuItem>
   )

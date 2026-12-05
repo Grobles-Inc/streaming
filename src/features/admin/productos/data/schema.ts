@@ -35,28 +35,44 @@ const productoBaseSchema = z.object({
   solicitud: z.string().nullable(),
   muestra_disponibilidad_stock: z.boolean(),
   deshabilitar_boton_comprar: z.boolean(),
-  precio_vendedor: z.number().min(0, 'El precio de vendedor debe ser mayor a 0'),
-  precio_renovacion: z.number().min(0, 'El precio de renovación debe ser mayor a 0').nullable(),
+  precio_vendedor: z
+    .number()
+    .min(0, 'El precio de vendedor debe ser mayor a 0'),
+  precio_renovacion: z
+    .number()
+    .min(0, 'El precio de renovación debe ser mayor a 0')
+    .nullable(),
   estado: estadoProductoSchema,
   fecha_expiracion: z.string().nullable(), // Nuevo campo
 })
 
 // Esquema para producto con relaciones (actualizado)
 const productoWithRelationsSchema = productoBaseSchema.extend({
-  categorias: z.object({
-    id: z.string(),
-    nombre: z.string(),
-    descripcion: z.string().nullable(),
-  }).nullable().optional(),
-  usuarios: z.object({
-    nombres: z.string(),
-    apellidos: z.string(),
-    billetera_id: z.string(),
-    usuario: z.string(),
-  }).nullable().optional(),
-  stock_de_productos: z.array(z.object({
-    id: z.number(),
-  })).nullable().optional(),
+  categorias: z
+    .object({
+      id: z.string(),
+      nombre: z.string(),
+      descripcion: z.string().nullable(),
+    })
+    .nullable()
+    .optional(),
+  usuarios: z
+    .object({
+      nombres: z.string(),
+      apellidos: z.string(),
+      billetera_id: z.string(),
+      usuario: z.string(),
+    })
+    .nullable()
+    .optional(),
+  stock_de_productos: z
+    .array(
+      z.object({
+        id: z.number(),
+      })
+    )
+    .nullable()
+    .optional(),
 })
 
 // Esquema para producto mapeado (actualizado)
@@ -115,7 +131,9 @@ export type MappedProducto = z.infer<typeof mappedProductoSchema>
 export type FiltroProducto = z.infer<typeof filtroProductoSchema>
 
 // Función para mapear producto de Supabase a componente (actualizada)
-export function mapSupabaseProductoToComponent(producto: ProductoWithRelations): MappedProducto {
+export function mapSupabaseProductoToComponent(
+  producto: ProductoWithRelations
+): MappedProducto {
   const categoriaNombre = producto.categorias?.nombre || 'Sin categoría'
   const proveedorNombre = producto.usuarios?.usuario || 'Sin proveedor'
 
@@ -131,27 +149,30 @@ export function mapSupabaseProductoToComponent(producto: ProductoWithRelations):
     minimumFractionDigits: 2,
   }).format(producto.precio_vendedor)
 
-  const precioRenovacionFormateado = producto.precio_renovacion ? new Intl.NumberFormat('es-PE', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 2,
-  }).format(producto.precio_renovacion) : null
+  const precioRenovacionFormateado = producto.precio_renovacion
+    ? new Intl.NumberFormat('es-PE', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2,
+      }).format(producto.precio_renovacion)
+    : null
 
   const fechaCreacion = new Date(producto.created_at)
   const fechaActualizacion = new Date(producto.updated_at)
-  const fechaExpiracion = producto.fecha_expiracion ? new Date(producto.fecha_expiracion) : null
+  const fechaExpiracion = producto.fecha_expiracion
+    ? new Date(producto.fecha_expiracion)
+    : null
 
   // Calcular stock desde los productos de stock
   const stockDisponible = producto.stock_de_productos?.length || 0
   const stockVendido = 0 // Por ahora, no tenemos esta información
 
   // Formatear tiempo de uso
-  const tiempoUsoFormateado = producto.tiempo_uso > 0 
-    ? `${producto.tiempo_uso} día(s)`
-    : 'Indefinido'
+  const tiempoUsoFormateado =
+    producto.tiempo_uso > 0 ? `${producto.tiempo_uso} día(s)` : 'Indefinido'
 
   // Formatear fecha de expiración
-  const fechaExpiracionFormateada = fechaExpiracion 
+  const fechaExpiracionFormateada = fechaExpiracion
     ? fechaExpiracion.toLocaleDateString('es-PE')
     : null
 
@@ -209,7 +230,10 @@ const createProductoSchema = z.object({
   categoria_id: z.string().min(1, 'La categoría es requerida'),
   proveedor_id: z.string().min(1, 'El proveedor es requerido'),
   imagen_url: z.string().nullable().optional(),
-  tiempo_uso: z.number().min(0, 'El tiempo de uso debe ser mayor o igual a 0').optional(),
+  tiempo_uso: z
+    .number()
+    .min(0, 'El tiempo de uso debe ser mayor o igual a 0')
+    .optional(),
   nuevo: z.boolean().optional(),
   descripcion_completa: z.string().nullable().optional(),
   disponibilidad: disponibilidadProductoSchema,
@@ -217,18 +241,30 @@ const createProductoSchema = z.object({
   solicitud: z.string().nullable().optional(),
   muestra_disponibilidad_stock: z.boolean().optional(),
   deshabilitar_boton_comprar: z.boolean().optional(),
-  precio_vendedor: z.number().min(0, 'El precio de vendedor debe ser mayor a 0'),
-  precio_renovacion: z.number().min(0, 'El precio de renovación debe ser mayor a 0').nullable().optional(),
+  precio_vendedor: z
+    .number()
+    .min(0, 'El precio de vendedor debe ser mayor a 0'),
+  precio_renovacion: z
+    .number()
+    .min(0, 'El precio de renovación debe ser mayor a 0')
+    .nullable()
+    .optional(),
   estado: estadoProductoSchema.optional(),
   fecha_expiracion: z.string().nullable().optional(), // Nuevo campo
 })
 
 const updateProductoSchema = createProductoSchema.partial().extend({
-  id: z.number().min(1, 'El ID es requerido') // Cambiado de string a number
+  id: z.number().min(1, 'El ID es requerido'), // Cambiado de string a number
 })
 
 export type CreateProductoData = z.infer<typeof createProductoSchema>
 export type UpdateProductoData = z.infer<typeof updateProductoSchema>
 
 // Validadores
-export { estadoProductoSchema, disponibilidadProductoSchema, filtroProductoSchema, createProductoSchema, updateProductoSchema }
+export {
+  estadoProductoSchema,
+  disponibilidadProductoSchema,
+  filtroProductoSchema,
+  createProductoSchema,
+  updateProductoSchema,
+}

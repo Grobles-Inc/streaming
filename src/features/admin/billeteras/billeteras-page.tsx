@@ -1,50 +1,59 @@
+import { DataTable, DataTableFacetedFilter } from '@/components/data-table'
 import { Main } from '@/components/layout/main'
-import { columns } from './components/columns'
+import { PageHeader } from '@/components/layout/page-header'
 import { BilleterasDialogs } from './components/billeteras-dialogs'
-import { DataTable } from './components/data-table'
+import { BilleterasResumen } from './components/billeteras-resumen'
+import { columns } from './components/columns'
 import BilleterasProvider from './context/billeteras-context'
-import { billeteraSchema } from './data/schema'
+import { BILLETERAS_COLUMNS, rolesBilletera } from './data/data'
 import { useBilleteras } from './queries'
 
 export default function BilleterasPage() {
-  const { billeteras, loading, error } = useBilleteras()
-  const billeterasList = billeteras?.map((billetera: any) => billeteraSchema.parse(billetera)) || []
-  const totalBilleteras = billeteras?.length || 0
-
-  if (loading) {
-    return (
-      <Main>
-        <div className='flex flex-col items-center gap-6 py-10'>
-          <div className='animate-spin rounded-full h-8 w-8 border-b-2 border-primary' />
-          <p className='text-muted-foreground'>Cargando billeteras...</p>
-        </div>
-      </Main>
-    )
-  }
-
-  if (error) {
-    return (
-      <Main>
-        <div className='text-center text-red-600'>Error: {error}</div>
-      </Main>
-    )
-  }
+  const { billeteras, loading, error, refetch } = useBilleteras()
 
   return (
     <BilleterasProvider>
       <Main>
-        <div className='mb-2 flex flex-wrap items-center justify-between space-y-2 gap-x-4'>
-          <div>
-            <h2 className='text-2xl font-bold tracking-tight'>Gestión de Billeteras</h2>
-            <p className='text-muted-foreground'>
-              {totalBilleteras} billetera(s) en total.
-            </p>
-          </div>
-        </div>
-        <DataTable
-          data={billeterasList || []}
-          columns={columns}
+        <PageHeader
+          title='Gestión de Billeteras'
+          description='Consulta saldos, usuarios y movimientos de todas las billeteras.'
         />
+
+        <div className='space-y-4'>
+          <BilleterasResumen billeteras={billeteras} />
+
+          <DataTable
+            data={billeteras}
+            columns={columns}
+            loading={loading}
+            error={error}
+            onRetry={() => refetch()}
+            isRefreshing={loading}
+            onRefresh={() => refetch()}
+            search={{
+              columnId: BILLETERAS_COLUMNS.nombre,
+              placeholder: 'Buscar por usuario o email...',
+            }}
+            filters={(table) => (
+              <DataTableFacetedFilter
+                table={table}
+                columnId={BILLETERAS_COLUMNS.rol}
+                title='Rol'
+                options={rolesBilletera}
+              />
+            )}
+            getRowId={(row) => row.id}
+            loadingCopy={{
+              title: 'Cargando billeteras...',
+              description: 'Estamos obteniendo los saldos de los usuarios.',
+            }}
+            emptyCopy={{
+              title: 'No hay billeteras disponibles',
+              description:
+                'No se encontraron billeteras con los filtros actuales.',
+            }}
+          />
+        </div>
       </Main>
       <BilleterasDialogs />
     </BilleterasProvider>

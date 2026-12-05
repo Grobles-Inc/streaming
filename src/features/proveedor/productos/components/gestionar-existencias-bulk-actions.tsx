@@ -1,5 +1,5 @@
-import { Button } from '@/components/ui/button'
 import { IconEye, IconEyeOff, IconTrash } from '@tabler/icons-react'
+import { Button } from '@/components/ui/button'
 
 interface GestionarExistenciasBulkActionsProps {
   selectedCount: number
@@ -21,11 +21,11 @@ export function GestionarExistenciasBulkActions({
   onEliminar,
 }: GestionarExistenciasBulkActionsProps) {
   return (
-    <div className='flex items-center gap-2 p-3 bg-muted/50 border rounded-lg'>
-      <span className='text-sm text-muted-foreground'>
+    <div className='bg-muted/50 flex items-center gap-2 rounded-lg border p-3'>
+      <span className='text-muted-foreground text-sm'>
         {selectedCount} fila(s) seleccionada(s)
       </span>
-      <div className='flex items-center gap-2 ml-auto'>
+      <div className='ml-auto flex items-center gap-2'>
         <Button
           variant='outline'
           size='sm'

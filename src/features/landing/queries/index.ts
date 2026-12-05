@@ -1,8 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import * as categoriasService from '../services'
-import * as productosService from '../services/productos'
-import * as landingService from '../services'
 import { toast } from 'sonner'
+import * as categoriasService from '../services'
+import * as landingService from '../services'
+import type { CategoriaUpdate } from '../services'
+import * as productosService from '../services/productos'
 
 export const useCategorias = () => {
   return useQuery({
@@ -19,8 +20,6 @@ export const useResumenCategorias = () => {
     staleTime: 1000 * 60 * 60 * 24,
   })
 }
-
-
 
 export const useCategoriaById = (id: string) => {
   return useQuery({
@@ -63,9 +62,9 @@ export const useConfiguracionSistema = () => {
 
 export const useUpdateCategoria = () => {
   const queryClient = useQueryClient()
-  
+
   return useMutation({
-    mutationFn: ({ id, updates }: { id: string; updates: any }) => 
+    mutationFn: ({ id, updates }: { id: string; updates: CategoriaUpdate }) =>
       categoriasService.updateCategoria(id, updates),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['categorias'] })
@@ -79,7 +78,7 @@ export const useUpdateCategoria = () => {
 
 export const useDeleteCategoria = () => {
   const queryClient = useQueryClient()
-  
+
   return useMutation({
     mutationFn: (id: string) => categoriasService.deleteCategoria(id),
     onSuccess: () => {

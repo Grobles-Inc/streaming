@@ -1,30 +1,42 @@
 import { ColumnDef } from '@tanstack/react-table'
+import {
+  IconCheck,
+  IconX,
+  IconPackage,
+  IconClock,
+  IconShoppingCart,
+  IconAlertTriangle,
+  IconCalendarClock,
+} from '@tabler/icons-react'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
+import { DataTableColumnHeader } from '@/components/data-table'
 import LongText from '@/components/long-text'
-import { IconCheck, IconX, IconPackage, IconClock, IconShoppingCart, IconAlertTriangle, IconCalendarClock } from '@tabler/icons-react'
-import { DataTableColumnHeader } from './data-table-column-header'
-import { DataTableRowActions } from './data-table-row-actions'
 import type { Producto } from '../data/schema'
-import { calcularEstadoExpiracion, etiquetaDuracionCartel, formatearFechaExpiracion } from '../utils/expiracion'
+import {
+  calcularEstadoExpiracion,
+  etiquetaDuracionCartel,
+  formatearFechaExpiracion,
+} from '../utils/expiracion'
+import { DataTableRowActions } from './data-table-row-actions'
 
 // Estados para badges
 const disponibilidadColors = {
-  'en_stock': 'text-green-600 bg-green-50 border-green-200',
-  'a_pedido': 'text-yellow-600 bg-yellow-50 border-yellow-200',
-  'activacion': 'text-blue-600 bg-blue-50 border-blue-200',
+  en_stock: 'text-green-600 bg-green-50 border-green-200',
+  a_pedido: 'text-yellow-600 bg-yellow-50 border-yellow-200',
+  activacion: 'text-blue-600 bg-blue-50 border-blue-200',
 }
 
 const disponibilidadIcons = {
-  'en_stock': IconPackage,
-  'a_pedido': IconClock,
-  'activacion': IconShoppingCart,
+  en_stock: IconPackage,
+  a_pedido: IconClock,
+  activacion: IconShoppingCart,
 }
 
 const disponibilidadLabels = {
-  'en_stock': 'En Stock',
-  'a_pedido': 'A Pedido',
-  'activacion': 'Activación',
+  en_stock: 'En Stock',
+  a_pedido: 'A Pedido',
+  activacion: 'Activación',
 }
 
 export const columns: ColumnDef<Producto>[] = [
@@ -35,9 +47,11 @@ export const columns: ColumnDef<Producto>[] = [
     ),
     cell: ({ row }) => {
       const id = row.getValue('id') as number
-      
+
       return (
-        <div className='w-12 lg:w-16 font-mono text-sm lg:text-base text-left'>{id}</div>
+        <div className='w-12 text-left font-mono text-sm lg:w-16 lg:text-base'>
+          {id}
+        </div>
       )
     },
     enableSorting: false,
@@ -52,7 +66,9 @@ export const columns: ColumnDef<Producto>[] = [
       const producto = row.original
       return (
         <div className='flex items-center space-x-2'>
-          <LongText className='max-w-48 font-medium'>{row.getValue('nombre')}</LongText>
+          <LongText className='max-w-48 font-medium'>
+            {row.getValue('nombre')}
+          </LongText>
           <div className='flex space-x-1'>
             {producto.nuevo && (
               <Badge variant='secondary' className='text-xs'>
@@ -74,13 +90,21 @@ export const columns: ColumnDef<Producto>[] = [
     cell: ({ row }) => {
       const producto = row.original
       const categoria = producto.categorias
-      if (!categoria) return <span className='text-gray-400'>Sin categoría</span>
+      if (!categoria)
+        return <span className='text-muted-foreground'>Sin categoría</span>
 
       return (
         <Badge variant='outline' className='text-xs'>
           {categoria.nombre}
         </Badge>
       )
+    },
+    filterFn: (row, _id, value: string[]) => {
+      if (!Array.isArray(value) || value.length === 0) return true
+
+      const categoriaId = row.original.categorias?.id
+
+      return categoriaId !== undefined && value.includes(String(categoriaId))
     },
     meta: { className: 'w-32' },
     enableSorting: false,
@@ -126,7 +150,9 @@ export const columns: ColumnDef<Producto>[] = [
       const precio = row.getValue('precio_renovacion') as number | null
       return (
         <div className='font-medium text-orange-600'>
-          {precio ? `$.${precio.toLocaleString('es-ES', { minimumFractionDigits: 2 })}` : 'N/A'}
+          {precio
+            ? `$.${precio.toLocaleString('es-ES', { minimumFractionDigits: 2 })}`
+            : 'N/A'}
         </div>
       )
     },
@@ -139,15 +165,19 @@ export const columns: ColumnDef<Producto>[] = [
       <DataTableColumnHeader column={column} title='Stock Disponible' />
     ),
     cell: ({ row }) => {
-      const stockDeProductos = row.getValue('stock_de_productos') as { id: number }[] | null
+      const stockDeProductos = row.getValue('stock_de_productos') as
+        | { id: number }[]
+        | null
       const cantidadStock = stockDeProductos?.length || 0
 
       return (
         <div className='text-center'>
-          <span className={`font-bold text-sm ${cantidadStock > 0 ? 'text-green-600' : 'text-red-600'}`}>
+          <span
+            className={`text-sm font-bold ${cantidadStock > 0 ? 'text-green-600' : 'text-red-600'}`}
+          >
             {cantidadStock}
           </span>
-          <div className='text-xs text-muted-foreground'>
+          <div className='text-muted-foreground text-xs'>
             {cantidadStock === 1 ? 'cuenta' : 'cuentas'}
           </div>
         </div>
@@ -162,7 +192,9 @@ export const columns: ColumnDef<Producto>[] = [
       <DataTableColumnHeader column={column} title='Disponibilidad' />
     ),
     cell: ({ row }) => {
-      const disponibilidad = row.getValue('disponibilidad') as keyof typeof disponibilidadColors
+      const disponibilidad = row.getValue(
+        'disponibilidad'
+      ) as keyof typeof disponibilidadColors
       const Icon = disponibilidadIcons[disponibilidad]
       const color = disponibilidadColors[disponibilidad]
       const label = disponibilidadLabels[disponibilidad]
@@ -189,13 +221,13 @@ export const columns: ColumnDef<Producto>[] = [
       const estado = row.getValue('estado') as 'borrador' | 'publicado'
 
       return (
-        <Badge 
-          variant='outline' 
+        <Badge
+          variant='outline'
           className={cn(
             'text-xs',
-            estado === 'publicado' 
-              ? 'text-green-600 bg-green-50 border-green-200' 
-              : 'text-orange-600 bg-orange-50 border-orange-200'
+            estado === 'publicado'
+              ? 'border-green-200 bg-green-50 text-green-600'
+              : 'border-orange-200 bg-orange-50 text-orange-600'
           )}
         >
           {estado === 'publicado' ? 'Publicado' : 'Borrador'}
@@ -215,15 +247,17 @@ export const columns: ColumnDef<Producto>[] = [
     ),
     cell: ({ row }) => {
       const producto = row.original
-      
+
       // Para productos en borrador, verificar si fueron despublicados por vencimiento
       if (producto.estado === 'borrador') {
         // Si tiene fecha de expiración y ya venció, fue despublicado automáticamente
         if (producto.fecha_expiracion) {
           const ahora = new Date()
           const fechaExp = new Date(producto.fecha_expiracion)
-          const diasVencido = Math.floor((ahora.getTime() - fechaExp.getTime()) / (1000 * 60 * 60 * 24))
-          
+          const diasVencido = Math.floor(
+            (ahora.getTime() - fechaExp.getTime()) / (1000 * 60 * 60 * 24)
+          )
+
           if (diasVencido > 0) {
             return (
               <div className='space-y-1'>
@@ -231,14 +265,14 @@ export const columns: ColumnDef<Producto>[] = [
                   <IconAlertTriangle size={12} className='mr-1' />
                   Despublicado por vencimiento
                 </Badge>
-                <div className='text-xs text-muted-foreground'>
+                <div className='text-muted-foreground text-xs'>
                   Venció hace {diasVencido} día(s)
                 </div>
               </div>
             )
           }
         }
-        
+
         // Borrador normal (sin fecha de expiración o no vencido)
         return (
           <Badge variant='outline' className='text-xs text-gray-500'>
@@ -249,13 +283,16 @@ export const columns: ColumnDef<Producto>[] = [
       }
 
       // Para productos publicados, usar la lógica normal
-      const infoExpiracion = calcularEstadoExpiracion(producto.estado, producto.fecha_expiracion || null)
+      const infoExpiracion = calcularEstadoExpiracion(
+        producto.estado,
+        producto.fecha_expiracion || null
+      )
 
       const iconMap = {
         vigente: IconCalendarClock,
         por_vencer: IconAlertTriangle,
         vencido: IconAlertTriangle,
-        sin_expirar: IconClock
+        sin_expirar: IconClock,
       }
 
       const Icon = iconMap[infoExpiracion.estado]
@@ -267,7 +304,7 @@ export const columns: ColumnDef<Producto>[] = [
             {infoExpiracion.mensaje}
           </Badge>
           {producto.fecha_expiracion && (
-            <div className='text-xs text-muted-foreground'>
+            <div className='text-muted-foreground text-xs'>
               {formatearFechaExpiracion(producto.fecha_expiracion)}
             </div>
           )}
@@ -319,14 +356,25 @@ export const columns: ColumnDef<Producto>[] = [
       const renovable = row.getValue('renovable') as boolean
 
       return (
-        <Badge variant='outline' className={cn(
-          'text-xs',
-          renovable ? 'text-green-600 bg-green-50 border-green-200' : 'text-red-600 bg-red-50 border-red-200'
-        )}>
+        <Badge
+          variant='outline'
+          className={cn(
+            'text-xs',
+            renovable
+              ? 'border-green-200 bg-green-50 text-green-600'
+              : 'border-red-200 bg-red-50 text-red-600'
+          )}
+        >
           {renovable ? (
-            <><IconCheck size={12} className='mr-1' />Sí</>
+            <>
+              <IconCheck size={12} className='mr-1' />
+              Sí
+            </>
           ) : (
-            <><IconX size={12} className='mr-1' />No</>
+            <>
+              <IconX size={12} className='mr-1' />
+              No
+            </>
           )}
         </Badge>
       )
@@ -344,11 +392,7 @@ export const columns: ColumnDef<Producto>[] = [
     ),
     cell: ({ row }) => {
       const fecha = new Date(row.getValue('created_at') as string)
-      return (
-        <div className='text-sm'>
-          {fecha.toLocaleDateString('es-ES')}
-        </div>
-      )
+      return <div className='text-sm'>{fecha.toLocaleDateString('es-ES')}</div>
     },
     meta: { className: 'w-28' },
     enableSorting: false,
@@ -362,14 +406,25 @@ export const columns: ColumnDef<Producto>[] = [
       const nuevo = row.getValue('nuevo') as boolean
 
       return (
-        <Badge variant='outline' className={cn(
-          'text-xs',
-          nuevo ? 'text-blue-600 bg-blue-50 border-blue-200' : 'text-gray-600 bg-gray-50 border-gray-200'
-        )}>
+        <Badge
+          variant='outline'
+          className={cn(
+            'text-xs',
+            nuevo
+              ? 'border-blue-200 bg-blue-50 text-blue-600'
+              : 'border-gray-200 bg-gray-50 text-gray-600'
+          )}
+        >
           {nuevo ? (
-            <><IconCheck size={12} className='mr-1' />Sí</>
+            <>
+              <IconCheck size={12} className='mr-1' />
+              Sí
+            </>
           ) : (
-            <><IconX size={12} className='mr-1' />No</>
+            <>
+              <IconX size={12} className='mr-1' />
+              No
+            </>
           )}
         </Badge>
       )
@@ -386,12 +441,16 @@ export const columns: ColumnDef<Producto>[] = [
       <DataTableColumnHeader column={column} title='Descripción Completa' />
     ),
     cell: ({ row }) => {
-      const descripcionCompleta = row.getValue('descripcion_completa') as string | null
+      const descripcionCompleta = row.getValue('descripcion_completa') as
+        | string
+        | null
       return (
-        <div className='text-sm max-w-48'>
+        <div className='max-w-48 text-sm'>
           {descripcionCompleta ? (
             <LongText>{descripcionCompleta}</LongText>
-          ) : 'N/A'}
+          ) : (
+            'N/A'
+          )}
         </div>
       )
     },
@@ -406,10 +465,8 @@ export const columns: ColumnDef<Producto>[] = [
     cell: ({ row }) => {
       const solicitud = row.getValue('solicitud') as string | null
       return (
-        <div className='text-sm max-w-32'>
-          {solicitud ? (
-            <LongText>{solicitud}</LongText>
-          ) : 'N/A'}
+        <div className='max-w-32 text-sm'>
+          {solicitud ? <LongText>{solicitud}</LongText> : 'N/A'}
         </div>
       )
     },
@@ -422,17 +479,30 @@ export const columns: ColumnDef<Producto>[] = [
       <DataTableColumnHeader column={column} title='Muestra Stock' />
     ),
     cell: ({ row }) => {
-      const muestraStock = row.getValue('muestra_disponibilidad_stock') as boolean
+      const muestraStock = row.getValue(
+        'muestra_disponibilidad_stock'
+      ) as boolean
 
       return (
-        <Badge variant='outline' className={cn(
-          'text-xs',
-          muestraStock ? 'text-green-600 bg-green-50 border-green-200' : 'text-gray-600 bg-gray-50 border-gray-200'
-        )}>
+        <Badge
+          variant='outline'
+          className={cn(
+            'text-xs',
+            muestraStock
+              ? 'border-green-200 bg-green-50 text-green-600'
+              : 'border-gray-200 bg-gray-50 text-gray-600'
+          )}
+        >
           {muestraStock ? (
-            <><IconCheck size={12} className='mr-1' />Sí</>
+            <>
+              <IconCheck size={12} className='mr-1' />
+              Sí
+            </>
           ) : (
-            <><IconX size={12} className='mr-1' />No</>
+            <>
+              <IconX size={12} className='mr-1' />
+              No
+            </>
           )}
         </Badge>
       )
@@ -449,17 +519,30 @@ export const columns: ColumnDef<Producto>[] = [
       <DataTableColumnHeader column={column} title='Botón Deshabilitado' />
     ),
     cell: ({ row }) => {
-      const deshabilitado = row.getValue('deshabilitar_boton_comprar') as boolean
+      const deshabilitado = row.getValue(
+        'deshabilitar_boton_comprar'
+      ) as boolean
 
       return (
-        <Badge variant='outline' className={cn(
-          'text-xs',
-          deshabilitado ? 'text-red-600 bg-red-50 border-red-200' : 'text-green-600 bg-green-50 border-green-200'
-        )}>
+        <Badge
+          variant='outline'
+          className={cn(
+            'text-xs',
+            deshabilitado
+              ? 'border-red-200 bg-red-50 text-red-600'
+              : 'border-green-200 bg-green-50 text-green-600'
+          )}
+        >
           {deshabilitado ? (
-            <><IconX size={12} className='mr-1' />Sí</>
+            <>
+              <IconX size={12} className='mr-1' />
+              Sí
+            </>
           ) : (
-            <><IconCheck size={12} className='mr-1' />No</>
+            <>
+              <IconCheck size={12} className='mr-1' />
+              No
+            </>
           )}
         </Badge>
       )
@@ -475,4 +558,4 @@ export const columns: ColumnDef<Producto>[] = [
     enableHiding: false,
     cell: ({ row }) => <DataTableRowActions row={row} />,
   },
-] 
+]

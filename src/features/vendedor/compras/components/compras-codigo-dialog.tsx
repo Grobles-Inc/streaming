@@ -1,4 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
+import {
+  Ban,
+  ChevronDown,
+  ChevronUp,
+  Copy,
+  Loader2,
+  MailWarning,
+} from 'lucide-react'
+import { toast } from 'sonner'
+import { useAuth } from '@/stores/authStore'
 import { Button } from '@/components/ui/button'
 import {
   Collapsible,
@@ -18,16 +28,6 @@ import {
   InputOTPSlot,
 } from '@/components/ui/input-otp'
 import { Separator } from '@/components/ui/separator'
-import { useAuth } from '@/stores/authStore'
-import {
-  Ban,
-  ChevronDown,
-  ChevronUp,
-  Copy,
-  Loader2,
-  MailWarning,
-} from 'lucide-react'
-import { toast } from 'sonner'
 import { useRequestCode } from '../queries'
 import {
   ImapCodeNotExtractedError,
@@ -135,8 +135,8 @@ export function ComprasCodigoDialog({
               <p className='text-sm font-medium'>Correo sin configurar</p>
               <p className='text-center text-sm'>{req.error?.message}</p>
               <p className='text-muted-foreground text-center text-sm'>
-                El proveedor debe configurar el acceso al correo de esta
-                cuenta desde Pedidos.
+                El proveedor debe configurar el acceso al correo de esta cuenta
+                desde Pedidos.
               </p>
             </div>
           ) : notEnabled ? (
@@ -179,7 +179,7 @@ export function ComprasCodigoDialog({
                   </Button>
                 </CollapsibleTrigger>
                 <CollapsibleContent>
-                  <pre className='bg-muted max-h-64 overflow-auto rounded-md p-3 text-xs whitespace-pre-wrap break-words'>
+                  <pre className='bg-muted max-h-64 overflow-auto rounded-md p-3 text-xs break-words whitespace-pre-wrap'>
                     {notExtracted.rawFallback}
                   </pre>
                 </CollapsibleContent>
@@ -219,9 +219,7 @@ export function ComprasCodigoDialog({
               <dl className='grid gap-1 text-sm'>
                 {req.data?.remitente && (
                   <div className='flex gap-2'>
-                    <dt className='text-muted-foreground w-16 shrink-0'>
-                      De
-                    </dt>
+                    <dt className='text-muted-foreground w-16 shrink-0'>De</dt>
                     <dd className='break-all'>{req.data.remitente}</dd>
                   </div>
                 )}

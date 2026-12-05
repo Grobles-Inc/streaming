@@ -4,7 +4,7 @@ export type DisponibilidadProducto = 'en_stock' | 'a_pedido' | 'activacion'
 
 // Tipo base de producto desde Supabase (actualizado según la nueva estructura)
 export type SupabaseProducto = {
-  id: number  // Cambiado de string a number
+  id: number // Cambiado de string a number
   nombre: string
   descripcion: string | null
   informacion: string | null
@@ -27,7 +27,7 @@ export type SupabaseProducto = {
   precio_vendedor: number
   precio_renovacion: number | null
   estado: EstadoProducto
-  fecha_expiracion: string | null  // Nuevo campo
+  fecha_expiracion: string | null // Nuevo campo
   // Campos relacionales
   usuarios?: {
     nombres: string
@@ -62,12 +62,12 @@ export type CreateProductoData = {
   precio_vendedor: number
   precio_renovacion?: number | null
   estado?: EstadoProducto
-  fecha_expiracion?: string | null  // Nuevo campo
+  fecha_expiracion?: string | null // Nuevo campo
 }
 
 // Tipo para actualizar un producto
 export type UpdateProductoData = Partial<CreateProductoData> & {
-  id: number  // Cambiado de string a number
+  id: number // Cambiado de string a number
 }
 
 // Tipo de producto con información relacionada
@@ -112,7 +112,7 @@ export type EstadisticasProductos = {
 
 // Producto mapeado para el componente (actualizado)
 export type MappedProducto = {
-  id: number  // Cambiado de string a number
+  id: number // Cambiado de string a number
   nombre: string
   descripcion: string | null
   informacion: string | null
@@ -130,7 +130,7 @@ export type MappedProducto = {
   imagenUrl: string | null
   fechaCreacion: Date
   fechaActualizacion: Date
-  fechaExpiracion: Date | null  // Nuevo campo
+  fechaExpiracion: Date | null // Nuevo campo
   tiempoUso: number
   nuevo: boolean
   descripcionCompleta: string | null
@@ -146,6 +146,6 @@ export type MappedProducto = {
   puedeEditar: boolean
   puedeEliminar: boolean
   tiempoUsoFormateado: string
-  fechaExpiracionFormateada: string | null  // Nuevo campo formateado
+  fechaExpiracionFormateada: string | null // Nuevo campo formateado
   etiquetas: string[]
 }

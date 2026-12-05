@@ -18,10 +18,8 @@ const DEFAULT_SORT_BY: PedidoSortBy = 'created_at'
 const DEFAULT_PAGE_SIZE = 50
 const SEARCH_DEBOUNCE_MS = 400
 
-const resolveUpdater = <T,>(updater: Updater<T>, current: T): T =>
-  typeof updater === 'function'
-    ? (updater as (prev: T) => T)(current)
-    : updater
+const resolveUpdater = <T>(updater: Updater<T>, current: T): T =>
+  typeof updater === 'function' ? (updater as (prev: T) => T)(current) : updater
 
 const getEstadosFromColumnFilters = (
   columnFilters: ColumnFiltersState
@@ -77,7 +75,14 @@ export function usePedidosTabla(proveedorId: string | undefined) {
       sortBy: (sorting[0]?.id as PedidoSortBy | undefined) ?? DEFAULT_SORT_BY,
       sortDir: sorting[0]?.desc === false ? 'asc' : 'desc',
     }),
-    [proveedorId, pagination.pageIndex, pagination.pageSize, search, sorting, columnFilters]
+    [
+      proveedorId,
+      pagination.pageIndex,
+      pagination.pageSize,
+      search,
+      sorting,
+      columnFilters,
+    ]
   )
 
   const { data, isPending } = usePedidosProveedor(params)

@@ -1,12 +1,16 @@
-import { supabase } from '@/lib/supabase'
 import { Database } from '@/types/supabase'
+import { supabase } from '@/lib/supabase'
 
 export type Billetera = Database['public']['Tables']['billeteras']['Row']
-export type BilleteraInsert = Database['public']['Tables']['billeteras']['Insert']
-export type BilleteraUpdate = Database['public']['Tables']['billeteras']['Update']
+export type BilleteraInsert =
+  Database['public']['Tables']['billeteras']['Insert']
+export type BilleteraUpdate =
+  Database['public']['Tables']['billeteras']['Update']
 
 // Create a new billetera
-export const createBilletera = async (billetera: BilleteraInsert): Promise<Billetera | null> => {
+export const createBilletera = async (
+  billetera: BilleteraInsert
+): Promise<Billetera | null> => {
   const { data, error } = await supabase
     .from('billeteras')
     .insert(billetera)
@@ -22,7 +26,9 @@ export const createBilletera = async (billetera: BilleteraInsert): Promise<Bille
 }
 
 // Get billetera by ID
-export const getBilleteraById = async (id: string): Promise<Billetera | null> => {
+export const getBilleteraById = async (
+  id: string
+): Promise<Billetera | null> => {
   const { data, error } = await supabase
     .from('billeteras')
     .select('created_at, id, saldo, updated_at, usuario_id')
@@ -38,7 +44,9 @@ export const getBilleteraById = async (id: string): Promise<Billetera | null> =>
 }
 
 // Get billetera by usuario ID
-export const getBilleteraByUsuarioId = async (usuarioId: string): Promise<Billetera | null> => {
+export const getBilleteraByUsuarioId = async (
+  usuarioId: string
+): Promise<Billetera | null> => {
   const { data, error } = await supabase
     .from('billeteras')
     .select('created_at, id, saldo, updated_at, usuario_id')
@@ -54,7 +62,10 @@ export const getBilleteraByUsuarioId = async (usuarioId: string): Promise<Billet
 }
 
 // Update billetera
-export const updateBilletera = async (id: string, updates: BilleteraUpdate): Promise<Billetera | null> => {
+export const updateBilletera = async (
+  id: string,
+  updates: BilleteraUpdate
+): Promise<Billetera | null> => {
   const { data, error } = await supabase
     .from('billeteras')
     .update(updates)
@@ -71,7 +82,10 @@ export const updateBilletera = async (id: string, updates: BilleteraUpdate): Pro
 }
 
 // Update billetera saldo
-export const updateBilleteraSaldo = async (id: string, nuevoSaldo: number): Promise<Billetera | null> => {
+export const updateBilleteraSaldo = async (
+  id: string,
+  nuevoSaldo: number
+): Promise<Billetera | null> => {
   const { data, error } = await supabase
     .from('billeteras')
     .update({ saldo: nuevoSaldo, updated_at: new Date().toISOString() })
@@ -89,10 +103,7 @@ export const updateBilleteraSaldo = async (id: string, nuevoSaldo: number): Prom
 
 // Delete billetera
 export const deleteBilletera = async (id: string): Promise<boolean> => {
-  const { error } = await supabase
-    .from('billeteras')
-    .delete()
-    .eq('id', id)
+  const { error } = await supabase.from('billeteras').delete().eq('id', id)
 
   if (error) {
     console.error('Error deleting billetera:', error)
@@ -101,4 +112,3 @@ export const deleteBilletera = async (id: string): Promise<boolean> => {
 
   return true
 }
-

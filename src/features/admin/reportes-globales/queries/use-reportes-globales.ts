@@ -1,6 +1,11 @@
 import { useState, useEffect } from 'react'
+import type {
+  Usuario,
+  Producto,
+  Recarga,
+  MetricasGlobales,
+} from '../data/types'
 import { ReportesGlobalesService } from '../services'
-import type { Usuario, Producto, Recarga, MetricasGlobales } from '../data/types'
 
 export function useUsuarios() {
   const [usuarios, setUsuarios] = useState<Usuario[]>([])
@@ -13,11 +18,9 @@ export function useUsuarios() {
         setLoading(true)
         const data = await ReportesGlobalesService.getUsuarios()
         // Filtrar usuarios con datos válidos
-        const validUsuarios = data.filter(usuario => 
-          usuario && 
-          usuario.id && 
-          usuario.usuario &&
-          usuario.created_at
+        const validUsuarios = data.filter(
+          (usuario) =>
+            usuario && usuario.id && usuario.usuario && usuario.created_at
         )
         setUsuarios(validUsuarios)
         setError(null)
@@ -33,11 +36,16 @@ export function useUsuarios() {
 
   const updateUsuario = async (id: string, updates: Partial<Usuario>) => {
     try {
-      const updatedUsuario = await ReportesGlobalesService.updateUsuario(id, updates)
-      setUsuarios(prev => prev.map(u => u.id === id ? updatedUsuario : u))
+      const updatedUsuario = await ReportesGlobalesService.updateUsuario(
+        id,
+        updates
+      )
+      setUsuarios((prev) => prev.map((u) => (u.id === id ? updatedUsuario : u)))
       return updatedUsuario
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error al actualizar usuario')
+      setError(
+        err instanceof Error ? err.message : 'Error al actualizar usuario'
+      )
       throw err
     }
   }
@@ -45,7 +53,7 @@ export function useUsuarios() {
   const deleteUsuario = async (id: string) => {
     try {
       await ReportesGlobalesService.deleteUsuario(id)
-      setUsuarios(prev => prev.filter(u => u.id !== id))
+      setUsuarios((prev) => prev.filter((u) => u.id !== id))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al eliminar usuario')
       throw err
@@ -62,18 +70,18 @@ export function useUsuarios() {
       setLoading(true)
       setError(null)
       ReportesGlobalesService.getUsuarios()
-        .then(data => {
-          const validUsuarios = data.filter(usuario => 
-            usuario && 
-            usuario.id && 
-            usuario.usuario &&
-            usuario.created_at
+        .then((data) => {
+          const validUsuarios = data.filter(
+            (usuario) =>
+              usuario && usuario.id && usuario.usuario && usuario.created_at
           )
           setUsuarios(validUsuarios)
         })
-        .catch(err => setError(err instanceof Error ? err.message : 'Error desconocido'))
+        .catch((err) =>
+          setError(err instanceof Error ? err.message : 'Error desconocido')
+        )
         .finally(() => setLoading(false))
-    }
+    },
   }
 }
 
@@ -88,12 +96,13 @@ export function useProductos() {
         setLoading(true)
         const data = await ReportesGlobalesService.getProductos()
         // Filtrar productos con datos válidos
-        const validProductos = data.filter(producto => 
-          producto && 
-          producto.id && 
-          producto.nombre &&
-          typeof producto.precio_publico === 'number' &&
-          typeof producto.precio_vendedor === 'number'
+        const validProductos = data.filter(
+          (producto) =>
+            producto &&
+            producto.id &&
+            producto.nombre &&
+            typeof producto.precio_publico === 'number' &&
+            typeof producto.precio_vendedor === 'number'
         )
         setProductos(validProductos)
         setError(null)
@@ -109,11 +118,18 @@ export function useProductos() {
 
   const updateProducto = async (id: string, updates: Partial<Producto>) => {
     try {
-      const updatedProducto = await ReportesGlobalesService.updateProducto(id, updates)
-      setProductos(prev => prev.map(p => p.id === id ? updatedProducto : p))
+      const updatedProducto = await ReportesGlobalesService.updateProducto(
+        id,
+        updates
+      )
+      setProductos((prev) =>
+        prev.map((p) => (p.id === id ? updatedProducto : p))
+      )
       return updatedProducto
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error al actualizar producto')
+      setError(
+        err instanceof Error ? err.message : 'Error al actualizar producto'
+      )
       throw err
     }
   }
@@ -127,19 +143,22 @@ export function useProductos() {
       setLoading(true)
       setError(null)
       ReportesGlobalesService.getProductos()
-        .then(data => {
-          const validProductos = data.filter(producto => 
-            producto && 
-            producto.id && 
-            producto.nombre &&
-            typeof producto.precio_publico === 'number' &&
-            typeof producto.precio_vendedor === 'number'
+        .then((data) => {
+          const validProductos = data.filter(
+            (producto) =>
+              producto &&
+              producto.id &&
+              producto.nombre &&
+              typeof producto.precio_publico === 'number' &&
+              typeof producto.precio_vendedor === 'number'
           )
           setProductos(validProductos)
         })
-        .catch(err => setError(err instanceof Error ? err.message : 'Error desconocido'))
+        .catch((err) =>
+          setError(err instanceof Error ? err.message : 'Error desconocido')
+        )
         .finally(() => setLoading(false))
-    }
+    },
   }
 }
 
@@ -154,12 +173,13 @@ export function useRecargas() {
         setLoading(true)
         const data = await ReportesGlobalesService.getRecargas()
         // Filtrar recargas con datos válidos
-        const validRecargas = data.filter(recarga => 
-          recarga && 
-          recarga.id && 
-          recarga.usuario_id &&
-          typeof recarga.monto === 'number' &&
-          recarga.estado
+        const validRecargas = data.filter(
+          (recarga) =>
+            recarga &&
+            recarga.id &&
+            recarga.usuario_id &&
+            typeof recarga.monto === 'number' &&
+            recarga.estado
         )
         setRecargas(validRecargas)
         setError(null)
@@ -173,13 +193,21 @@ export function useRecargas() {
     fetchRecargas()
   }, [])
 
-  const updateRecarga = async (id: string, estado: 'aprobado' | 'pendiente' | 'rechazado') => {
+  const updateRecarga = async (
+    id: string,
+    estado: 'aprobado' | 'pendiente' | 'rechazado'
+  ) => {
     try {
-      const updatedRecarga = await ReportesGlobalesService.updateRecarga(id, estado)
-      setRecargas(prev => prev.map(r => r.id === id ? updatedRecarga : r))
+      const updatedRecarga = await ReportesGlobalesService.updateRecarga(
+        id,
+        estado
+      )
+      setRecargas((prev) => prev.map((r) => (r.id === id ? updatedRecarga : r)))
       return updatedRecarga
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error al actualizar recarga')
+      setError(
+        err instanceof Error ? err.message : 'Error al actualizar recarga'
+      )
       throw err
     }
   }
@@ -193,19 +221,22 @@ export function useRecargas() {
       setLoading(true)
       setError(null)
       ReportesGlobalesService.getRecargas()
-        .then(data => {
-          const validRecargas = data.filter(recarga => 
-            recarga && 
-            recarga.id && 
-            recarga.usuario_id &&
-            typeof recarga.monto === 'number' &&
-            recarga.estado
+        .then((data) => {
+          const validRecargas = data.filter(
+            (recarga) =>
+              recarga &&
+              recarga.id &&
+              recarga.usuario_id &&
+              typeof recarga.monto === 'number' &&
+              recarga.estado
           )
           setRecargas(validRecargas)
         })
-        .catch(err => setError(err instanceof Error ? err.message : 'Error desconocido'))
+        .catch((err) =>
+          setError(err instanceof Error ? err.message : 'Error desconocido')
+        )
         .finally(() => setLoading(false))
-    }
+    },
   }
 }
 
@@ -240,8 +271,10 @@ export function useMetricasGlobales() {
       setError(null)
       ReportesGlobalesService.getMetricasGlobales()
         .then(setMetricas)
-        .catch(err => setError(err instanceof Error ? err.message : 'Error desconocido'))
+        .catch((err) =>
+          setError(err instanceof Error ? err.message : 'Error desconocido')
+        )
         .finally(() => setLoading(false))
-    }
+    },
   }
 }

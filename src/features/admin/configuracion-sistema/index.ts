@@ -22,5 +22,5 @@ export type {
   CreateConfiguracionData,
   UpdateConfiguracionData,
   ArchivoContableRow,
-  PurgaContableResult
+  PurgaContableResult,
 } from './data/types'

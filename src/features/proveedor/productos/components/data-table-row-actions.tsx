@@ -1,8 +1,16 @@
 import { useState } from 'react'
 import { DotsHorizontalIcon } from '@radix-ui/react-icons'
 import { Row } from '@tanstack/react-table'
-import { IconEdit, IconTrash, IconEye, IconPackage, IconRefresh, IconCoins, IconWallet } from '@tabler/icons-react'
-
+import {
+  IconEdit,
+  IconTrash,
+  IconEye,
+  IconPackage,
+  IconRefresh,
+  IconCoins,
+  IconWallet,
+} from '@tabler/icons-react'
+import { useAuth } from '@/stores/authStore'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -12,12 +20,15 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { ConfirmDialog } from '@/components/confirm-dialog'
-import { ProductoFormDialog } from './producto-form'
-import { GestionarExistenciasModal } from './gestionar-existencias-modal'
-
 import type { DuracionCartel, Producto } from '../data/schema'
-import { useDeleteProducto, usePublicarProductoWithCommission, useVerificarProductoTieneCuentas, useRenovarProducto, useConfiguracionSistema, useVerificarSaldoSuficiente } from '../queries'
-import { useAuth } from '@/stores/authStore'
+import {
+  useDeleteProducto,
+  usePublicarProductoWithCommission,
+  useVerificarProductoTieneCuentas,
+  useRenovarProducto,
+  useConfiguracionSistema,
+  useVerificarSaldoSuficiente,
+} from '../queries'
 import {
   calcularCostoCartel,
   calcularEstadoExpiracion,
@@ -25,19 +36,21 @@ import {
   etiquetaDuracionCartel,
   formatearFechaExpiracion,
 } from '../utils/expiracion'
+import { GestionarExistenciasModal } from './gestionar-existencias-modal'
+import { ProductoFormDialog } from './producto-form'
 
 interface DataTableRowActionsProps {
   row: Row<Producto>
 }
 
 // Componente para mostrar información de comisión y saldo
-const InfoComisionCards = ({ 
-  comisionFormateada, 
+const InfoComisionCards = ({
+  comisionFormateada,
   saldoFormateado,
   tienesSaldoSuficiente,
   saldoActual,
-  comisionMonto
-}: { 
+  comisionMonto,
+}: {
   comisionFormateada: string
   saldoFormateado: string
   tienesSaldoSuficiente: boolean
@@ -53,26 +66,40 @@ const InfoComisionCards = ({
   }).format(saldoDespuesComision)
 
   return (
-    <div className="flex gap-3 mt-4">
-      <div className="flex-1 bg-orange-50 border border-orange-200 rounded-lg p-3">
-        <div className="flex items-center gap-2 mb-1">
-          <IconCoins className="h-4 w-4 text-orange-600" />
-          <span className="text-sm font-medium text-orange-800">Comisión a cobrar</span>
+    <div className='mt-4 flex gap-3'>
+      <div className='flex-1 rounded-lg border border-orange-200 bg-orange-50 p-3'>
+        <div className='mb-1 flex items-center gap-2'>
+          <IconCoins className='h-4 w-4 text-orange-600' />
+          <span className='text-sm font-medium text-orange-800'>
+            Comisión a cobrar
+          </span>
         </div>
-        <div className="text-lg font-bold text-orange-900">{comisionFormateada}</div>
+        <div className='text-lg font-bold text-orange-900'>
+          {comisionFormateada}
+        </div>
       </div>
-      
-      <div className={`flex-1 ${tienesSaldoSuficiente ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'} border rounded-lg p-3`}>
-        <div className="flex items-center gap-2 mb-1">
-          <IconWallet className={`h-4 w-4 ${tienesSaldoSuficiente ? 'text-green-600' : 'text-red-600'}`} />
-          <span className={`text-sm font-medium ${tienesSaldoSuficiente ? 'text-green-800' : 'text-red-800'}`}>
+
+      <div
+        className={`flex-1 ${tienesSaldoSuficiente ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'} rounded-lg border p-3`}
+      >
+        <div className='mb-1 flex items-center gap-2'>
+          <IconWallet
+            className={`h-4 w-4 ${tienesSaldoSuficiente ? 'text-green-600' : 'text-red-600'}`}
+          />
+          <span
+            className={`text-sm font-medium ${tienesSaldoSuficiente ? 'text-green-800' : 'text-red-800'}`}
+          >
             Tu saldo actual
           </span>
         </div>
-        <div className={`text-lg font-bold ${tienesSaldoSuficiente ? 'text-green-900' : 'text-red-900'}`}>
+        <div
+          className={`text-lg font-bold ${tienesSaldoSuficiente ? 'text-green-900' : 'text-red-900'}`}
+        >
           {saldoFormateado}
         </div>
-        <div className={`text-xs mt-1 ${tienesSaldoSuficiente ? 'text-green-700' : 'text-red-700'}`}>
+        <div
+          className={`mt-1 text-xs ${tienesSaldoSuficiente ? 'text-green-700' : 'text-red-700'}`}
+        >
           Restante: {saldoDespuesFormateado}
         </div>
       </div>
@@ -86,47 +113,56 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const [showPublishDialog, setShowPublishDialog] = useState(false)
   const [showRenovarDialog, setShowRenovarDialog] = useState(false)
   const [showExistenciasDialog, setShowExistenciasDialog] = useState(false)
-  
+
   const deleteProducto = useDeleteProducto()
   const publicarProducto = usePublicarProductoWithCommission()
   const renovarProducto = useRenovarProducto()
   const { user } = useAuth()
-  
+
   const producto = row.original
   const esBorrador = producto.estado === 'borrador'
   const esPublicado = producto.estado === 'publicado'
-  const infoExpiracion = calcularEstadoExpiracion(producto.estado, producto.fecha_expiracion || null)
+  const infoExpiracion = calcularEstadoExpiracion(
+    producto.estado,
+    producto.fecha_expiracion || null
+  )
   // La renovación está disponible para cualquier producto publicado: extender el
   // vencimiento antes de tiempo acumula los días sobre la fecha actual de expiración.
   const puedeRenovar = esPublicado
-  
+
   // Verificar si es un producto despublicado por vencimiento
-  const esDespublicadoPorVencimiento = esBorrador && producto.fecha_expiracion && (() => {
-    const ahora = new Date()
-    const fechaExp = new Date(producto.fecha_expiracion)
-    return fechaExp < ahora
-  })()
-  
+  const esDespublicadoPorVencimiento =
+    esBorrador &&
+    producto.fecha_expiracion &&
+    (() => {
+      const ahora = new Date()
+      const fechaExp = new Date(producto.fecha_expiracion)
+      return fechaExp < ahora
+    })()
+
   // Determinar texto del botón de publicación/renovación
-  const textoBotonPublicar = esDespublicadoPorVencimiento ? 'Renovar producto' : 'Publicar producto'
+  const textoBotonPublicar = esDespublicadoPorVencimiento
+    ? 'Renovar producto'
+    : 'Publicar producto'
 
   const duracionCartel = producto.duracion_cartel_dias ?? 30
   // El backend trata cualquier producto con expiración previa como renovación.
   const tipoCobro =
     producto.fecha_expiracion != null ? 'renovacion' : 'publicacion'
-  
+
   // Obtener configuración del sistema para la comisión
   const { data: configuracion } = useConfiguracionSistema()
-  
+
   // Obtener información del saldo del proveedor
   const { data: saldoInfo } = useVerificarSaldoSuficiente(
     user?.id ?? '',
     tipoCobro,
     duracionCartel
   )
-  
+
   // Verificar si el producto tiene cuentas asociadas
-  const { data: tieneCuentas, isLoading: verificandoCuentas } = useVerificarProductoTieneCuentas(producto.id)
+  const { data: tieneCuentas, isLoading: verificandoCuentas } =
+    useVerificarProductoTieneCuentas(producto.id)
 
   // Formatear valores monetarios
   const comisionPublicacion =
@@ -137,13 +173,13 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
     )
   const saldoActual = saldoInfo?.saldoActual || 0
   const tienesSaldoSuficiente = saldoInfo?.suficiente || false
-  
+
   const comisionFormateada = new Intl.NumberFormat('es-CO', {
     style: 'currency',
     currency: 'COP',
     minimumFractionDigits: 0,
   }).format(comisionPublicacion)
-  
+
   const saldoFormateado = new Intl.NumberFormat('es-CO', {
     style: 'currency',
     currency: 'COP',
@@ -174,32 +210,32 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
     deleteProducto.mutate(producto.id, {
       onSuccess: () => {
         setShowDeleteDialog(false)
-      }
+      },
     })
   }
 
   const confirmPublish = () => {
     if (!user?.id) return
-    
+
     publicarProducto.mutate(
       { productoId: producto.id, proveedorId: user.id },
       {
         onSuccess: () => {
           setShowPublishDialog(false)
-        }
+        },
       }
     )
   }
 
   const confirmRenovar = () => {
     if (!user?.id) return
-    
+
     renovarProducto.mutate(
       { productoId: producto.id, proveedorId: user.id },
       {
         onSuccess: () => {
           setShowRenovarDialog(false)
-        }
+        },
       }
     )
   }
@@ -210,7 +246,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         <DropdownMenuTrigger asChild>
           <Button
             variant='ghost'
-            className='flex h-8 w-8 p-0 data-[state=open]:bg-muted'
+            className='data-[state=open]:bg-muted flex h-8 w-8 p-0'
           >
             <DotsHorizontalIcon className='h-4 w-4' />
             <span className='sr-only'>Abrir menú</span>
@@ -244,10 +280,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
             Editar
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem
-            className='text-red-600'
-            onClick={handleDelete}
-          >
+          <DropdownMenuItem className='text-red-600' onClick={handleDelete}>
             <IconTrash className='mr-2 h-4 w-4' />
             Eliminar
           </DropdownMenuItem>
@@ -290,14 +323,17 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
       <ConfirmDialog
         open={showPublishDialog}
         onOpenChange={setShowPublishDialog}
-        title={esDespublicadoPorVencimiento ? "¿Renovar producto?" : "¿Publicar producto?"}
+        title={
+          esDespublicadoPorVencimiento
+            ? '¿Renovar producto?'
+            : '¿Publicar producto?'
+        }
         desc={
           <div>
-            <p className="text-sm text-muted-foreground mb-2">
-              {esDespublicadoPorVencimiento 
+            <p className='text-muted-foreground mb-2 text-sm'>
+              {esDespublicadoPorVencimiento
                 ? `El producto será renovado por ${etiquetaDuracionCartel(duracionCartel)} y estará disponible para la venta.`
-                : `Al publicar el producto, estará disponible para la venta por ${etiquetaDuracionCartel(duracionCartel)}.`
-              }
+                : `Al publicar el producto, estará disponible para la venta por ${etiquetaDuracionCartel(duracionCartel)}.`}
             </p>
             <InfoComisionCards
               comisionFormateada={comisionFormateada}
@@ -308,7 +344,11 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
             />
           </div>
         }
-        confirmText={esDespublicadoPorVencimiento ? "Renovar y cobrar comisión" : "Publicar y cobrar comisión"}
+        confirmText={
+          esDespublicadoPorVencimiento
+            ? 'Renovar y cobrar comisión'
+            : 'Publicar y cobrar comisión'
+        }
         handleConfirm={confirmPublish}
         isLoading={publicarProducto.isPending}
       />
@@ -317,17 +357,19 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
       <ConfirmDialog
         open={showRenovarDialog}
         onOpenChange={setShowRenovarDialog}
-        title="¿Renovar producto?"
+        title='¿Renovar producto?'
         desc={
           <div>
-            <p className="text-sm text-muted-foreground mb-2">
-              Se extenderá el vencimiento por {etiquetaDuracionCartel(duracionCartel)} y el producto seguirá disponible para la venta.
+            <p className='text-muted-foreground mb-2 text-sm'>
+              Se extenderá el vencimiento por{' '}
+              {etiquetaDuracionCartel(duracionCartel)} y el producto seguirá
+              disponible para la venta.
             </p>
-            <div className="text-sm text-muted-foreground mb-2">
+            <div className='text-muted-foreground mb-2 text-sm'>
               Estado actual: {infoExpiracion.mensaje}
             </div>
             {producto.fecha_expiracion && (
-              <div className="text-sm text-muted-foreground mb-2">
+              <div className='text-muted-foreground mb-2 text-sm'>
                 Nueva fecha de expiración:{' '}
                 {formatearFechaExpiracion(
                   calcularNuevaFechaExpiracion(
@@ -346,7 +388,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
             />
           </div>
         }
-        confirmText="Renovar y cobrar comisión"
+        confirmText='Renovar y cobrar comisión'
         handleConfirm={confirmRenovar}
         isLoading={renovarProducto.isPending}
       />
@@ -355,15 +397,17 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
       <ConfirmDialog
         open={showDeleteDialog}
         onOpenChange={setShowDeleteDialog}
-        title={tieneCuentas ? "No se puede eliminar" : "¿Estás seguro?"}
+        title={tieneCuentas ? 'No se puede eliminar' : '¿Estás seguro?'}
         desc={
-          tieneCuentas 
+          tieneCuentas
             ? "No se puede eliminar este producto porque tiene cuentas de stock asociadas. Para eliminarlo, primero debes eliminar todas las cuentas desde 'Gestionar Existencias'."
-            : "Esta acción eliminará permanentemente el producto. Esta acción no se puede deshacer."
+            : 'Esta acción eliminará permanentemente el producto. Esta acción no se puede deshacer.'
         }
-        confirmText={tieneCuentas ? "Entendido" : "Eliminar"}
+        confirmText={tieneCuentas ? 'Entendido' : 'Eliminar'}
         destructive={!tieneCuentas}
-        handleConfirm={tieneCuentas ? () => setShowDeleteDialog(false) : confirmDelete}
+        handleConfirm={
+          tieneCuentas ? () => setShowDeleteDialog(false) : confirmDelete
+        }
         isLoading={verificandoCuentas || deleteProducto.isPending}
       />
 
@@ -375,4 +419,4 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
       />
     </>
   )
-} 
+}

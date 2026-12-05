@@ -1,19 +1,26 @@
-import { supabase } from '@/lib/supabase'
 import { Database } from '@/types/supabase'
-import { calcularCostoCartel, calcularNuevaFechaExpiracion, calcularFechaExpiracionInicial } from '../utils/expiracion'
+import { supabase } from '@/lib/supabase'
+import {
+  calcularCostoCartel,
+  calcularNuevaFechaExpiracion,
+  calcularFechaExpiracionInicial,
+} from '../utils/expiracion'
 
 export type Producto = Database['public']['Tables']['productos']['Row']
 export type Usuario = Database['public']['Tables']['usuarios']['Row']
 export type Categoria = Database['public']['Tables']['categorias']['Row']
 export type ProductoInsert = Database['public']['Tables']['productos']['Insert']
 export type ProductoUpdate = Database['public']['Tables']['productos']['Update']
-export type ConfiguracionRow = Database['public']['Tables']['configuracion']['Row']
-export type ConfiguracionProveedor = Database['public']['Tables']['configuracion_proveedores']['Row']
+export type ConfiguracionRow =
+  Database['public']['Tables']['configuracion']['Row']
+export type ConfiguracionProveedor =
+  Database['public']['Tables']['configuracion_proveedores']['Row']
 export type Billetera = Database['public']['Tables']['billeteras']['Row']
 
-
 // Create a new producto
-export const createProducto = async (producto: ProductoInsert): Promise<Producto> => {
+export const createProducto = async (
+  producto: ProductoInsert
+): Promise<Producto> => {
   const { data, error } = await supabase
     .from('productos')
     .insert(producto)
@@ -24,14 +31,19 @@ export const createProducto = async (producto: ProductoInsert): Promise<Producto
     throw new Error(`Error al crear producto: ${error.message}`)
   }
   return data
-
 }
 
 // Create producto with comision
-export const createProductoWithCommission = async (
-  { producto, proveedorId }: { producto: Omit<Database['public']['Tables']['productos']['Insert'], 'id' | 'created_at' | 'updated_at'>, proveedorId: string }
-): Promise<Producto> => {
-  
+export const createProductoWithCommission = async ({
+  producto,
+  proveedorId,
+}: {
+  producto: Omit<
+    Database['public']['Tables']['productos']['Insert'],
+    'id' | 'created_at' | 'updated_at'
+  >
+  proveedorId: string
+}): Promise<Producto> => {
   try {
     const diasCartel = producto.duracion_cartel_dias ?? 30
 
@@ -47,26 +59,29 @@ export const createProductoWithCommission = async (
         currency: 'COP',
         minimumFractionDigits: 0,
       }).format(saldoInfo.comisionRequerida)
-      
-      throw new Error(`Saldo insuficiente. Necesitas ${comisionFormateada} para publicar un producto`)
+
+      throw new Error(
+        `Saldo insuficiente. Necesitas ${comisionFormateada} para publicar un producto`
+      )
     }
 
     // 2. Crear el producto
     const { data: nuevoProducto, error: errorProducto } = await supabase
       .from('productos')
       .insert([producto])
-      .select(`
+      .select(
+        `
         id, proveedor_id, created_at, updated_at, nombre, precio_publico, precio_vendedor, precio_renovacion, categoria_id, tiempo_uso, duracion_cartel_dias, nuevo, disponibilidad, renovable, descripcion, informacion, condiciones, imagen_url, descripcion_completa, solicitud, muestra_disponibilidad_stock, deshabilitar_boton_comprar, estado, fecha_expiracion, stock_de_productos, revisado_id,
         categorias:categoria_id(nombre, descripcion),
         usuarios:proveedor_id(nombres, apellidos, usuario)
-      `)
+      `
+      )
       .single()
 
     if (errorProducto) {
       console.error('Error al crear producto:', errorProducto)
       throw new Error('Error al crear el producto')
     }
-
 
     // 3. Procesar comisión de publicación
     await procesarComisionPublicacion(proveedorId, 'publicacion', diasCartel)
@@ -79,11 +94,20 @@ export const createProductoWithCommission = async (
   }
 }
 
+// Categoría embebida: el select solo trae estos campos.
+export type CategoriaResumen = Pick<
+  Categoria,
+  'id' | 'nombre' | 'descripcion' | 'imagen_url'
+>
+
 // Get productos by proveedor ID
-export const getProductosByProveedorId = async (proveedorId: string): Promise<(Producto & { categorias?: Categoria })[]> => {
+export const getProductosByProveedorId = async (
+  proveedorId: string
+): Promise<(Producto & { categorias?: CategoriaResumen })[]> => {
   const { data, error } = await supabase
     .from('productos')
-    .select(`
+    .select(
+      `
       id, proveedor_id, created_at, updated_at, nombre, precio_publico, precio_vendedor, precio_renovacion, categoria_id, tiempo_uso, duracion_cartel_dias, nuevo, disponibilidad, renovable, descripcion, informacion, condiciones, imagen_url, descripcion_completa, solicitud, muestra_disponibilidad_stock, deshabilitar_boton_comprar, estado, fecha_expiracion, stock_de_productos, revisado_id,
       categorias (
         id,
@@ -91,7 +115,8 @@ export const getProductosByProveedorId = async (proveedorId: string): Promise<(P
         descripcion,
         imagen_url
       )
-    `)
+    `
+    )
     .eq('proveedor_id', proveedorId)
     .order('created_at', { ascending: false })
 
@@ -100,14 +125,22 @@ export const getProductosByProveedorId = async (proveedorId: string): Promise<(P
     return []
   }
 
-  return (data || []) as any
+  // PostgREST devuelve la relación embebida como objeto; el cliente sin tipar
+  // la infiere como array, así que la normalizamos al tipo del contrato.
+  return (data || []).map((producto) => ({
+    ...producto,
+    categorias: Array.isArray(producto.categorias)
+      ? producto.categorias[0]
+      : (producto.categorias ?? undefined),
+  }))
 }
 
 // Get producto by ID
 export const getProductoById = async (id: number): Promise<Producto | null> => {
   const { data, error } = await supabase
     .from('productos')
-    .select(`
+    .select(
+      `
       id, proveedor_id, created_at, updated_at, nombre, precio_publico, precio_vendedor, precio_renovacion, categoria_id, tiempo_uso, duracion_cartel_dias, nuevo, disponibilidad, renovable, descripcion, informacion, condiciones, imagen_url, descripcion_completa, solicitud, muestra_disponibilidad_stock, deshabilitar_boton_comprar, estado, fecha_expiracion, stock_de_productos, revisado_id,
       categorias (
         id,
@@ -115,7 +148,8 @@ export const getProductoById = async (id: number): Promise<Producto | null> => {
         descripcion,
         imagen_url
       )
-    `)
+    `
+    )
     .eq('id', id)
     .single()
 
@@ -128,12 +162,16 @@ export const getProductoById = async (id: number): Promise<Producto | null> => {
 }
 
 // Update producto
-export const updateProducto = async (id: number, updates: ProductoUpdate): Promise<Producto | null> => {
+export const updateProducto = async (
+  id: number,
+  updates: ProductoUpdate
+): Promise<Producto | null> => {
   const { data, error } = await supabase
     .from('productos')
     .update(updates)
     .eq('id', id)
-    .select(`
+    .select(
+      `
       id, proveedor_id, created_at, updated_at, nombre, precio_publico, precio_vendedor, precio_renovacion, categoria_id, tiempo_uso, duracion_cartel_dias, nuevo, disponibilidad, renovable, descripcion, informacion, condiciones, imagen_url, descripcion_completa, solicitud, muestra_disponibilidad_stock, deshabilitar_boton_comprar, estado, fecha_expiracion, stock_de_productos, revisado_id,
       categorias (
         id,
@@ -141,7 +179,8 @@ export const updateProducto = async (id: number, updates: ProductoUpdate): Promi
         descripcion,
         imagen_url
       )
-    `)
+    `
+    )
     .single()
 
   if (error) {
@@ -153,7 +192,9 @@ export const updateProducto = async (id: number, updates: ProductoUpdate): Promi
 }
 
 // Verificar si un producto tiene cuentas de stock asociadas
-export const verificarProductoTieneCuentas = async (productoId: number): Promise<boolean> => {
+export const verificarProductoTieneCuentas = async (
+  productoId: number
+): Promise<boolean> => {
   const { data, error } = await supabase
     .from('stock_productos')
     .select('id')
@@ -170,24 +211,25 @@ export const verificarProductoTieneCuentas = async (productoId: number): Promise
 
 // Delete producto
 export const deleteProducto = async (id: number): Promise<boolean> => {
-  const { error } = await supabase
-    .from('productos')
-    .delete()
-    .eq('id', id)
+  const { error } = await supabase.from('productos').delete().eq('id', id)
 
   if (error) {
     console.error('Error deleting producto:', error)
-    
+
     // Verificar si es un error de foreign key constraint (producto tiene cuentas asociadas)
     if (error.code === '23503' && error.details?.includes('stock_productos')) {
-      throw new Error('No se puede eliminar este producto porque tiene cuentas de stock asociadas. Para eliminarlo, primero debes eliminar todas las cuentas de este producto.')
+      throw new Error(
+        'No se puede eliminar este producto porque tiene cuentas de stock asociadas. Para eliminarlo, primero debes eliminar todas las cuentas de este producto.'
+      )
     }
-    
+
     // Otros errores de constraint
     if (error.code === '23503') {
-      throw new Error('No se puede eliminar este producto porque tiene datos asociados. Verifica que no tenga ventas o referencias pendientes.')
+      throw new Error(
+        'No se puede eliminar este producto porque tiene datos asociados. Verifica que no tenga ventas o referencias pendientes.'
+      )
     }
-    
+
     // Error genérico
     throw new Error('Error al eliminar el producto. Intenta nuevamente.')
   }
@@ -198,7 +240,6 @@ export const deleteProducto = async (id: number): Promise<boolean> => {
 // Función para sincronizar todos los productos de un proveedor (útil para migración)
 export const sincronizarStockDeProductos = async (proveedorId: string) => {
   try {
-    
     // Obtener todos los productos del proveedor
     const { data: productos, error: productosError } = await supabase
       .from('productos')
@@ -217,11 +258,16 @@ export const sincronizarStockDeProductos = async (proveedorId: string) => {
       sincronizados++
     }
 
-    console.log(`Sincronización completada: ${sincronizados} productos actualizados`)
+    console.log(
+      `Sincronización completada: ${sincronizados} productos actualizados`
+    )
     return { success: true, sincronizados }
   } catch (error) {
     console.error('Error en sincronizarStockDeProductos:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Error desconocido' }
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Error desconocido',
+    }
   }
 }
 
@@ -236,7 +282,8 @@ export const getProductosPaginated = async (
 
   const { data, error, count } = await supabase
     .from('productos')
-    .select(`
+    .select(
+      `
       *,
       categorias (
         id,
@@ -244,7 +291,9 @@ export const getProductosPaginated = async (
         descripcion,
         imagen_url
       )
-    `, { count: 'exact' })
+    `,
+      { count: 'exact' }
+    )
     .eq('proveedor_id', proveedorId)
     .range(from, to)
     .order('created_at', { ascending: false })
@@ -269,14 +318,14 @@ export const getCategorias = async (): Promise<Categoria[]> => {
     return []
   }
 
-  return (data || []) as any
+  return data || []
 }
 
 // Get productos stats for proveedor dashboard
 export const getProductosStatsByProveedor = async (proveedorId: string) => {
   const { data, error } = await supabase
     .from('productos')
-          .select('disponibilidad')
+    .select('disponibilidad')
     .eq('proveedor_id', proveedorId)
 
   if (error) {
@@ -284,7 +333,7 @@ export const getProductosStatsByProveedor = async (proveedorId: string) => {
     return {
       total: 0,
       enStock: 0,
-      stockTotal: 0
+      stockTotal: 0,
     }
   }
 
@@ -295,33 +344,34 @@ export const getProductosStatsByProveedor = async (proveedorId: string) => {
     .eq('proveedor_id', proveedorId)
     .eq('estado', 'disponible')
 
-  const stockTotal = stockError ? 0 : (stockData?.length || 0)
+  const stockTotal = stockError ? 0 : stockData?.length || 0
 
   const stats = {
     total: data.length,
-    enStock: data.filter(p => p.disponibilidad === 'en_stock').length,
-    stockTotal
+    enStock: data.filter((p) => p.disponibilidad === 'en_stock').length,
+    stockTotal,
   }
 
   return stats
-} 
+}
 
 // funciones de comision
-export const getConfiguracionActual = async (): Promise<ConfiguracionRow | null> => {
-  const { data, error } = await supabase
-    .from('configuracion')
-    .select('*')
-    .order('updated_at', { ascending: false })
-    .limit(1)
-    .single()
+export const getConfiguracionActual =
+  async (): Promise<ConfiguracionRow | null> => {
+    const { data, error } = await supabase
+      .from('configuracion')
+      .select('*')
+      .order('updated_at', { ascending: false })
+      .limit(1)
+      .single()
 
-  if (error) {
-    console.error('Error obteniendo configuración:', error)
-    return null
+    if (error) {
+      console.error('Error obteniendo configuración:', error)
+      return null
+    }
+
+    return data
   }
-
-  return data
-}
 
 export const getConfiguracionProveedor = async (
   proveedorId: string
@@ -362,7 +412,9 @@ export const getAdministrador = async (): Promise<Usuario | null> => {
 /**
  * Obtiene la billetera de un usuario
  */
-export const getBilleteraByUsuarioId = async (usuarioId: string): Promise<Billetera | null> => {
+export const getBilleteraByUsuarioId = async (
+  usuarioId: string
+): Promise<Billetera | null> => {
   const { data, error } = await supabase
     .from('billeteras')
     .select('*')
@@ -401,9 +453,9 @@ export const transferirFondos = async (
     // Realizar transferencia directa (sin RPC por simplicidad)
     const { error: errorOrigen } = await supabase
       .from('billeteras')
-      .update({ 
-        saldo: billeteraOrigen.saldo - monto, 
-        updated_at: new Date().toISOString() 
+      .update({
+        saldo: billeteraOrigen.saldo - monto,
+        updated_at: new Date().toISOString(),
       })
       .eq('usuario_id', origenUsuarioId)
 
@@ -414,9 +466,9 @@ export const transferirFondos = async (
 
     const { error: errorDestino } = await supabase
       .from('billeteras')
-      .update({ 
-        saldo: billeteraDestino.saldo + monto, 
-        updated_at: new Date().toISOString() 
+      .update({
+        saldo: billeteraDestino.saldo + monto,
+        updated_at: new Date().toISOString(),
       })
       .eq('usuario_id', destinoUsuarioId)
 
@@ -425,22 +477,21 @@ export const transferirFondos = async (
       // Revertir cambio en billetera origen
       await supabase
         .from('billeteras')
-        .update({ 
-          saldo: billeteraOrigen.saldo, 
-          updated_at: new Date().toISOString() 
+        .update({
+          saldo: billeteraOrigen.saldo,
+          updated_at: new Date().toISOString(),
         })
         .eq('usuario_id', origenUsuarioId)
-      
+
       return { success: false, error: 'Error al transferir fondos' }
     }
 
     return { success: true }
-
   } catch (error) {
     console.error('Error en transferirFondos:', error)
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Error desconocido' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Error desconocido',
     }
   }
 }
@@ -474,7 +525,10 @@ export const procesarComisionPublicacion = async (
     // 3. Verificar saldo del proveedor
     const billeteraProveedor = await getBilleteraByUsuarioId(proveedorId)
     if (!billeteraProveedor) {
-      return { success: false, error: 'No se encontró la billetera del proveedor' }
+      return {
+        success: false,
+        error: 'No se encontró la billetera del proveedor',
+      }
     }
 
     if (billeteraProveedor.saldo < comisionMonto) {
@@ -483,10 +537,10 @@ export const procesarComisionPublicacion = async (
         currency: 'COP',
         minimumFractionDigits: 0,
       }).format(comisionMonto)
-      
-      return { 
-        success: false, 
-        error: `Saldo insuficiente. Necesitas al menos ${comisionFormateada} para ${tipo === 'renovacion' ? 'renovar' : 'publicar'} el cartel` 
+
+      return {
+        success: false,
+        error: `Saldo insuficiente. Necesitas al menos ${comisionFormateada} para ${tipo === 'renovacion' ? 'renovar' : 'publicar'} el cartel`,
       }
     }
 
@@ -498,22 +552,25 @@ export const procesarComisionPublicacion = async (
     )
 
     if (!resultadoTransferencia.success) {
-      return { 
-        success: false, 
-        error: resultadoTransferencia.error || 'Error en la transferencia de fondos' 
+      return {
+        success: false,
+        error:
+          resultadoTransferencia.error || 'Error en la transferencia de fondos',
       }
     }
 
-    return { 
-      success: true, 
-      comisionCobrada: comisionMonto 
+    return {
+      success: true,
+      comisionCobrada: comisionMonto,
     }
-
   } catch (error) {
     console.error('Error procesando comisión de publicación:', error)
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Error desconocido al procesar comisión' 
+    return {
+      success: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : 'Error desconocido al procesar comisión',
     }
   }
 }
@@ -525,7 +582,11 @@ export const verificarSaldoSuficiente = async (
   proveedorId: string,
   tipo: 'publicacion' | 'renovacion' = 'publicacion',
   dias: number = 30
-): Promise<{ suficiente: boolean; saldoActual: number; comisionRequerida: number }> => {
+): Promise<{
+  suficiente: boolean
+  saldoActual: number
+  comisionRequerida: number
+}> => {
   try {
     const configuracion = await getConfiguracionActual()
     const configuracionProveedor = await getConfiguracionProveedor(proveedorId)
@@ -539,35 +600,40 @@ export const verificarSaldoSuficiente = async (
       base30d ?? configuracion?.comision_publicacion_producto ?? 1.35,
       dias
     )
-    
+
     const billetera = await getBilleteraByUsuarioId(proveedorId)
     const saldoActual = billetera?.saldo || 0
-    
+
     return {
       suficiente: saldoActual >= comisionRequerida,
       saldoActual,
-      comisionRequerida
+      comisionRequerida,
     }
   } catch (error) {
     console.error('Error verificando saldo:', error)
     return {
       suficiente: false,
       saldoActual: 0,
-      comisionRequerida: calcularCostoCartel(1.35, dias)
+      comisionRequerida: calcularCostoCartel(1.35, dias),
     }
   }
 }
 
 // Nueva función para publicar productos existentes cobrando comisión
-export const publicarProductoWithCommission = async (
-  { productoId, proveedorId }: { productoId: number, proveedorId: string }
-): Promise<Producto> => {
-  
+export const publicarProductoWithCommission = async ({
+  productoId,
+  proveedorId,
+}: {
+  productoId: number
+  proveedorId: string
+}): Promise<Producto> => {
   try {
     // 1. Verificar que el producto existe y está en borrador
     const { data: producto, error: errorProducto } = await supabase
       .from('productos')
-      .select('id, proveedor_id, created_at, updated_at, nombre, precio_publico, precio_vendedor, precio_renovacion, categoria_id, tiempo_uso, duracion_cartel_dias, nuevo, disponibilidad, renovable, descripcion, informacion, condiciones, imagen_url, descripcion_completa, solicitud, muestra_disponibilidad_stock, deshabilitar_boton_comprar, estado, fecha_expiracion, stock_de_productos, revisado_id')
+      .select(
+        'id, proveedor_id, created_at, updated_at, nombre, precio_publico, precio_vendedor, precio_renovacion, categoria_id, tiempo_uso, duracion_cartel_dias, nuevo, disponibilidad, renovable, descripcion, informacion, condiciones, imagen_url, descripcion_completa, solicitud, muestra_disponibilidad_stock, deshabilitar_boton_comprar, estado, fecha_expiracion, stock_de_productos, revisado_id'
+      )
       .eq('id', productoId)
       .eq('proveedor_id', proveedorId)
       .eq('estado', 'borrador')
@@ -584,19 +650,29 @@ export const publicarProductoWithCommission = async (
     const tipoCobro = esRenovacion ? 'renovacion' : 'publicacion'
 
     // 3. Verificar saldo suficiente
-    const saldoInfo = await verificarSaldoSuficiente(proveedorId, tipoCobro, diasCartel)
+    const saldoInfo = await verificarSaldoSuficiente(
+      proveedorId,
+      tipoCobro,
+      diasCartel
+    )
     if (!saldoInfo.suficiente) {
       const comisionFormateada = new Intl.NumberFormat('es-CO', {
         style: 'currency',
         currency: 'COP',
         minimumFractionDigits: 0,
       }).format(saldoInfo.comisionRequerida)
-      
-      throw new Error(`Saldo insuficiente. Necesitas ${comisionFormateada} para ${esRenovacion ? 'renovar' : 'publicar'} este producto`)
+
+      throw new Error(
+        `Saldo insuficiente. Necesitas ${comisionFormateada} para ${esRenovacion ? 'renovar' : 'publicar'} este producto`
+      )
     }
 
     // 4. Procesar comisión de publicación o renovación
-    const resultadoComision = await procesarComisionPublicacion(proveedorId, tipoCobro, diasCartel)
+    const resultadoComision = await procesarComisionPublicacion(
+      proveedorId,
+      tipoCobro,
+      diasCartel
+    )
     if (!resultadoComision.success) {
       throw new Error(
         resultadoComision.error || 'Error al procesar la comisión del cartel'
@@ -605,24 +681,30 @@ export const publicarProductoWithCommission = async (
 
     // 5. Calcular la nueva fecha de expiración según la duración del cartel
     const fechaExpiracion = esRenovacion
-      ? calcularNuevaFechaExpiracion(producto.fecha_expiracion as string, diasCartel)
+      ? calcularNuevaFechaExpiracion(
+          producto.fecha_expiracion as string,
+          diasCartel
+        )
       : calcularFechaExpiracionInicial(diasCartel)
 
     // 6. Actualizar estado del producto a publicado y establecer fecha de expiración
-    const { data: productoPublicado, error: errorActualizacion } = await supabase
-      .from('productos')
-      .update({ 
-        estado: 'publicado', 
-        fecha_expiracion: fechaExpiracion,
-        updated_at: new Date().toISOString() 
-      })
-      .eq('id', productoId)
-      .select(`
+    const { data: productoPublicado, error: errorActualizacion } =
+      await supabase
+        .from('productos')
+        .update({
+          estado: 'publicado',
+          fecha_expiracion: fechaExpiracion,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', productoId)
+        .select(
+          `
         id, proveedor_id, created_at, updated_at, nombre, precio_publico, precio_vendedor, precio_renovacion, categoria_id, tiempo_uso, duracion_cartel_dias, nuevo, disponibilidad, renovable, descripcion, informacion, condiciones, imagen_url, descripcion_completa, solicitud, muestra_disponibilidad_stock, deshabilitar_boton_comprar, estado, fecha_expiracion, stock_de_productos, revisado_id,
         categorias:categoria_id(nombre, descripcion),
         usuarios:proveedor_id(nombres, apellidos, usuario)
-      `)
-      .single()
+      `
+        )
+        .single()
 
     if (errorActualizacion) {
       console.error('Error al actualizar producto:', errorActualizacion)
@@ -683,7 +765,7 @@ export const updateStockDeProductos = async (productoId: number) => {
     }
 
     // Formatear los IDs en el formato esperado por stock_de_productos
-    const stockDeProductos = stockItems?.map(item => ({ id: item.id })) || []
+    const stockDeProductos = stockItems?.map((item) => ({ id: item.id })) || []
 
     // Actualizar el campo stock_de_productos en la tabla productos
     const { error: updateError } = await supabase
@@ -712,11 +794,13 @@ export const getStockProductosByProductoId = async (productoId: number) => {
     throw new Error(`Error al obtener el stock: ${error.message}`)
   }
 
-  return (data || []) as any
+  return data || []
 }
 
 // Create stock producto
-export const createStockProducto = async (stockData: Database['public']['Tables']['stock_productos']['Insert']) => {
+export const createStockProducto = async (
+  stockData: Database['public']['Tables']['stock_productos']['Insert']
+) => {
   const { data, error } = await supabase
     .from('stock_productos')
     .insert(stockData)
@@ -735,7 +819,10 @@ export const createStockProducto = async (stockData: Database['public']['Tables'
 }
 
 // Update stock producto
-export const updateStockProducto = async (id: number, updates: Database['public']['Tables']['stock_productos']['Update']) => {
+export const updateStockProducto = async (
+  id: number,
+  updates: Database['public']['Tables']['stock_productos']['Update']
+) => {
   const { data, error } = await supabase
     .from('stock_productos')
     .update(updates)
@@ -767,27 +854,30 @@ export const deleteStockProducto = async (id: number) => {
 
   if (fetchError) {
     console.error('Error fetching stock producto:', fetchError)
-    throw new Error(`Error al obtener información del stock: ${fetchError.message}`)
+    throw new Error(
+      `Error al obtener información del stock: ${fetchError.message}`
+    )
   }
 
   // Verificar si el stock está vendido
   if (stockItem.estado === 'vendido') {
-    throw new Error('No se puede eliminar esta cuenta porque ya está vendida y tiene referencias en el sistema. Las cuentas vendidas deben permanecer en el historial.')
+    throw new Error(
+      'No se puede eliminar esta cuenta porque ya está vendida y tiene referencias en el sistema. Las cuentas vendidas deben permanecer en el historial.'
+    )
   }
 
-  const { error } = await supabase
-    .from('stock_productos')
-    .delete()
-    .eq('id', id)
+  const { error } = await supabase.from('stock_productos').delete().eq('id', id)
 
   if (error) {
     console.error('Error deleting stock producto:', error)
-    
+
     // Verificar si es un error de foreign key constraint (stock tiene referencias)
     if (error.code === '23503') {
-      throw new Error('No se puede eliminar esta cuenta porque tiene referencias en el sistema (ventas asociadas).')
+      throw new Error(
+        'No se puede eliminar esta cuenta porque tiene referencias en el sistema (ventas asociadas).'
+      )
     }
-    
+
     throw new Error(`Error al eliminar stock: ${error.message}`)
   }
 
@@ -803,16 +893,25 @@ export const deleteStockProducto = async (id: number) => {
  * Renovar un producto - extiende la fecha de expiración por la duración del
  * cartel y cobra el costo de renovación configurado para el proveedor.
  */
-export const renovarProducto = async (
-  { productoId, proveedorId }: { productoId: number, proveedorId: string }
-): Promise<{ success: boolean; error?: string; producto?: Producto }> => {
-  console.log('🔄 Iniciando renovación de producto...', { productoId, proveedorId })
-  
+export const renovarProducto = async ({
+  productoId,
+  proveedorId,
+}: {
+  productoId: number
+  proveedorId: string
+}): Promise<{ success: boolean; error?: string; producto?: Producto }> => {
+  console.log('🔄 Iniciando renovación de producto...', {
+    productoId,
+    proveedorId,
+  })
+
   try {
     // 1. Verificar que el producto existe y está publicado
     const { data: producto, error: errorProducto } = await supabase
       .from('productos')
-      .select('id, proveedor_id, created_at, updated_at, nombre, precio_publico, precio_vendedor, precio_renovacion, categoria_id, tiempo_uso, duracion_cartel_dias, nuevo, disponibilidad, renovable, descripcion, informacion, condiciones, imagen_url, descripcion_completa, solicitud, muestra_disponibilidad_stock, deshabilitar_boton_comprar, estado, fecha_expiracion, stock_de_productos, revisado_id')
+      .select(
+        'id, proveedor_id, created_at, updated_at, nombre, precio_publico, precio_vendedor, precio_renovacion, categoria_id, tiempo_uso, duracion_cartel_dias, nuevo, disponibilidad, renovable, descripcion, informacion, condiciones, imagen_url, descripcion_completa, solicitud, muestra_disponibilidad_stock, deshabilitar_boton_comprar, estado, fecha_expiracion, stock_de_productos, revisado_id'
+      )
       .eq('id', productoId)
       .eq('proveedor_id', proveedorId)
       .eq('estado', 'publicado') // Solo productos publicados pueden renovarse
@@ -820,73 +919,91 @@ export const renovarProducto = async (
 
     if (errorProducto || !producto) {
       console.error('❌ Error al obtener producto:', errorProducto)
-      return { 
-        success: false, 
-        error: 'Producto no encontrado o no está publicado' 
+      return {
+        success: false,
+        error: 'Producto no encontrado o no está publicado',
       }
     }
 
     const diasCartel = producto.duracion_cartel_dias ?? 30
 
     // 2. Verificar saldo suficiente para la renovación
-    const saldoInfo = await verificarSaldoSuficiente(proveedorId, 'renovacion', diasCartel)
+    const saldoInfo = await verificarSaldoSuficiente(
+      proveedorId,
+      'renovacion',
+      diasCartel
+    )
     if (!saldoInfo.suficiente) {
       const comisionFormateada = new Intl.NumberFormat('es-CO', {
         style: 'currency',
         currency: 'COP',
         minimumFractionDigits: 0,
       }).format(saldoInfo.comisionRequerida)
-      
-      return { 
-        success: false, 
-        error: `Saldo insuficiente. Necesitas ${comisionFormateada} para renovar este producto` 
+
+      return {
+        success: false,
+        error: `Saldo insuficiente. Necesitas ${comisionFormateada} para renovar este producto`,
       }
     }
 
     // 3. Procesar comisión de renovación
-    const resultadoComision = await procesarComisionPublicacion(proveedorId, 'renovacion', diasCartel)
+    const resultadoComision = await procesarComisionPublicacion(
+      proveedorId,
+      'renovacion',
+      diasCartel
+    )
     if (!resultadoComision.success) {
-      return { 
-        success: false, 
-        error: resultadoComision.error || 'Error al procesar la comisión de renovación' 
+      return {
+        success: false,
+        error:
+          resultadoComision.error ||
+          'Error al procesar la comisión de renovación',
       }
     }
 
     // 4. Calcular nueva fecha de expiración usando la duración del cartel
-    const nuevaFechaExpiracion = calcularNuevaFechaExpiracion(producto.fecha_expiracion as string, diasCartel)
+    const nuevaFechaExpiracion = calcularNuevaFechaExpiracion(
+      producto.fecha_expiracion as string,
+      diasCartel
+    )
 
     // 5. Actualizar producto con nueva fecha de expiración
     const { data: productoRenovado, error: errorActualizacion } = await supabase
       .from('productos')
-      .update({ 
+      .update({
         fecha_expiracion: nuevaFechaExpiracion,
-        updated_at: new Date().toISOString() 
+        updated_at: new Date().toISOString(),
       })
       .eq('id', productoId)
-      .select(`
+      .select(
+        `
         id, proveedor_id, created_at, updated_at, nombre, precio_publico, precio_vendedor, precio_renovacion, categoria_id, tiempo_uso, duracion_cartel_dias, nuevo, disponibilidad, renovable, descripcion, informacion, condiciones, imagen_url, descripcion_completa, solicitud, muestra_disponibilidad_stock, deshabilitar_boton_comprar, estado, fecha_expiracion, stock_de_productos, revisado_id,
         categorias:categoria_id(nombre, descripcion),
         usuarios:proveedor_id(nombres, apellidos, usuario)
-      `)
+      `
+      )
       .single()
 
     if (errorActualizacion) {
       console.error('Error al renovar producto:', errorActualizacion)
-      return { 
-        success: false, 
-        error: 'Error al actualizar la fecha de expiración del producto' 
+      return {
+        success: false,
+        error: 'Error al actualizar la fecha de expiración del producto',
       }
     }
 
-    return { 
-      success: true, 
-      producto: productoRenovado as Producto 
+    return {
+      success: true,
+      producto: productoRenovado as Producto,
     }
   } catch (error) {
     console.error('Error en renovarProducto:', error)
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Error desconocido al renovar producto' 
+    return {
+      success: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : 'Error desconocido al renovar producto',
     }
   }
 }
@@ -895,7 +1012,9 @@ export const renovarProducto = async (
  * Actualiza la fecha de expiración cuando un producto se publica por primera vez
  * Esta función se debe llamar al cambiar un producto de borrador a publicado
  */
-export const establecerFechaExpiracionInicial = async (productoId: number): Promise<void> => {
+export const establecerFechaExpiracionInicial = async (
+  productoId: number
+): Promise<void> => {
   try {
     const { data: producto, error: errorProducto } = await supabase
       .from('productos')
@@ -910,12 +1029,12 @@ export const establecerFechaExpiracionInicial = async (productoId: number): Prom
     const fechaExpiracion = calcularFechaExpiracionInicial(
       producto.duracion_cartel_dias ?? 30
     )
-    
+
     const { error } = await supabase
       .from('productos')
-      .update({ 
+      .update({
         fecha_expiracion: fechaExpiracion,
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       })
       .eq('id', productoId)
 
@@ -923,7 +1042,6 @@ export const establecerFechaExpiracionInicial = async (productoId: number): Prom
       console.error('Error al establecer fecha de expiración inicial:', error)
       throw new Error('Error al establecer fecha de expiración')
     }
-
   } catch (error) {
     console.error('Error en establecerFechaExpiracionInicial:', error)
     throw error
@@ -940,16 +1058,19 @@ export const establecerFechaExpiracionInicial = async (productoId: number): Prom
  */
 export const getProductosByProveedorConVerificacion = async (
   proveedorId: string
-): Promise<(Producto & { categorias?: Categoria })[]> => {
+): Promise<(Producto & { categorias?: CategoriaResumen })[]> => {
   return await getProductosByProveedorId(proveedorId)
 }
 
 // 🆕 Función utilitaria para verificar el estado de un stock producto después de un reembolso
-export const verificarEstadoStockDespuesReembolso = async (stockProductoId: number) => {
+export const verificarEstadoStockDespuesReembolso = async (
+  stockProductoId: number
+) => {
   try {
     const { data: stock, error } = await supabase
       .from('stock_productos')
-      .select(`
+      .select(
+        `
         id,
         estado,
         soporte_stock_producto,
@@ -960,7 +1081,8 @@ export const verificarEstadoStockDespuesReembolso = async (stockProductoId: numb
           nombre,
           stock_de_productos
         )
-      `)
+      `
+      )
       .eq('id', stockProductoId)
       .single()
 
@@ -970,10 +1092,13 @@ export const verificarEstadoStockDespuesReembolso = async (stockProductoId: numb
     }
 
     // Handle productos as either object or array
-    const producto = Array.isArray(stock.productos) ? stock.productos[0] : stock.productos
-    const estaEnArray = producto?.stock_de_productos?.some(
-      (item: { id: number }) => item.id === stockProductoId
-    ) || false
+    const producto = Array.isArray(stock.productos)
+      ? stock.productos[0]
+      : stock.productos
+    const estaEnArray =
+      producto?.stock_de_productos?.some(
+        (item: { id: number }) => item.id === stockProductoId
+      ) || false
 
     return {
       stockId: stock.id,
@@ -984,11 +1109,12 @@ export const verificarEstadoStockDespuesReembolso = async (stockProductoId: numb
       productoNombre: producto?.nombre,
       estaEnArrayStockDeProductos: estaEnArray,
       totalEnArray: producto?.stock_de_productos?.length || 0,
-      mensaje: stock.estado === 'disponible' && estaEnArray 
-        ? 'Stock correctamente devuelto y disponible'
-        : stock.estado === 'disponible' && !estaEnArray
-        ? 'Stock disponible pero no está en el array (sincronizar requerido)'
-        : 'Stock no está disponible'
+      mensaje:
+        stock.estado === 'disponible' && estaEnArray
+          ? 'Stock correctamente devuelto y disponible'
+          : stock.estado === 'disponible' && !estaEnArray
+            ? 'Stock disponible pero no está en el array (sincronizar requerido)'
+            : 'Stock no está disponible',
     }
   } catch (error) {
     console.error('Error en verificarEstadoStockDespuesReembolso:', error)

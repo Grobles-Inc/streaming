@@ -1,17 +1,26 @@
-import { Main } from '@/components/layout/main'
-import { Button } from '@/components/ui/button'
-import { IconPlus } from '@tabler/icons-react'
 import { useState } from 'react'
+import { IconPlus } from '@tabler/icons-react'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/confirm-dialog'
+import { Main } from '@/components/layout/main'
+import { PageHeader } from '@/components/layout/page-header'
 import { CategoriaModal, CategoriasTableDnd } from './components'
 import { CategoriaFilters } from './components/categoria-filters'
 import type { Categoria } from './data/types'
 import { useCategorias } from './queries'
 
 export default function CategoriasPage() {
-  const [editandoCategoria, setEditandoCategoria] = useState<Categoria | null>(null)
-  const [categoriasFiltradas, setCategoriasFiltradas] = useState<Categoria[]>([])
+  const [editandoCategoria, setEditandoCategoria] = useState<Categoria | null>(
+    null
+  )
+  const [categoriasFiltradas, setCategoriasFiltradas] = useState<
+    Categoria[] | null
+  >(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
+  const [porEliminar, setPorEliminar] = useState<Categoria | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   const {
     categorias,
@@ -23,11 +32,14 @@ export default function CategoriasPage() {
     moveToFirst,
     moveToLast,
     deleteCategoria,
-    refetch
+    refetch,
   } = useCategorias()
 
-  // Función para manejar la creación o actualización de categorías
-  const handleSubmitCategoria = async (data: { nombre: string; descripcion: string; imagen_url: string }) => {
+  const handleSubmitCategoria = async (data: {
+    nombre: string
+    descripcion: string
+    imagen_url: string
+  }) => {
     try {
       if (isEditing && editandoCategoria) {
         await updateCategoria(editandoCategoria.id, data)
@@ -37,92 +49,100 @@ export default function CategoriasPage() {
       setModalOpen(false)
       setEditandoCategoria(null)
       setIsEditing(false)
-    } catch (error) {
-      console.error('Error al guardar categoría:', error)
+    } catch {
+      toast.error('No se pudo guardar la categoría')
     }
   }
 
-  // Función para abrir modal para nueva categoría
   const handleNuevaCategoria = () => {
     setEditandoCategoria(null)
     setIsEditing(false)
     setModalOpen(true)
   }
 
-  // Función para manejar la edición
   const handleEditCategoria = (categoria: Categoria) => {
     setEditandoCategoria(categoria)
     setIsEditing(true)
     setModalOpen(true)
   }
 
-  // Función para manejar la eliminación
-  const handleDeleteCategoria = async (id: string) => {
-    if (window.confirm('¿Estás seguro de que deseas eliminar esta categoría?')) {
-      try {
-        await deleteCategoria(id)
-      } catch (error) {
-        console.error('Error al eliminar categoría:', error)
-      }
+  const confirmarEliminar = async () => {
+    if (!porEliminar) return
+    setIsDeleting(true)
+    try {
+      await deleteCategoria(porEliminar.id)
+      toast.success('Categoría eliminada')
+      setPorEliminar(null)
+    } catch {
+      toast.error('No se pudo eliminar la categoría')
+    } finally {
+      setIsDeleting(false)
     }
   }
 
-  // Función para manejar el filtrado de categorías
-  const handleCategoriaFilter = (filteredCategorias: Categoria[]) => {
-    setCategoriasFiltradas(filteredCategorias)
-  }
-
-  // Función para manejar el reordenamiento de categorías
   const handleReorderCategorias = async (reorderedCategorias: Categoria[]) => {
     try {
       await updateCategoriasOrden(reorderedCategorias)
-    } catch (error) {
-      console.error('Error al reordenar categorías:', error)
+    } catch {
+      toast.error('No se pudo reordenar las categorías')
     }
   }
 
-  // Categorías a mostrar (filtradas o todas)
-  const categoriasAMostrar = categoriasFiltradas.length > 0 || categorias.length === 0 ? categoriasFiltradas : categorias
+  // `null` significa "sin filtro", así una búsqueda sin resultados muestra
+  // una lista vacía en lugar de todas las categorías.
+  const categoriasAMostrar = categoriasFiltradas ?? categorias
 
   return (
-      <Main>
-        <div className='mb-2 flex flex-wrap items-center justify-between space-y-2'>
-          <div>
-            <h2 className='text-2xl font-bold tracking-tight'>Gestión de Categorías y Productos</h2>
-            <p className='text-muted-foreground'>
-              Gestiona las categorías de servicios y sus productos asociados.
-            </p>
-          </div>
+    <Main>
+      <PageHeader
+        title='Gestión de Categorías y Productos'
+        description='Gestiona las categorías de servicios y sus productos asociados.'
+        actions={
           <Button onClick={handleNuevaCategoria}>
-            <IconPlus className="mr-2 h-4 w-4" />
-            Nueva Categoría
+            <IconPlus className='mr-2 h-4 w-4' />
+            Nueva categoría
           </Button>
-        </div>
+        }
+      />
 
-        <CategoriaFilters
-          categorias={categorias}
-          onFilter={handleCategoriaFilter}
-          className="mb-6"
-        />
-        <CategoriasTableDnd
-          categorias={categoriasAMostrar}
-          isLoading={loadingCategorias}
-          error={errorCategorias}
-          onRetry={() => refetch()}
-          onEdit={handleEditCategoria}
-          onDelete={handleDeleteCategoria}
-          onReorder={handleReorderCategorias}
-          onMoveToFirst={moveToFirst}
-          onMoveToLast={moveToLast}
-        />
+      <CategoriaFilters
+        categorias={categorias}
+        onFilter={setCategoriasFiltradas}
+        className='mb-4'
+      />
 
-        <CategoriaModal
-          open={modalOpen}
-          onOpenChange={setModalOpen}
-          categoria={editandoCategoria}
-          onSubmit={handleSubmitCategoria}
-          isEditing={isEditing}
-        />
-      </Main>
+      <CategoriasTableDnd
+        categorias={categoriasAMostrar}
+        isLoading={loadingCategorias}
+        error={errorCategorias}
+        onRetry={() => refetch()}
+        onEdit={handleEditCategoria}
+        onDelete={setPorEliminar}
+        onReorder={handleReorderCategorias}
+        onMoveToFirst={moveToFirst}
+        onMoveToLast={moveToLast}
+      />
+
+      <CategoriaModal
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+        categoria={editandoCategoria}
+        onSubmit={handleSubmitCategoria}
+        isEditing={isEditing}
+      />
+
+      <ConfirmDialog
+        open={!!porEliminar}
+        onOpenChange={(open) => {
+          if (!open) setPorEliminar(null)
+        }}
+        title='Eliminar categoría'
+        desc={`¿Seguro que querés eliminar "${porEliminar?.nombre ?? ''}"? Esta acción no se puede deshacer.`}
+        destructive
+        isLoading={isDeleting}
+        confirmText='Eliminar'
+        handleConfirm={confirmarEliminar}
+      />
+    </Main>
   )
 }

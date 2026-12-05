@@ -1,13 +1,13 @@
-import { Label, Pie, PieChart } from "recharts"
-
+import { Label, Pie, PieChart } from 'recharts'
+import { useAuthStore } from '@/stores/authStore'
 import {
   ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@/components/ui/chart"
-import { useAuthStore } from "@/stores/authStore"
-import { useComprasByVendedor } from "../../compras/queries"
+} from '@/components/ui/chart'
+import { useComprasByVendedor } from '../../compras/queries'
+import type { CompraVendedorRow } from '../../compras/services'
 
 type TimeFilter = 'day' | 'week' | 'month'
 
@@ -17,45 +17,58 @@ interface ResumenComprasPieChartProps {
 
 const chartConfig = {
   total: {
-    label: "Total",
+    label: 'Total',
   },
   Resueltos: {
-    label: "Resueltos",
-    color: "var(--chart-1)",
+    label: 'Resueltos',
+    color: 'var(--chart-1)',
   },
   Soporte: {
-    label: "Soporte",
-    color: "var(--chart-2)",
+    label: 'Soporte',
+    color: 'var(--chart-2)',
   },
   Vencidos: {
-    label: "Vencidos",
-    color: "var(--chart-3)",
+    label: 'Vencidos',
+    color: 'var(--chart-3)',
   },
   Pedidos: {
-    label: "Pedidos",
-    color: "var(--chart-4)",
+    label: 'Pedidos',
+    color: 'var(--chart-4)',
   },
   Entregados: {
-    label: "Entregados",
-    color: "var(--chart-5)",
+    label: 'Entregados',
+    color: 'var(--chart-5)',
   },
 } satisfies ChartConfig
 
-export function ResumenComprasPieChart({ timeFilter }: ResumenComprasPieChartProps) {
+export function ResumenComprasPieChart({
+  timeFilter,
+}: ResumenComprasPieChartProps) {
   const { user } = useAuthStore()
+  const { data: compras } = useComprasByVendedor(user?.id ?? '')
+
   if (!user?.id) {
     return null
   }
 
-  const { data: compras } = useComprasByVendedor(user.id)
-
   // Filter recargas based on time filter
-  const filterComprasByTime = (compras: any[], filter: TimeFilter) => {
+  const filterComprasByTime = (
+    compras: CompraVendedorRow[],
+    filter: TimeFilter
+  ) => {
     if (!compras) return []
 
     const now = new Date()
-    const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-    const startOfWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay())
+    const startOfDay = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate()
+    )
+    const startOfWeek = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() - now.getDay()
+    )
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
 
     let filterDate: Date
@@ -73,7 +86,7 @@ export function ResumenComprasPieChart({ timeFilter }: ResumenComprasPieChartPro
         filterDate = startOfDay
     }
 
-    return compras.filter(compra => {
+    return compras.filter((compra) => {
       const compraDate = new Date(compra.created_at)
       return compraDate >= filterDate
     })
@@ -82,28 +95,41 @@ export function ResumenComprasPieChart({ timeFilter }: ResumenComprasPieChartPro
   const filteredCompras = filterComprasByTime(compras?.data || [], timeFilter)
 
   // Group recargas by status
-  const comprasByStatus = filteredCompras.reduce((acc, recarga) => {
-    const status = recarga.estado || 'resuelto'
-    if (!acc[status]) {
-      acc[status] = 0
-    }
-    acc[status] += recarga.precio
-    return acc
-  }, {} as Record<string, number>)
+  const comprasByStatus = filteredCompras.reduce(
+    (acc, recarga) => {
+      const status = recarga.estado || 'resuelto'
+      if (!acc[status]) {
+        acc[status] = 0
+      }
+      acc[status] += recarga.precio ?? 0
+      return acc
+    },
+    {} as Record<string, number>
+  )
 
   // Prepare chart data
   const chartData = Object.entries(comprasByStatus).map(([status, total]) => ({
     name: status,
     total,
-    fill: status === 'resuelto' ? '#22c55e' :
-      status === 'soporte' ? '#facc15' :
-        status === 'vencido' ? '#ef4444' :
-          status === 'pedido' ? '#3b82f6' :
-            status === 'entregado' ? '#6b7280' : '#94a3b8'
+    fill:
+      status === 'resuelto'
+        ? '#22c55e'
+        : status === 'soporte'
+          ? '#facc15'
+          : status === 'vencido'
+            ? '#ef4444'
+            : status === 'pedido'
+              ? '#3b82f6'
+              : status === 'entregado'
+                ? '#6b7280'
+                : '#94a3b8',
   }))
 
   // Calculate totals
-  const totalCompras = filteredCompras.reduce((acc, recarga) => acc + recarga.precio, 0)
+  const totalCompras = filteredCompras.reduce(
+    (acc, recarga) => acc + (recarga.precio ?? 0),
+    0
+  )
   const totalCount = filteredCompras.length
 
   // Get filter label
@@ -123,7 +149,7 @@ export function ResumenComprasPieChart({ timeFilter }: ResumenComprasPieChartPro
   return (
     <ChartContainer
       config={chartConfig}
-      className="mx-auto aspect-square max-h-[350px]"
+      className='mx-auto aspect-square max-h-[350px]'
     >
       <PieChart>
         <ChartTooltip
@@ -132,39 +158,39 @@ export function ResumenComprasPieChart({ timeFilter }: ResumenComprasPieChartPro
         />
         <Pie
           data={chartData}
-          dataKey="total"
-          nameKey="name"
+          dataKey='total'
+          nameKey='name'
           innerRadius={75}
           strokeWidth={5}
         >
           <Label
             content={({ viewBox }) => {
-              if (viewBox && "cx" in viewBox && "cy" in viewBox) {
+              if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
                 return (
                   <text
                     x={viewBox.cx}
                     y={viewBox.cy}
-                    textAnchor="middle"
-                    dominantBaseline="middle"
+                    textAnchor='middle'
+                    dominantBaseline='middle'
                   >
                     <tspan
                       x={viewBox.cx}
                       y={viewBox.cy}
-                      className="fill-foreground text-2xl font-bold"
+                      className='fill-foreground text-2xl font-bold'
                     >
                       ${totalCompras.toLocaleString()}
                     </tspan>
                     <tspan
                       x={viewBox.cx}
                       y={(viewBox.cy || 0) + 20}
-                      className="fill-muted-foreground text-sm"
+                      className='fill-muted-foreground text-sm'
                     >
                       {getFilterLabel(timeFilter)}
                     </tspan>
                     <tspan
                       x={viewBox.cx}
                       y={(viewBox.cy || 0) + 35}
-                      className="fill-muted-foreground text-xs"
+                      className='fill-muted-foreground text-xs'
                     >
                       {totalCount} recargas
                     </tspan>

@@ -1,5 +1,7 @@
 import React from 'react'
 import { IconUserCheck, IconEye } from '@tabler/icons-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -15,19 +17,17 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { useUsersContext } from '../context/users-context'
 import { MappedUser } from '../data/schema'
 
 export function DisabledUsersModal() {
-  const { 
-    open, 
-    setOpen, 
-    disabledUsers, 
-    disabledUsersLoading, 
+  const {
+    open,
+    setOpen,
+    disabledUsers,
+    disabledUsersLoading,
     setCurrentRow,
-    loadDisabledUsers 
+    loadDisabledUsers,
   } = useUsersContext()
 
   React.useEffect(() => {
@@ -48,29 +48,37 @@ export function DisabledUsersModal() {
 
   return (
     <Dialog open={open === 'disabledUsers'} onOpenChange={() => setOpen(null)}>
-      <DialogContent className="!max-w-[95vw] !w-[95vw] max-h-[80vh] overflow-hidden flex flex-col" style={{ maxWidth: '95vw', width: '95vw' }}>
+      <DialogContent
+        className='flex max-h-[80vh] !w-[95vw] !max-w-[95vw] flex-col overflow-hidden'
+        style={{ maxWidth: '95vw', width: '95vw' }}
+      >
         <DialogHeader>
           <DialogTitle>Usuarios Deshabilitados</DialogTitle>
           <DialogDescription>
-            Lista de usuarios que han sido deshabilitados del sistema. Puedes habilitarlos nuevamente o eliminarlos permanentemente.
+            Lista de usuarios que han sido deshabilitados del sistema. Puedes
+            habilitarlos nuevamente o eliminarlos permanentemente.
           </DialogDescription>
         </DialogHeader>
-        
-        <div className="flex-1 overflow-auto">
+
+        <div className='flex-1 overflow-auto'>
           {disabledUsersLoading ? (
-            <div className="flex items-center justify-center h-64">
-              <div className="text-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 mx-auto"></div>
-                <p className="mt-4 text-sm text-gray-600">Cargando usuarios deshabilitados...</p>
+            <div className='flex h-64 items-center justify-center'>
+              <div className='text-center'>
+                <div className='mx-auto h-12 w-12 animate-spin rounded-full border-b-2 border-gray-900'></div>
+                <p className='mt-4 text-sm text-gray-600'>
+                  Cargando usuarios deshabilitados...
+                </p>
               </div>
             </div>
           ) : disabledUsers.length === 0 ? (
-            <div className="text-center py-12">
-              <div className="text-gray-400 mb-4">
-                <IconUserCheck size={64} className="mx-auto" />
+            <div className='py-12 text-center'>
+              <div className='mb-4 text-gray-400'>
+                <IconUserCheck size={64} className='mx-auto' />
               </div>
-              <h3 className="text-lg font-semibold text-gray-700 mb-2">No hay usuarios deshabilitados</h3>
-              <p className="text-sm text-gray-500">
+              <h3 className='mb-2 text-lg font-semibold text-gray-700'>
+                No hay usuarios deshabilitados
+              </h3>
+              <p className='text-sm text-gray-500'>
                 Todos los usuarios están activos en el sistema.
               </p>
             </div>
@@ -92,43 +100,55 @@ export function DisabledUsersModal() {
                   <TableRow key={user.id}>
                     <TableCell>
                       <div>
-                        <div className="font-medium">{user.usuario}</div>
-                        <div className="text-sm text-gray-500">@{user.usuario}</div>
+                        <div className='font-medium'>{user.usuario}</div>
+                        <div className='text-sm text-gray-500'>
+                          @{user.usuario}
+                        </div>
                       </div>
                     </TableCell>
                     <TableCell>{user.email}</TableCell>
                     <TableCell>
-                      <Badge 
+                      <Badge
                         variant={
-                          user.rol === 'admin' ? 'destructive' :
-                          user.rol === 'provider' ? 'default' :
-                          user.rol === 'seller' ? 'secondary' : 'outline'
+                          user.rol === 'admin'
+                            ? 'destructive'
+                            : user.rol === 'provider'
+                              ? 'default'
+                              : user.rol === 'seller'
+                                ? 'secondary'
+                                : 'outline'
                         }
                       >
-                        {user.rol === 'admin' ? 'Administrador' :
-                         user.rol === 'provider' ? 'Proveedor' :
-                         user.rol === 'seller' ? 'Vendedor' : 'Registrado'}
+                        {user.rol === 'admin'
+                          ? 'Administrador'
+                          : user.rol === 'provider'
+                            ? 'Proveedor'
+                            : user.rol === 'seller'
+                              ? 'Vendedor'
+                              : 'Registrado'}
                       </Badge>
                     </TableCell>
                     <TableCell>{user.telefono || 'N/A'}</TableCell>
                     <TableCell>S/ {user.saldo.toFixed(2)}</TableCell>
-                    <TableCell>{user.fechaCreacion.toLocaleDateString()}</TableCell>
                     <TableCell>
-                      <div className="flex space-x-2">
+                      {user.fechaCreacion.toLocaleDateString()}
+                    </TableCell>
+                    <TableCell>
+                      <div className='flex space-x-2'>
                         <Button
-                          variant="ghost"
-                          size="sm"
+                          variant='ghost'
+                          size='sm'
                           onClick={() => handleViewUser(user)}
-                          title="Ver detalles"
+                          title='Ver detalles'
                         >
                           <IconEye size={16} />
                         </Button>
                         <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-green-600 hover:text-green-700 hover:bg-green-50"
+                          variant='ghost'
+                          size='sm'
+                          className='text-green-600 hover:bg-green-50 hover:text-green-700'
                           onClick={() => handleEnableUser(user)}
-                          title="Habilitar usuario"
+                          title='Habilitar usuario'
                         >
                           <IconUserCheck size={16} />
                         </Button>

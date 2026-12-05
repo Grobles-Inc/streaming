@@ -10,13 +10,13 @@ import {
   IconWallet,
 } from '@tabler/icons-react'
 import { useBilleteraByUsuario } from '@/queries'
-import ComprasCuentaDialog from '@/features/vendedor/compras/components/compras-cuenta-dialog'
-import { ComprasNotificacionesBell } from '@/features/vendedor/compras/components/compras-notificaciones-bell'
-import type { CompraCuentaActualizada } from '@/features/vendedor/compras/services'
 import Logo from '@/assets/logo.png'
 import { useAuth } from '@/stores/authStore'
 import { useTheme } from '@/context/theme-context'
 import { useIsMobile } from '@/hooks/use-mobile'
+import ComprasCuentaDialog from '@/features/vendedor/compras/components/compras-cuenta-dialog'
+import { ComprasNotificacionesBell } from '@/features/vendedor/compras/components/compras-notificaciones-bell'
+import type { CompraCuentaActualizada } from '@/features/vendedor/compras/services'
 import { Button } from '../ui/button'
 
 export default function LandingHeader() {
@@ -132,12 +132,10 @@ export default function LandingHeader() {
                     onClick={() => navigate({ to: '/recargas' })}
                     className='flex items-center gap-2'
                   >
-                    <IconWallet />
-                    $ {billetera?.saldo.toFixed(2)}
+                    <IconWallet />$ {billetera?.saldo.toFixed(2)}
                   </Button>
                 </div>
               )}
-
             </div>
           ) : (
             <Button onClick={() => navigate({ to: '/sign-in' })}>
@@ -148,7 +146,7 @@ export default function LandingHeader() {
       </div>
 
       {isMobile && user && user.rol === 'seller' && (
-        <div className='flex items-center justify-center gap-2 w-full mt-2 md:hidden'>
+        <div className='mt-2 flex w-full items-center justify-center gap-2 md:hidden'>
           <Button
             variant='ghost'
             size='icon'
@@ -178,8 +176,7 @@ export default function LandingHeader() {
             onClick={() => navigate({ to: '/recargas' })}
             className='flex items-center gap-2'
           >
-            <IconWallet />
-            $ {billetera?.saldo.toFixed(2)}
+            <IconWallet />$ {billetera?.saldo.toFixed(2)}
           </Button>
         </div>
       )}

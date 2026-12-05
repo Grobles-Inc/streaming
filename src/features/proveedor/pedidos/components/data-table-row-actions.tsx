@@ -9,6 +9,7 @@ import {
 } from '@tabler/icons-react'
 import { EllipsisVertical } from 'lucide-react'
 import { toast } from 'sonner'
+import { getErrorMessage } from '@/utils/error-message'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -143,8 +144,8 @@ export function DataTableRowActions<TData>({
         stockProductoId: pedido.stock_producto_id,
       })
       setShowDeleteDialog(false)
-    } catch (error: any) {
-      toast.error(error?.error || error?.message || 'Error al eliminar pedido')
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Error al eliminar pedido'))
       console.error('Error crítico en eliminación:', error)
     }
   }

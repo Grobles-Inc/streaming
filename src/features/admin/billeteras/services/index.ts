@@ -27,7 +27,10 @@ const EMPTY_TOTAL_POR_TIPO = {
 }
 
 export class MovimientosRpcError extends Error {
-  constructor(public code: '42501' | '22004' | 'UNKNOWN', message: string) {
+  constructor(
+    public code: '42501' | '22004' | 'UNKNOWN',
+    message: string
+  ) {
     super(message)
   }
 }
@@ -37,7 +40,8 @@ export class BilleterasService {
   static async getBilleteras(): Promise<Billetera[]> {
     const { data, error } = await supabase
       .from('billeteras')
-      .select(`
+      .select(
+        `
         *,
         usuario:usuarios!usuario_id(
           id,
@@ -48,7 +52,8 @@ export class BilleterasService {
           telefono,
           rol
         )
-      `)
+      `
+      )
       .order('created_at', { ascending: false })
 
     if (error) {
@@ -60,10 +65,13 @@ export class BilleterasService {
   }
 
   // Obtener billetera por usuario ID
-  static async getBilleteraByUsuario(usuarioId: string): Promise<Billetera | null> {
+  static async getBilleteraByUsuario(
+    usuarioId: string
+  ): Promise<Billetera | null> {
     const { data, error } = await supabase
       .from('billeteras')
-      .select(`
+      .select(
+        `
         *,
         usuario:usuarios!usuario_id(
           id,
@@ -74,7 +82,8 @@ export class BilleterasService {
           telefono,
           rol
         )
-      `)
+      `
+      )
       .eq('usuario_id', usuarioId)
       .single()
 
@@ -90,7 +99,8 @@ export class BilleterasService {
   static async getRecargas(): Promise<Recarga[]> {
     const { data, error } = await supabase
       .from('recargas')
-      .select(`
+      .select(
+        `
         *,
         usuario:usuarios!usuario_id(
           id,
@@ -101,7 +111,8 @@ export class BilleterasService {
           telefono,
           rol
         )
-      `)
+      `
+      )
       .order('created_at', { ascending: false })
 
     if (error) {
@@ -116,7 +127,8 @@ export class BilleterasService {
   static async getRecargasByUsuario(usuarioId: string): Promise<Recarga[]> {
     const { data, error } = await supabase
       .from('recargas')
-      .select(`
+      .select(
+        `
         *,
         usuario:usuarios!usuario_id(
           id,
@@ -127,7 +139,8 @@ export class BilleterasService {
           telefono,
           rol
         )
-      `)
+      `
+      )
       .eq('usuario_id', usuarioId)
       .order('created_at', { ascending: false })
 
@@ -143,7 +156,8 @@ export class BilleterasService {
   static async getRetiros(): Promise<Retiro[]> {
     const { data, error } = await supabase
       .from('retiros')
-      .select(`
+      .select(
+        `
         *,
         usuario:usuarios!usuario_id(
           id,
@@ -154,7 +168,8 @@ export class BilleterasService {
           telefono,
           rol
         )
-      `)
+      `
+      )
       .order('created_at', { ascending: false })
 
     if (error) {
@@ -169,7 +184,8 @@ export class BilleterasService {
   static async getRetirosByUsuario(usuarioId: string): Promise<Retiro[]> {
     const { data, error } = await supabase
       .from('retiros')
-      .select(`
+      .select(
+        `
         *,
         usuario:usuarios!usuario_id(
           id,
@@ -180,7 +196,8 @@ export class BilleterasService {
           telefono,
           rol
         )
-      `)
+      `
+      )
       .eq('usuario_id', usuarioId)
       .order('created_at', { ascending: false })
 
@@ -196,12 +213,15 @@ export class BilleterasService {
   static async createRecarga(data: RecargaFormData): Promise<Recarga> {
     const { data: recarga, error } = await supabase
       .from('recargas')
-      .insert([{
-        usuario_id: data.usuario_id,
-        monto: data.monto,
-        estado: 'pendiente'
-      }])
-      .select(`
+      .insert([
+        {
+          usuario_id: data.usuario_id,
+          monto: data.monto,
+          estado: 'pendiente',
+        },
+      ])
+      .select(
+        `
         *,
         usuario:usuarios!usuario_id(
           id,
@@ -212,7 +232,8 @@ export class BilleterasService {
           telefono,
           rol
         )
-      `)
+      `
+      )
       .single()
 
     if (error) {
@@ -227,12 +248,15 @@ export class BilleterasService {
   static async createRetiro(data: RetiroFormData): Promise<Retiro> {
     const { data: retiro, error } = await supabase
       .from('retiros')
-      .insert([{
-        usuario_id: data.usuario_id,
-        monto: data.monto,
-        estado: 'pendiente'
-      }])
-      .select(`
+      .insert([
+        {
+          usuario_id: data.usuario_id,
+          monto: data.monto,
+          estado: 'pendiente',
+        },
+      ])
+      .select(
+        `
         *,
         usuario:usuarios!usuario_id(
           id,
@@ -243,7 +267,8 @@ export class BilleterasService {
           telefono,
           rol
         )
-      `)
+      `
+      )
       .single()
 
     if (error) {
@@ -255,12 +280,16 @@ export class BilleterasService {
   }
 
   // Actualizar estado de recarga
-  static async updateRecargaEstado(recargaId: number, estado: 'aprobado' | 'pendiente' | 'rechazado'): Promise<Recarga> {
+  static async updateRecargaEstado(
+    recargaId: number,
+    estado: 'aprobado' | 'pendiente' | 'rechazado'
+  ): Promise<Recarga> {
     const { data, error } = await supabase
       .from('recargas')
       .update({ estado })
       .eq('id', recargaId)
-      .select(`
+      .select(
+        `
         *,
         usuario:usuarios!usuario_id(
           id,
@@ -271,7 +300,8 @@ export class BilleterasService {
           telefono,
           rol
         )
-      `)
+      `
+      )
       .single()
 
     if (error) {
@@ -283,12 +313,16 @@ export class BilleterasService {
   }
 
   // Actualizar estado de retiro
-  static async updateRetiroEstado(retiroId: number, estado: 'aprobado' | 'pendiente' | 'rechazado'): Promise<Retiro> {
+  static async updateRetiroEstado(
+    retiroId: number,
+    estado: 'aprobado' | 'pendiente' | 'rechazado'
+  ): Promise<Retiro> {
     const { data, error } = await supabase
       .from('retiros')
       .update({ estado })
       .eq('id', retiroId)
-      .select(`
+      .select(
+        `
         *,
         usuario:usuarios!usuario_id(
           id,
@@ -299,7 +333,8 @@ export class BilleterasService {
           telefono,
           rol
         )
-      `)
+      `
+      )
       .single()
 
     if (error) {
@@ -337,7 +372,10 @@ export class BilleterasService {
 
     if (error) {
       if (error.code === '42501') {
-        throw new MovimientosRpcError('42501', 'Sesión expirada o usuario no autorizado')
+        throw new MovimientosRpcError(
+          '42501',
+          'Sesión expirada o usuario no autorizado'
+        )
       }
       if (error.code === '22004') {
         throw new MovimientosRpcError('22004', 'Usuario requerido')
@@ -356,7 +394,10 @@ export class BilleterasService {
       throw new MovimientosRpcError('22004', 'Usuario requerido')
     }
     if (!params.adminId?.trim()) {
-      throw new MovimientosRpcError('42501', 'Sesión expirada o administrador no autorizado')
+      throw new MovimientosRpcError(
+        '42501',
+        'Sesión expirada o administrador no autorizado'
+      )
     }
 
     const page = params.page ?? 1
@@ -379,7 +420,10 @@ export class BilleterasService {
 
     if (error) {
       if (error.code === '42501') {
-        throw new MovimientosRpcError('42501', 'Sesión expirada o usuario no autorizado')
+        throw new MovimientosRpcError(
+          '42501',
+          'Sesión expirada o usuario no autorizado'
+        )
       }
       if (error.code === '22004') {
         throw new MovimientosRpcError('22004', 'Usuario requerido')
@@ -396,7 +440,14 @@ export class BilleterasService {
     fallbackPageSize: number
   ): MovimientosResponse {
     if (!data || typeof data !== 'object') {
-      return { data: [], total: 0, page: fallbackPage, pageSize: fallbackPageSize, totalPages: 0, totalPorTipo: EMPTY_TOTAL_POR_TIPO }
+      return {
+        data: [],
+        total: 0,
+        page: fallbackPage,
+        pageSize: fallbackPageSize,
+        totalPages: 0,
+        totalPorTipo: EMPTY_TOTAL_POR_TIPO,
+      }
     }
 
     const result = data as Record<string, unknown>
@@ -406,23 +457,37 @@ export class BilleterasService {
       return {
         id: Number(row.id ?? 0),
         usuarioId: String(row.usuarioId ?? row.usuario_id ?? ''),
-        tipo: String(row.tipo ?? '') as MovimientosResponse['data'][number]['tipo'],
-        subtipo: (row.subtipo ?? null) as MovimientosResponse['data'][number]['subtipo'],
-        direccion: String(row.direccion ?? '') as MovimientosResponse['data'][number]['direccion'],
+        tipo: String(
+          row.tipo ?? ''
+        ) as MovimientosResponse['data'][number]['tipo'],
+        subtipo: (row.subtipo ??
+          null) as MovimientosResponse['data'][number]['subtipo'],
+        direccion: String(
+          row.direccion ?? ''
+        ) as MovimientosResponse['data'][number]['direccion'],
         monto: Number(row.monto ?? 0),
         estado: String(row.estado ?? ''),
         fecha: String(row.fecha ?? row.created_at ?? ''),
-        referenciaId: row.referenciaId == null && row.referencia_id == null ? null : Number(row.referenciaId ?? row.referencia_id),
+        referenciaId:
+          row.referenciaId == null && row.referencia_id == null
+            ? null
+            : Number(row.referenciaId ?? row.referencia_id),
         descripcion: (row.descripcion ?? null) as string | null,
-        contraparteUsuario: (row.contraparteUsuario ?? row.contraparte_usuario ?? null) as string | null,
-        contraparteRol: (row.contraparteRol ?? row.contraparte_rol ?? null) as 'seller' | 'provider' | null,
+        contraparteUsuario: (row.contraparteUsuario ??
+          row.contraparte_usuario ??
+          null) as string | null,
+        contraparteRol: (row.contraparteRol ?? row.contraparte_rol ?? null) as
+          | 'seller'
+          | 'provider'
+          | null,
       }
     })
 
     const rawTotals = result.totalPorTipo ?? result.total_por_tipo
-    const totals = rawTotals && typeof rawTotals === 'object'
-      ? rawTotals as Record<string, unknown>
-      : {}
+    const totals =
+      rawTotals && typeof rawTotals === 'object'
+        ? (rawTotals as Record<string, unknown>)
+        : {}
 
     return {
       data: rows,

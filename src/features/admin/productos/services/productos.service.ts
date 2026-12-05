@@ -1,21 +1,23 @@
 import { supabase } from '@/lib/supabase'
-import type { 
-  SupabaseProducto, 
+import type {
+  SupabaseProducto,
   CreateProductoData,
-  UpdateProductoData, 
+  UpdateProductoData,
   ProductoWithRelations,
   EstadoProducto,
   EstadisticasProductos,
-  FiltroProducto
+  FiltroProducto,
 } from '../data/types'
 
 export class ProductosService {
   // Obtener todos los productos con información relacionada
-  static async getProductos(filtros?: FiltroProducto): Promise<ProductoWithRelations[]> {
-    
+  static async getProductos(
+    filtros?: FiltroProducto
+  ): Promise<ProductoWithRelations[]> {
     let query = supabase
       .from('productos')
-      .select(`
+      .select(
+        `
         *,
         categorias (
           id,
@@ -29,34 +31,35 @@ export class ProductosService {
           apellidos,
           email
         )
-      `)
+      `
+      )
       .order('created_at', { ascending: false })
 
     // Aplicar filtros
     if (filtros?.estado) {
       query = query.eq('estado', filtros.estado)
     }
-    
+
     if (filtros?.categoria_id) {
       query = query.eq('categoria_id', filtros.categoria_id)
     }
-    
+
     if (filtros?.proveedor_id) {
       query = query.eq('proveedor_id', filtros.proveedor_id)
     }
-    
+
     if (filtros?.disponibilidad) {
       query = query.eq('disponibilidad', filtros.disponibilidad)
     }
-    
+
     if (filtros?.nuevo !== undefined) {
       query = query.eq('nuevo', filtros.nuevo)
     }
-    
-    
 
     if (filtros?.busqueda) {
-      query = query.or(`nombre.ilike.%${filtros.busqueda}%,descripcion.ilike.%${filtros.busqueda}%`)
+      query = query.or(
+        `nombre.ilike.%${filtros.busqueda}%,descripcion.ilike.%${filtros.busqueda}%`
+      )
     }
 
     const { data, error } = await query
@@ -66,21 +69,22 @@ export class ProductosService {
       throw error
     }
 
-    
-
-    return (data || []).map(producto => ({
+    return (data || []).map((producto) => ({
       ...producto,
       categoria: producto.categorias || null,
       proveedor: producto.usuarios || null,
-      stock_productos: producto.stock_productos || []
+      stock_productos: producto.stock_productos || [],
     })) as ProductoWithRelations[]
   }
 
   // Obtener producto por ID
-  static async getProductoById(id: number): Promise<ProductoWithRelations | null> {
+  static async getProductoById(
+    id: number
+  ): Promise<ProductoWithRelations | null> {
     const { data, error } = await supabase
       .from('productos')
-      .select(`
+      .select(
+        `
         *,
         categorias!categoria_id (
           id,
@@ -98,7 +102,8 @@ export class ProductosService {
           id,
           estado
         )
-      `)
+      `
+      )
       .eq('id', id)
       .single()
 
@@ -113,12 +118,14 @@ export class ProductosService {
       ...data,
       categoria: data.categorias || null,
       proveedor: data.usuarios || null,
-      stock_productos: data.stock_productos || []
+      stock_productos: data.stock_productos || [],
     } as ProductoWithRelations
   }
 
   // Crear un nuevo producto
-  static async createProducto(productoData: CreateProductoData): Promise<SupabaseProducto> {
+  static async createProducto(
+    productoData: CreateProductoData
+  ): Promise<SupabaseProducto> {
     const { data, error } = await supabase
       .from('productos')
       .insert(productoData)
@@ -134,12 +141,15 @@ export class ProductosService {
   }
 
   // Actualizar un producto
-  static async updateProducto(id: number, productoData: Partial<UpdateProductoData>): Promise<SupabaseProducto> {
+  static async updateProducto(
+    id: number,
+    productoData: Partial<UpdateProductoData>
+  ): Promise<SupabaseProducto> {
     const { data, error } = await supabase
       .from('productos')
       .update({
         ...productoData,
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       })
       .eq('id', id)
       .select()
@@ -155,10 +165,7 @@ export class ProductosService {
 
   // Eliminar un producto
   static async deleteProducto(id: number): Promise<void> {
-    const { error } = await supabase
-      .from('productos')
-      .delete()
-      .eq('id', id)
+    const { error } = await supabase.from('productos').delete().eq('id', id)
 
     if (error) {
       console.error('❌ Error deleting producto:', error)
@@ -167,7 +174,10 @@ export class ProductosService {
   }
 
   // Cambiar estado de un producto
-  static async cambiarEstadoProducto(id: number, nuevoEstado: EstadoProducto): Promise<SupabaseProducto> {
+  static async cambiarEstadoProducto(
+    id: number,
+    nuevoEstado: EstadoProducto
+  ): Promise<SupabaseProducto> {
     if (nuevoEstado === 'publicado') {
       throw new Error('Solo el proveedor puede publicar productos')
     }
@@ -199,11 +209,12 @@ export class ProductosService {
       disponibilidad: productoOriginal.disponibilidad,
       renovable: productoOriginal.renovable,
       solicitud: productoOriginal.solicitud,
-      muestra_disponibilidad_stock: productoOriginal.muestra_disponibilidad_stock,
+      muestra_disponibilidad_stock:
+        productoOriginal.muestra_disponibilidad_stock,
       deshabilitar_boton_comprar: productoOriginal.deshabilitar_boton_comprar,
       precio_vendedor: productoOriginal.precio_vendedor,
       precio_renovacion: productoOriginal.precio_renovacion,
-      estado: 'borrador' // Empezar como borrador
+      estado: 'borrador', // Empezar como borrador
     }
 
     return this.createProducto(nuevoProducto)
@@ -221,15 +232,16 @@ export class ProductosService {
     }
 
     const productos = data || []
-    
+
     return {
       total: productos.length,
-      publicados: productos.filter(p => p.estado === 'publicado').length,
-      borradores: productos.filter(p => p.estado === 'borrador').length,
-      enStock: productos.filter(p => p.disponibilidad === 'en_stock').length,
-      aPedido: productos.filter(p => p.disponibilidad === 'a_pedido').length,
-      activacion: productos.filter(p => p.disponibilidad === 'activacion').length,
-      nuevos: productos.filter(p => p.nuevo).length,
+      publicados: productos.filter((p) => p.estado === 'publicado').length,
+      borradores: productos.filter((p) => p.estado === 'borrador').length,
+      enStock: productos.filter((p) => p.disponibilidad === 'en_stock').length,
+      aPedido: productos.filter((p) => p.disponibilidad === 'a_pedido').length,
+      activacion: productos.filter((p) => p.disponibilidad === 'activacion')
+        .length,
+      nuevos: productos.filter((p) => p.nuevo).length,
     }
   }
 

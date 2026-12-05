@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -8,18 +9,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { ImagenSelector } from './imagen-selector'
 import type { Categoria } from '../data/types'
+import { ImagenSelector } from './imagen-selector'
 
 interface CategoriaModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   categoria?: Categoria | null
-  onSubmit: (data: { nombre: string; descripcion: string; imagen_url: string }) => Promise<void>
+  onSubmit: (data: {
+    nombre: string
+    descripcion: string
+    imagen_url: string
+  }) => Promise<void>
   isEditing?: boolean
 }
 
@@ -28,7 +32,7 @@ export function CategoriaModal({
   onOpenChange,
   categoria,
   onSubmit,
-  isEditing = false
+  isEditing = false,
 }: CategoriaModalProps) {
   const [nombre, setNombre] = useState('')
   const [descripcion, setDescripcion] = useState('')
@@ -49,7 +53,7 @@ export function CategoriaModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     if (!nombre.trim()) {
       toast.error('El nombre de la categoría es requerido')
       return
@@ -60,17 +64,21 @@ export function CategoriaModal({
       await onSubmit({
         nombre: nombre.trim(),
         descripcion: descripcion.trim(),
-        imagen_url: imagenUrl.trim()
+        imagen_url: imagenUrl.trim(),
       })
-      
-      toast.success(isEditing ? 'Categoría actualizada correctamente' : 'Categoría creada correctamente')
-      
+
+      toast.success(
+        isEditing
+          ? 'Categoría actualizada correctamente'
+          : 'Categoría creada correctamente'
+      )
+
       if (!isEditing) {
         setNombre('')
         setDescripcion('')
         setImagenUrl('')
       }
-      
+
       onOpenChange(false)
     } catch (error) {
       console.error('Error al guardar categoría:', error)
@@ -89,48 +97,47 @@ export function CategoriaModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent className='max-h-[90vh] overflow-y-auto sm:max-w-lg'>
         <DialogHeader>
           <DialogTitle>
             {isEditing ? 'Editar Categoría' : 'Nueva Categoría'}
           </DialogTitle>
           <DialogDescription>
-            {isEditing 
-              ? 'Modifica los datos de la categoría' 
-              : 'Completa los datos para crear una nueva categoría'
-            }
+            {isEditing
+              ? 'Modifica los datos de la categoría'
+              : 'Completa los datos para crear una nueva categoría'}
           </DialogDescription>
         </DialogHeader>
-        
-        <form onSubmit={handleSubmit} className="space-y-6 py-2">
-          <div className="space-y-4">
-            <div className="grid gap-2">
-              <Label htmlFor="nombre">Nombre *</Label>
+
+        <form onSubmit={handleSubmit} className='space-y-6 py-2'>
+          <div className='space-y-4'>
+            <div className='grid gap-2'>
+              <Label htmlFor='nombre'>Nombre *</Label>
               <Input
-                id="nombre"
-                placeholder="Nombre de la categoría"
+                id='nombre'
+                placeholder='Nombre de la categoría'
                 value={nombre}
                 onChange={(e) => setNombre(e.target.value)}
                 required
                 disabled={isSubmitting}
               />
             </div>
-            
-            <div className="grid gap-2">
-              <Label htmlFor="descripcion">Descripción</Label>
+
+            <div className='grid gap-2'>
+              <Label htmlFor='descripcion'>Descripción</Label>
               <Textarea
-                id="descripcion"
-                placeholder="Descripción de la categoría"
+                id='descripcion'
+                placeholder='Descripción de la categoría'
                 value={descripcion}
                 onChange={(e) => setDescripcion(e.target.value)}
                 disabled={isSubmitting}
                 rows={3}
               />
             </div>
-            
-            <div className="grid gap-2">
+
+            <div className='grid gap-2'>
               <Label>Imagen de la categoría</Label>
-              <div className="min-h-[80px]">
+              <div className='min-h-[80px]'>
                 <ImagenSelector
                   imagenSeleccionada={imagenUrl}
                   onImagenSeleccionada={setImagenUrl}
@@ -140,23 +147,23 @@ export function CategoriaModal({
             </div>
           </div>
 
-          <DialogFooter className="pt-4 border-t">
-            <Button 
-              type="button" 
-              variant="outline" 
-              onClick={handleCancel} 
+          <DialogFooter className='border-t pt-4'>
+            <Button
+              type='button'
+              variant='outline'
+              onClick={handleCancel}
               disabled={isSubmitting}
             >
               Cancelar
             </Button>
-            <Button 
-              type="submit" 
-              disabled={isSubmitting || !nombre.trim()}
-            >
-              {isSubmitting 
-                ? (isEditing ? 'Actualizando...' : 'Creando...') 
-                : (isEditing ? 'Actualizar' : 'Crear')
-              }
+            <Button type='submit' disabled={isSubmitting || !nombre.trim()}>
+              {isSubmitting
+                ? isEditing
+                  ? 'Actualizando...'
+                  : 'Creando...'
+                : isEditing
+                  ? 'Actualizar'
+                  : 'Crear'}
             </Button>
           </DialogFooter>
         </form>

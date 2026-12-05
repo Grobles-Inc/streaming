@@ -1,12 +1,16 @@
-import { supabase } from '@/lib/supabase'
 import { Database } from '@/types/supabase'
+import { supabase } from '@/lib/supabase'
 
-export type StockProducto = Database['public']['Tables']['stock_productos']['Row']
-export type StockProductoInsert = Database['public']['Tables']['stock_productos']['Insert']
-export type StockProductoUpdate = Database['public']['Tables']['stock_productos']['Update']
+export type StockProducto =
+  Database['public']['Tables']['stock_productos']['Row']
+export type StockProductoInsert =
+  Database['public']['Tables']['stock_productos']['Insert']
+export type StockProductoUpdate =
+  Database['public']['Tables']['stock_productos']['Update']
 
-
-export const getStockProductosIds = async (productoId: number): Promise<number[]> => {
+export const getStockProductosIds = async (
+  productoId: number
+): Promise<number[]> => {
   const { data, error } = await supabase
     .from('stock_productos')
     .select('id')
@@ -22,7 +26,13 @@ export const getStockProductosIds = async (productoId: number): Promise<number[]
   return data?.map((stock) => stock.id as number) || []
 }
 
-export const removeStockIdFromProducto = async ({ productoId, stockProductoId }: { productoId: number, stockProductoId: number }): Promise<boolean> => {
+export const removeStockIdFromProducto = async ({
+  productoId,
+  stockProductoId,
+}: {
+  productoId: number
+  stockProductoId: number
+}): Promise<boolean> => {
   const { data: producto, error: fetchError } = await supabase
     .from('productos')
     .select('stock_de_productos')
@@ -39,7 +49,9 @@ export const removeStockIdFromProducto = async ({ productoId, stockProductoId }:
     return true
   }
 
-  const updatedStock = currentStock.filter(stock => stock.id !== stockProductoId)
+  const updatedStock = currentStock.filter(
+    (stock) => stock.id !== stockProductoId
+  )
 
   const { error: updateError } = await supabase
     .from('productos')
@@ -54,7 +66,9 @@ export const removeStockIdFromProducto = async ({ productoId, stockProductoId }:
   return true
 }
 
-export const updateStockProductoStatusVendido = async (id: number): Promise<boolean> => {
+export const updateStockProductoStatusVendido = async (
+  id: number
+): Promise<boolean> => {
   const { error } = await supabase
     .from('stock_productos')
     .update({ estado: 'vendido' })
@@ -72,7 +86,10 @@ export const getStockProductosPaginated = async (
 
   const { data, error, count } = await supabase
     .from('stock_productos')
-    .select('clave, created_at, email, estado, id, perfil, pin, producto_id, proveedor_id, publicado, soporte_stock_producto, tipo, url', { count: 'exact' })
+    .select(
+      'clave, created_at, email, estado, id, perfil, pin, producto_id, proveedor_id, publicado, soporte_stock_producto, tipo, url',
+      { count: 'exact' }
+    )
     .range(from, to)
     .order('created_at', { ascending: false })
 

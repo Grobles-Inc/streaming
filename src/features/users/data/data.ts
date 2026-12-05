@@ -5,6 +5,16 @@ import {
   IconUser,
 } from '@tabler/icons-react'
 
+/**
+ * Ids de columna de la tabla de usuarios. Son el contrato compartido entre
+ * `components/users-columns.tsx`, los filtros del toolbar y
+ * `hooks/use-users-tabla.ts`, que los traduce a parámetros del RPC.
+ */
+export const USERS_COLUMNS = {
+  usuario: 'usuario',
+  rol: 'rol',
+} as const
+
 export const callTypes = new Map<string, string>([
   ['active', 'bg-teal-100/30 text-teal-900 dark:text-teal-200 border-teal-200'],
   ['inactive', 'bg-neutral-300/40 border-neutral-300'],

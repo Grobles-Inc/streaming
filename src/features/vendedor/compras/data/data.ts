@@ -4,10 +4,17 @@ import {
   IconFlag,
   IconHelpOctagon,
   IconRefresh,
-  IconStopwatch
+  IconStopwatch,
 } from '@tabler/icons-react'
 import { CompraEstado } from './schema'
 
+/**
+ * Ids de columna de la tabla de compras del vendedor. Son el contrato
+ * compartido entre `components/columns.tsx` y los filtros del toolbar.
+ */
+export const COMPRAS_COLUMNS = {
+  estado: 'estado',
+} as const
 
 export const estadosMap = new Map<CompraEstado, string>([
   ['resuelto', 'bg-green-500 text-white dark:text-white border-green-500'],
@@ -17,9 +24,6 @@ export const estadosMap = new Map<CompraEstado, string>([
   ['entregado', 'bg-gray-500/30 text-white dark:text-white border-gray-200'],
   ['renovado', 'bg-purple-500 text-white dark:text-white border-purple-500'],
 ])
-
-
-
 
 export const diasRestantesMap = new Map<number, string>([
   [5, 'bg-red-500 text-white dark:text-white border-red-500'],
@@ -40,7 +44,6 @@ export const productoOpciones = [
     value: 'solicitud',
     label: 'Solicitud',
   },
-
 ]
 
 export const clienteOpciones = [
@@ -56,7 +59,6 @@ export const clienteOpciones = [
     value: 'editar_clave',
     label: 'Editar Clave',
   },
-
 ]
 
 export const estados = [
@@ -64,41 +66,43 @@ export const estados = [
     value: 'resuelto',
     label: 'Resuelto',
     icon: IconCircleCheck,
-    color: 'bg-green-500 text-white  hover:bg-green-600 dark:text-white border-green-500',
-
+    color:
+      'bg-green-500 text-white  hover:bg-green-600 dark:text-white border-green-500',
   },
   {
     value: 'soporte',
     label: 'Soporte',
     icon: IconHelpOctagon,
-    color: 'bg-yellow-400 text-white  hover:bg-yellow-500 dark:text-white border-yellow-500',
+    color:
+      'bg-yellow-400 text-white  hover:bg-yellow-500 dark:text-white border-yellow-500',
   },
   {
     value: 'vencido',
     label: 'Vencido',
     icon: IconStopwatch,
-    color: 'bg-red-500 text-white  hover:bg-red-600 dark:text-white border-red-500',
+    color:
+      'bg-red-500 text-white  hover:bg-red-600 dark:text-white border-red-500',
   },
   {
     value: 'pedido',
     label: 'Pedido',
     icon: IconExclamationCircle,
-    color: 'bg-blue-500 text-white  hover:bg-blue-600 dark:text-white border-blue-500',
+    color:
+      'bg-blue-500 text-white  hover:bg-blue-600 dark:text-white border-blue-500',
   },
-  
+
   {
     value: 'entregado',
     label: 'Entregado',
     icon: IconFlag,
-    color: 'bg-gray-600/30 text-white  hover:bg-gray-600/40 dark:text-white border-gray-200',
+    color:
+      'bg-gray-600/30 text-white  hover:bg-gray-600/40 dark:text-white border-gray-200',
   },
   {
     value: 'renovado',
     label: 'Renovado',
     icon: IconRefresh,
-    color: 'bg-purple-500 text-white  hover:bg-purple-600 dark:text-white border-purple-500',
+    color:
+      'bg-purple-500 text-white  hover:bg-purple-600 dark:text-white border-purple-500',
   },
-  
 ]
-
-

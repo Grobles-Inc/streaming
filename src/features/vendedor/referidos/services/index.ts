@@ -1,10 +1,11 @@
-import { supabase } from '@/lib/supabase'
 import { Database } from '@/types/supabase'
-
+import { supabase } from '@/lib/supabase'
 
 export type Referido = Database['public']['Tables']['usuarios']['Row']
 
-export const getReferidosByVendedorId = async (vendedorId: string): Promise<Referido[]> => {
+export const getReferidosByVendedorId = async (
+  vendedorId: string
+): Promise<Referido[]> => {
   const { data, error } = await supabase
     .from('usuarios')
     .select('*, usuarios:referido_id(codigo_referido)')

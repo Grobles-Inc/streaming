@@ -1,7 +1,7 @@
 import { ColumnDef } from '@tanstack/react-table'
+import { DataTableColumnHeader } from '@/components/data-table'
 import { userTypes } from '../data/data'
 import { MappedUser } from '../data/schema'
-import { DataTableColumnHeader } from './data-table-column-header'
 import { DataTableRowActions } from './data-table-row-actions'
 
 export const columns: ColumnDef<MappedUser>[] = [
@@ -13,7 +13,7 @@ export const columns: ColumnDef<MappedUser>[] = [
     cell: ({ row }) => {
       const email = row.getValue('email') as string
       return (
-        <div className='font-mono text-sm max-w-48 truncate'>
+        <div className='max-w-48 truncate font-mono text-sm'>
           {email || (
             <span className='text-muted-foreground italic'>Sin email</span>
           )}
@@ -66,7 +66,7 @@ export const columns: ColumnDef<MappedUser>[] = [
       return (
         <div className='font-mono text-sm'>
           {codigoReferido ? (
-            <span className='inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200'>
+            <span className='inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700'>
               {codigoReferido}
             </span>
           ) : (
@@ -80,7 +80,11 @@ export const columns: ColumnDef<MappedUser>[] = [
   {
     accessorKey: 'saldo',
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Saldo' className='text-right' />
+      <DataTableColumnHeader
+        column={column}
+        title='Saldo'
+        className='text-right'
+      />
     ),
     cell: ({ row }) => {
       const saldo = row.getValue('saldo') as number
@@ -90,16 +94,18 @@ export const columns: ColumnDef<MappedUser>[] = [
         currency: 'USD',
         minimumFractionDigits: 2,
       }).format(safeSaldo)
-      
+
       return (
         <div className='text-left font-mono text-sm'>
-          <span className={`inline-flex items-center px-2 py-1 rounded-md text-xs font-medium ${
-            safeSaldo > 0 
-              ? 'bg-green-50 text-green-700 border border-green-200' 
-              : safeSaldo < 0 
-                ? 'bg-red-50 text-red-700 border border-red-200'
-                : 'bg-gray-50 text-gray-700 border border-gray-200'
-          }`}>
+          <span
+            className={`inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ${
+              safeSaldo > 0
+                ? 'border border-green-200 bg-green-50 text-green-700'
+                : safeSaldo < 0
+                  ? 'border border-red-200 bg-red-50 text-red-700'
+                  : 'border border-gray-200 bg-gray-50 text-gray-700'
+            }`}
+          >
             {formatted}
           </span>
         </div>
@@ -144,15 +150,19 @@ export const columns: ColumnDef<MappedUser>[] = [
       <DataTableColumnHeader column={column} title='Referido Por' />
     ),
     cell: ({ row }) => {
-      const referidoPorUsuario = row.getValue('referido_por_usuario') as string | null
+      const referidoPorUsuario = row.getValue('referido_por_usuario') as
+        | string
+        | null
       return (
         <div className='text-sm'>
           {referidoPorUsuario ? (
-            <span className='inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-green-50 text-green-700 border border-green-200'>
+            <span className='inline-flex items-center rounded-md border border-green-200 bg-green-50 px-2 py-1 text-xs font-medium text-green-700'>
               {referidoPorUsuario}
             </span>
           ) : (
-            <span className='text-muted-foreground italic'>Registro directo</span>
+            <span className='text-muted-foreground italic'>
+              Registro directo
+            </span>
           )}
         </div>
       )

@@ -1,10 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
-import { toast } from 'sonner'
-import {
-  useDeleteStockProducto,
-  useUpdateStockProducto,
-} from '../queries'
 import type { Database } from '@/types/supabase'
+import { toast } from 'sonner'
+import { useDeleteStockProducto, useUpdateStockProducto } from '../queries'
 
 type StockProducto = Database['public']['Tables']['stock_productos']['Row']
 

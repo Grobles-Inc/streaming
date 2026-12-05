@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { IconCheck, IconX } from '@tabler/icons-react'
 import { showSubmittedData } from '@/utils/show-submitted-data'
+import { getProxiedImageUrl } from '@/hooks/use-image-proxy'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -18,7 +19,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { ChatUser } from '../data/chat-types'
-import { getProxiedImageUrl } from '@/hooks/use-image-proxy'
 
 type User = Omit<ChatUser, 'messages'>
 
@@ -90,7 +90,10 @@ export function NewChat({ users, onOpenChange, open }: Props) {
                   >
                     <div className='flex items-center gap-2'>
                       <img
-                        src={getProxiedImageUrl(user.profile, 'thumb') || '/placeholder.svg'}
+                        src={
+                          getProxiedImageUrl(user.profile, 'thumb') ||
+                          '/placeholder.svg'
+                        }
                         alt={user.username}
                         loading='lazy'
                         decoding='async'

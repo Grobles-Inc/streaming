@@ -1,5 +1,5 @@
-import { useAuthStore } from '@/stores/authStore'
 import { redirect } from '@tanstack/react-router'
+import { useAuthStore } from '@/stores/authStore'
 import type { UserRole } from '@/components/layout/types'
 
 export function requireRole(allowedRoles: UserRole[]) {
@@ -9,4 +9,4 @@ export function requireRole(allowedRoles: UserRole[]) {
   if (!user || !allowedRoles.some((role) => role === user.rol)) {
     throw redirect({ to: '/403' })
   }
-} 
+}

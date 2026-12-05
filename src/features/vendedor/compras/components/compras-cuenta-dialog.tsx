@@ -1,3 +1,5 @@
+import { IconLoader2 } from '@tabler/icons-react'
+import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -6,9 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-import { IconLoader2 } from '@tabler/icons-react'
 import { useMarcarCuentaActualizadaRevisada } from '../queries'
 
 /**

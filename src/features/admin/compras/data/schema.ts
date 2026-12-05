@@ -31,36 +31,44 @@ const compraBaseSchema = z.object({
 
 // Esquema para compra con relaciones
 const compraWithRelationsSchema = compraBaseSchema.extend({
-  proveedor: z.object({
-    id: z.string(),
-    usuario: z.string(),
-    nombres: z.string(),
-    apellidos: z.string(),
-    telefono: z.string().nullable(),
-  }).optional(),
-  vendedor: z.object({
-    id: z.string(),
-    usuario: z.string(),
-    nombres: z.string(),
-    apellidos: z.string(),
-    telefono: z.string().nullable(),
-  }).optional(),
-  producto: z.object({
-    id: z.number(),
-    nombre: z.string(),
-    descripcion: z.string().nullable(),
-    precio_publico: z.number(),
-    imagen_url: z.string().nullable(),
-  }).optional(),
-  stock_producto: z.object({
-    id: z.number(),
-    email: z.string().nullable(),
-    clave: z.string().nullable(),
-    pin: z.string().nullable(),
-    perfil: z.string().nullable(),
-    tipo: z.string(),
-    estado: z.string(),
-  }).optional(),
+  proveedor: z
+    .object({
+      id: z.string(),
+      usuario: z.string(),
+      nombres: z.string(),
+      apellidos: z.string(),
+      telefono: z.string().nullable(),
+    })
+    .optional(),
+  vendedor: z
+    .object({
+      id: z.string(),
+      usuario: z.string(),
+      nombres: z.string(),
+      apellidos: z.string(),
+      telefono: z.string().nullable(),
+    })
+    .optional(),
+  producto: z
+    .object({
+      id: z.number(),
+      nombre: z.string(),
+      descripcion: z.string().nullable(),
+      precio_publico: z.number(),
+      imagen_url: z.string().nullable(),
+    })
+    .optional(),
+  stock_producto: z
+    .object({
+      id: z.number(),
+      email: z.string().nullable(),
+      clave: z.string().nullable(),
+      pin: z.string().nullable(),
+      perfil: z.string().nullable(),
+      tipo: z.string(),
+      estado: z.string(),
+    })
+    .optional(),
 })
 
 // Esquema para compra mapeada
@@ -112,9 +120,11 @@ export type MappedCompra = z.infer<typeof mappedCompraSchema>
 export type FiltroCompra = z.infer<typeof filtroCompraSchema>
 
 // Función para mapear compra de Supabase a componente
-export function mapSupabaseCompraToComponent(compra: CompraWithRelations): MappedCompra {
+export function mapSupabaseCompraToComponent(
+  compra: CompraWithRelations
+): MappedCompra {
   const proveedorNombre = compra.proveedor?.usuario || 'Proveedor no encontrado'
-  
+
   // Mapear correctamente el vendedor usando la relación
   const vendedorNombre = compra.vendedor?.usuario || undefined
 
@@ -134,7 +144,9 @@ export function mapSupabaseCompraToComponent(compra: CompraWithRelations): Mappe
 
   const fechaCreacion = new Date(compra.created_at)
   const fechaActualizacion = new Date(compra.updated_at)
-  const fechaExpiracion = compra.fecha_expiracion ? new Date(compra.fecha_expiracion) : null
+  const fechaExpiracion = compra.fecha_expiracion
+    ? new Date(compra.fecha_expiracion)
+    : null
   const ahora = new Date()
 
   // Calcular tiempo restante hasta la expiración
@@ -142,7 +154,7 @@ export function mapSupabaseCompraToComponent(compra: CompraWithRelations): Mappe
   if (fechaExpiracion) {
     const tiempoRestanteMs = fechaExpiracion.getTime() - ahora.getTime()
     const diasRestantes = Math.ceil(tiempoRestanteMs / (1000 * 60 * 60 * 24))
-    
+
     if (diasRestantes < 0) {
       tiempoTranscurrido = `Vencido hace ${Math.abs(diasRestantes)} día(s)`
     } else if (diasRestantes === 0) {
@@ -178,8 +190,11 @@ export function mapSupabaseCompraToComponent(compra: CompraWithRelations): Mappe
     soporteMensaje: compra.soporte_mensaje,
     soporteAsunto: compra.soporte_asunto,
     soporteRespuesta: compra.soporte_respuesta,
-    puedeModificar: ['soporte', 'vencido', 'pedido_entregado'].includes(compra.estado),
-    requiereReembolso: compra.estado === 'reembolsado' && compra.monto_reembolso > 0,
+    puedeModificar: ['soporte', 'vencido', 'pedido_entregado'].includes(
+      compra.estado
+    ),
+    requiereReembolso:
+      compra.estado === 'reembolsado' && compra.monto_reembolso > 0,
     tiempoTranscurrido,
   }
 }

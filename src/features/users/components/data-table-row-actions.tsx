@@ -1,6 +1,12 @@
 import { DotsHorizontalIcon } from '@radix-ui/react-icons'
 import { Row } from '@tanstack/react-table'
-import { IconEdit, IconEye, IconUserCog, IconUserX, IconUserCheck } from '@tabler/icons-react'
+import {
+  IconEdit,
+  IconEye,
+  IconUserCog,
+  IconUserX,
+  IconUserCheck,
+} from '@tabler/icons-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -20,7 +26,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const { setOpen, setCurrentRow } = useUsersContext()
   const user = row.original
   const isDisabled = !user.estado_habilitado
-  
+
   return (
     <>
       <DropdownMenu modal={false}>

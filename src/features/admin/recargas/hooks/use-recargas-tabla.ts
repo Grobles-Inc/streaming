@@ -1,32 +1,48 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import type {
+  ColumnFiltersState,
+  PaginationState,
+  Updater,
+} from '@tanstack/react-table'
 import { useDebounce } from 'use-debounce'
-import type { PaginationState, Updater } from '@tanstack/react-table'
+import { DEFAULT_PAGE_SIZE, SEARCH_DEBOUNCE_MS } from '@/components/data-table'
+import { RECARGAS_COLUMNS } from '../data/data'
 import type { EstadoRecarga, GetRecargasAdminParams } from '../data/types'
 import { useRecargasAdmin } from '../queries'
 
-// El RPC devuelve 50 filas por defecto
-const DEFAULT_PAGE_SIZE = 50
-const SEARCH_DEBOUNCE_MS = 400
+const resolveUpdater = <T>(updater: Updater<T>, current: T): T =>
+  typeof updater === 'function' ? (updater as (prev: T) => T)(current) : updater
 
-const resolveUpdater = <T,>(updater: Updater<T>, current: T): T =>
-  typeof updater === 'function'
-    ? (updater as (prev: T) => T)(current)
-    : updater
+const getFilterValue = (
+  columnFilters: ColumnFiltersState,
+  columnId: string
+): unknown => columnFilters.find((filter) => filter.id === columnId)?.value
+
+const getSearch = (columnFilters: ColumnFiltersState): string => {
+  const value = getFilterValue(columnFilters, RECARGAS_COLUMNS.usuario)
+  return typeof value === 'string' ? value : ''
+}
+
+const getEstado = (columnFilters: ColumnFiltersState): EstadoRecarga | null => {
+  const value = getFilterValue(columnFilters, RECARGAS_COLUMNS.estado)
+  return typeof value === 'string' ? (value as EstadoRecarga) : null
+}
 
 /**
  * Dueño del estado de la tabla de recargas (paginación, búsqueda y filtro por
  * estado) y del mapeo de ese estado a los parámetros del RPC
- * `get_recargas_admin`. `RecargasTable` queda como componente presentacional.
+ * `get_recargas_admin`. La página solo compone `DataTable` con este estado.
  */
-export function useRecargasTabla(estado: EstadoRecarga | null) {
+export function useRecargasTabla() {
   const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: DEFAULT_PAGE_SIZE,
   })
-  const [globalFilter, setGlobalFilter] = useState('')
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
 
   // Retrasa la búsqueda para no disparar una request por cada tecla
-  const [search] = useDebounce(globalFilter, SEARCH_DEBOUNCE_MS)
+  const [search] = useDebounce(getSearch(columnFilters), SEARCH_DEBOUNCE_MS)
+  const estado = getEstado(columnFilters)
 
   const params = useMemo<GetRecargasAdminParams>(
     () => ({
@@ -40,38 +56,31 @@ export function useRecargasTabla(estado: EstadoRecarga | null) {
 
   const { data, isPending, error, refetch } = useRecargasAdmin(params)
 
-  // TanStack no resetea el índice de página al cambiar filtros/búsqueda, así que
-  // lo forzamos para no quedar en una página fuera de rango.
+  // TanStack no resetea el índice de página al cambiar filtros, así que lo
+  // forzamos para no quedar en una página fuera de rango.
   const resetPageIndex = () =>
     setPagination((prev) =>
       prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }
     )
 
-  // Al cambiar el filtro por estado volvemos a la primera página
-  useEffect(() => {
-    resetPageIndex()
-  }, [estado])
-
-  const handlePaginationChange = (updater: Updater<PaginationState>) => {
+  const handlePaginationChange = (updater: Updater<PaginationState>) =>
     setPagination((prev) => resolveUpdater(updater, prev))
-  }
 
-  const handleGlobalFilterChange = (updater: Updater<string>) => {
-    setGlobalFilter((prev) => resolveUpdater(updater, prev))
+  const handleColumnFiltersChange = (updater: Updater<ColumnFiltersState>) => {
+    setColumnFilters((prev) => resolveUpdater(updater, prev))
     resetPageIndex()
   }
 
   return {
     rows: data?.recargas ?? [],
     total: data?.total ?? 0,
-    totalPages: data?.totalPages ?? 0,
     totalPendientes: data?.totalPendientes ?? 0,
     isLoading: isPending,
     error,
     refetch,
     pagination,
-    globalFilter,
+    columnFilters,
     onPaginationChange: handlePaginationChange,
-    onGlobalFilterChange: handleGlobalFilterChange,
+    onColumnFiltersChange: handleColumnFiltersChange,
   }
 }

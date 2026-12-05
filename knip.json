@@ -1,0 +1,19 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "src/main.tsx",
+    "src/routes/**/*.tsx",
+    "netlify/functions/*.js",
+    "vite.config.ts"
+  ],
+  "project": ["src/**/*.{ts,tsx}", "netlify/functions/*.js"],
+  "ignore": ["src/types/*.d.ts"],
+  "ignoreDependencies": [
+    "react-day-picker",
+    "@faker-js/faker",
+    "@tanstack/react-query-devtools",
+    "@tanstack/react-router-devtools",
+    "tailwindcss",
+    "tw-animate-css"
+  ]
+}

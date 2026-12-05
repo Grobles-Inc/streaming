@@ -17,9 +17,7 @@ interface Props {
 export function AuthenticatedLayout({ children }: Props) {
   const defaultOpen = Cookies.get('sidebar_state') !== 'false'
   const { isAuthenticated, user } = useAuth()
-  const bottomTabs = user?.rol
-    ? getBottomTabs(user.rol as UserRole)
-    : null
+  const bottomTabs = user?.rol ? getBottomTabs(user.rol as UserRole) : null
   if (!isAuthenticated) {
     return <Navigate to='/sign-in' />
   }

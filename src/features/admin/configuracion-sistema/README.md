@@ -5,22 +5,26 @@ Este módulo implementa un sistema robusto de configuración conectado a Supabas
 ## Características Principales
 
 ### ✅ **Configuración en Tiempo Real**
+
 - Los valores mostrados siempre son los más recientes desde Supabase
 - Actualización automática sin necesidad de recargar la página
 - Sincronización bidireccional entre la UI y la base de datos
 
 ### ✅ **Historial Completo**
+
 - Conserva todas las configuraciones anteriores
 - Cada cambio crea una nueva fila (no actualiza la existente)
 - Permite restaurar configuraciones anteriores
 - Vista de tabla con fechas, valores y acciones
 
 ### ✅ **Modo Mantenimiento con Confirmación**
+
 - Modal de confirmación antes de activar/desactivar mantenimiento
 - Guardado automático al cambiar el estado de mantenimiento
 - Indicadores visuales del estado actual
 
 ### ✅ **Validación y Manejo de Errores**
+
 - Manejo robusto de errores de conexión a Supabase
 - Notificaciones toast para feedback del usuario
 - Estados de carga y guardado
@@ -44,16 +48,17 @@ src/features/admin/configuracion-sistema/
 
 ## Configuraciones Disponibles
 
-| Campo | Tipo | Descripción |
-|-------|------|-------------|
+| Campo           | Tipo      | Descripción                            |
+| --------------- | --------- | -------------------------------------- |
 | `mantenimiento` | `boolean` | Activa/desactiva el modo mantenimiento |
-| `email_soporte` | `string` | Email de contacto para soporte |
-| `comision` | `number` | Porcentaje de comisión global (0-100) |
-| `conversion` | `number` | Factor de conversión del sistema |
+| `email_soporte` | `string`  | Email de contacto para soporte         |
+| `comision`      | `number`  | Porcentaje de comisión global (0-100)  |
+| `conversion`    | `number`  | Factor de conversión del sistema       |
 
 ## Cómo Usar
 
 ### 1. Acceder a la Configuración
+
 ```typescript
 import { useConfiguracion } from './hooks/use-configuracion'
 
@@ -61,22 +66,25 @@ const { configuracion, loading, saving, saveConfiguracion } = useConfiguracion()
 ```
 
 ### 2. Guardar Nueva Configuración
+
 ```typescript
 const success = await saveConfiguracion({
   mantenimiento: true,
   email_soporte: 'nuevo@email.com',
   comision: 15,
-  conversion: 1.2
+  conversion: 1.2,
 })
 ```
 
 ### 3. Ver Historial
+
 ```typescript
 const { loadHistorial, historial } = useConfiguracion()
 await loadHistorial()
 ```
 
 ### 4. Restaurar Configuración Anterior
+
 ```typescript
 const { restaurarConfiguracion } = useConfiguracion()
 await restaurarConfiguracion('config-id-anterior')
@@ -85,16 +93,19 @@ await restaurarConfiguracion('config-id-anterior')
 ## Comportamiento Especial
 
 ### Modo Mantenimiento
+
 - **Requiere confirmación**: Al cambiar el estado se muestra un modal de confirmación
 - **Guardado automático**: Una vez confirmado, se guarda inmediatamente
 - **Indicadores visuales**: Badge rojo cuando está activo, indicadores en múltiples lugares
 
 ### Detección de Cambios
+
 - **Badge "Cambios pendientes"**: Se muestra en el header cuando hay modificaciones sin guardar
 - **Botones deshabilitados**: Los botones de guardar se deshabilitan cuando no hay cambios
 - **Card de cambios pendientes**: Aparece una tarjeta naranja cuando hay cambios importantes
 
 ### Historial
+
 - **Vista on-demand**: El historial solo se carga cuando se solicita explícitamente
 - **Restauración**: Permite restaurar cualquier configuración anterior (crea nueva fila)
 - **Badge "Actual"**: La configuración más reciente se marca claramente
@@ -102,6 +113,7 @@ await restaurarConfiguracion('config-id-anterior')
 ## Base de Datos (Supabase)
 
 ### Tabla `configuracion`
+
 ```sql
 CREATE TABLE configuracion (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -114,6 +126,7 @@ CREATE TABLE configuracion (
 ```
 
 ### Estrategia de Historial
+
 - **No se actualizan filas existentes**: Cada cambio inserta una nueva fila
 - **Ordenado por fecha**: `updated_at` determina qué configuración es la más reciente
 - **ID único**: Cada configuración tiene su propio UUID
@@ -121,6 +134,7 @@ CREATE TABLE configuracion (
 ## Notificaciones
 
 El sistema utiliza `sonner` para mostrar notificaciones:
+
 - ✅ **Éxito**: "Configuración guardada correctamente"
 - ❌ **Error**: "Error al guardar la configuración"
 - ✅ **Restauración**: "Configuración restaurada correctamente"

@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useUsersContext } from '../context/users-context'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
@@ -26,31 +25,41 @@ import {
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
 import { SelectDropdown } from '@/components/select-dropdown'
+import { useUsersContext } from '../context/users-context'
 import { userTypes } from '../data/data'
 import { MappedUser } from '../data/schema'
-import type { ConfiguracionProveedor } from '../services/users.service'
 import { useProviderConfig, useUpsertProviderConfig } from '../queries'
+import type {
+  ConfiguracionProveedor,
+  UpdateUserData,
+} from '../services/users.service'
 
 const formSchema = z
   .object({
     email: z.string().email({ message: 'Email válido requerido.' }),
-    usuario: z.string().min(3, { message: 'El usuario debe tener al menos 3 caracteres.' }),
+    usuario: z
+      .string()
+      .min(3, { message: 'El usuario debe tener al menos 3 caracteres.' }),
     password: z.string().optional(),
     telefono: z.string().min(1, { message: 'El teléfono es requerido.' }),
     codigo_referido: z.string().optional(),
     rol: z.string().min(1, { message: 'El rol es requerido.' }),
     isEdit: z.boolean(),
   })
-  .refine((data) => {
-    // Solo requerir password para usuarios nuevos
-    if (!data.isEdit && (!data.password || data.password.length < 4)) {
-      return false
+  .refine(
+    (data) => {
+      // Solo requerir password para usuarios nuevos
+      if (!data.isEdit && (!data.password || data.password.length < 4)) {
+        return false
+      }
+      return true
+    },
+    {
+      message:
+        'La contraseña debe tener al menos 4 caracteres para usuarios nuevos.',
+      path: ['password'], // Esto indica qué campo mostrar el error
     }
-    return true
-  }, {
-    message: "La contraseña debe tener al menos 4 caracteres para usuarios nuevos.",
-    path: ["password"], // Esto indica qué campo mostrar el error
-  })
+  )
 type UserForm = z.infer<typeof formSchema>
 
 interface Props {
@@ -62,7 +71,7 @@ interface Props {
 export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
   const isEdit = !!currentRow
   const { createUser, updateUser } = useUsersContext()
-  
+
   const form = useForm<UserForm>({
     resolver: zodResolver(formSchema),
     defaultValues: isEdit
@@ -94,13 +103,11 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
     duracion_predeterminada_dias: 30,
   })
   const rolSeleccionado = form.watch('rol')
-  const {
-    data: configuracionProveedor,
-    isLoading: loadingProviderConfig,
-  } = useProviderConfig(
-    currentRow?.id ?? '',
-    isEdit && currentRow?.rol === 'provider'
-  )
+  const { data: configuracionProveedor, isLoading: loadingProviderConfig } =
+    useProviderConfig(
+      currentRow?.id ?? '',
+      isEdit && currentRow?.rol === 'provider'
+    )
   const upsertProviderConfig = useUpsertProviderConfig()
 
   useEffect(() => {
@@ -117,19 +124,19 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
     try {
       if (isEdit && currentRow) {
         // Actualizar usuario (sin password en edición por seguridad)
-        const updateData: any = {
+        const updateData: UpdateUserData = {
           email: values.email,
           usuario: values.usuario,
           telefono: values.telefono,
           codigo_referido: values.codigo_referido || '',
           rol: values.rol as 'admin' | 'provider' | 'seller' | 'moderador',
         }
-        
+
         // Solo incluir password si se proporcionó una nueva
         if (values.password && values.password.length >= 6) {
           updateData.password = values.password
         }
-        
+
         const result = await updateUser(currentRow.id, updateData)
 
         if (result && values.rol === 'provider' && !loadingProviderConfig) {
@@ -138,7 +145,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
             config: providerConfig,
           })
         }
-        
+
         if (result) {
           toast.success('Usuario actualizado exitosamente')
           form.reset()
@@ -159,7 +166,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
           codigo_referido: values.codigo_referido || '',
           rol: values.rol as 'admin' | 'provider' | 'seller' | 'moderador',
         })
-        
+
         if (result) {
           toast.success('Usuario creado exitosamente')
           form.reset()
@@ -170,7 +177,9 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
       }
     } catch (error) {
       console.error('Error in user form:', error)
-      toast.error(isEdit ? 'Error al actualizar usuario' : 'Error al crear usuario')
+      toast.error(
+        isEdit ? 'Error al actualizar usuario' : 'Error al crear usuario'
+      )
     }
   }
 
@@ -184,9 +193,13 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
     >
       <DialogContent className='sm:max-w-lg'>
         <DialogHeader className='text-left'>
-          <DialogTitle>{isEdit ? 'Editar Usuario' : 'Agregar Nuevo Usuario'}</DialogTitle>
+          <DialogTitle>
+            {isEdit ? 'Editar Usuario' : 'Agregar Nuevo Usuario'}
+          </DialogTitle>
           <DialogDescription>
-            {isEdit ? 'Actualiza los datos del usuario aquí. ' : 'Crea un nuevo usuario aquí. '}
+            {isEdit
+              ? 'Actualiza los datos del usuario aquí. '
+              : 'Crea un nuevo usuario aquí. '}
             Haz clic en guardar cuando termines.
           </DialogDescription>
         </DialogHeader>
@@ -248,7 +261,11 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                     </FormLabel>
                     <FormControl>
                       <PasswordInput
-                        placeholder={isEdit ? 'Dejar vacío para mantener actual' : 'Contraseña'}
+                        placeholder={
+                          isEdit
+                            ? 'Dejar vacío para mantener actual'
+                            : 'Contraseña'
+                        }
                         className='col-span-4'
                         autoComplete='new-password'
                         {...field}
@@ -302,9 +319,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                 name='rol'
                 render={({ field }) => (
                   <FormItem className='grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1'>
-                    <FormLabel className='col-span-2 text-right'>
-                      Rol
-                    </FormLabel>
+                    <FormLabel className='col-span-2 text-right'>Rol</FormLabel>
                     <SelectDropdown
                       defaultValue={field.value}
                       onValueChange={field.onChange}
@@ -323,8 +338,10 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
               {rolSeleccionado === 'provider' && (
                 <div className='col-span-6 space-y-3 rounded-lg border p-3'>
                   <div>
-                    <p className='text-sm font-medium'>Configuración de carteles</p>
-                    <p className='text-xs text-muted-foreground'>
+                    <p className='text-sm font-medium'>
+                      Configuración de carteles
+                    </p>
+                    <p className='text-muted-foreground text-xs'>
                       Costos base por cada 30 días. El cobro se escala según la
                       duración del cartel.
                     </p>
@@ -335,17 +352,18 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                       Publicación (30 días)
                     </label>
                     <Input
-                      type='number'
-                      min={0}
-                      step={0.01}
+                      type='text'
+                      inputMode='decimal'
                       className='col-span-4'
                       value={providerConfig.costo_publicacion_30d}
-                      onChange={(event) =>
+                      onChange={(event) => {
+                        const raw = event.target.value
+                        if (raw !== '' && Number.isNaN(Number(raw))) return
                         setProviderConfig((prev) => ({
                           ...prev,
-                          costo_publicacion_30d: Number(event.target.value),
+                          costo_publicacion_30d: raw === '' ? 0 : Number(raw),
                         }))
-                      }
+                      }}
                     />
                   </div>
 
@@ -354,17 +372,18 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                       Renovación (30 días)
                     </label>
                     <Input
-                      type='number'
-                      min={0}
-                      step={0.01}
+                      type='text'
+                      inputMode='decimal'
                       className='col-span-4'
                       value={providerConfig.costo_renovacion_30d}
-                      onChange={(event) =>
+                      onChange={(event) => {
+                        const raw = event.target.value
+                        if (raw !== '' && Number.isNaN(Number(raw))) return
                         setProviderConfig((prev) => ({
                           ...prev,
-                          costo_renovacion_30d: Number(event.target.value),
+                          costo_renovacion_30d: raw === '' ? 0 : Number(raw),
                         }))
-                      }
+                      }}
                     />
                   </div>
 
@@ -400,9 +419,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
           <Button
             type='submit'
             form='user-form'
-            disabled={
-              rolSeleccionado === 'provider' && loadingProviderConfig
-            }
+            disabled={rolSeleccionado === 'provider' && loadingProviderConfig}
           >
             Save changes
           </Button>

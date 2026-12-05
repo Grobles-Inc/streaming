@@ -24,6 +24,16 @@ export const labels = [
   },
 ]
 
+/**
+ * Ids de columna de la tabla de tareas. Son el contrato compartido entre
+ * `components/columns.tsx`, los filtros del toolbar y la página.
+ */
+export const TASKS_COLUMNS = {
+  title: 'title',
+  status: 'status',
+  priority: 'priority',
+} as const
+
 export const statuses = [
   {
     value: 'backlog',

@@ -17,7 +17,9 @@ export default function NotFoundError() {
           <Button variant='outline' onClick={() => history.go(-1)}>
             Volver a la página anterior
           </Button>
-          <Button onClick={() => navigate({ to: '/' })}>Volver a la página de inicio</Button>
+          <Button onClick={() => navigate({ to: '/' })}>
+            Volver a la página de inicio
+          </Button>
         </div>
       </div>
     </div>

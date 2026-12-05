@@ -1,7 +1,15 @@
 import { useState, useMemo, useCallback, useEffect } from 'react'
+import {
+  useNavigate,
+  useLocation,
+  useSearch as useRouterSearch,
+} from '@tanstack/react-router'
+import { useAuth } from '@/stores/authStore'
 import { useSearch } from '@/stores/searchStore'
-import { useNavigate, useLocation, useSearch as useRouterSearch } from '@tanstack/react-router'
 import { useImageProxy } from '@/hooks/use-image-proxy'
+import { useIsMobile } from '@/hooks/use-mobile'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area'
 import {
   Tooltip,
@@ -11,13 +19,12 @@ import {
 import LandingHeader from '@/components/layout/landing-header'
 import ProductoCard from '../categorias/components/producto-card'
 import { useCategorias, useResumenCategorias } from '../queries'
-import { useProductos, useProductosPublicadosByCategoria } from '../queries/productos'
 import { useConfiguracionSistema } from '../queries'
+import {
+  useProductos,
+  useProductosPublicadosByCategoria,
+} from '../queries/productos'
 import { Categoria, Producto } from '../services'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { useIsMobile } from '@/hooks/use-mobile'
-import { useAuth } from '@/stores/authStore'
 
 const getStockDisponible = (producto: Producto) =>
   Array.isArray(producto.stock_de_productos)
@@ -34,24 +41,33 @@ export default function Home() {
   const { data: productos, isLoading: loadingProductos } = useProductos()
 
   // Categorías (sin paginación)
-  const { data: categoriasHorizontales, isLoading: loadingCategoriasHorizontales } =
-    useCategorias()
+  const {
+    data: categoriasHorizontales,
+    isLoading: loadingCategoriasHorizontales,
+  } = useCategorias()
   const { data: categoriasResumen, isLoading: loadingCategoriasResumen } =
     useResumenCategorias()
 
   // Carrusel de banners
   const { data: configuracion } = useConfiguracionSistema()
   const [bannerIndex, setBannerIndex] = useState(0)
-  const bannerImages = (configuracion?.banner_images_urls as string[] | null) ?? []
+  const bannerImages =
+    (configuracion?.banner_images_urls as string[] | null) ?? []
 
   // Selector de categoría activo (sincronizado con search param `categoria`)
-  const routerSearch = useRouterSearch({ strict: false }) as { categoria?: string }
+  const routerSearch = useRouterSearch({ strict: false }) as {
+    categoria?: string
+  }
   const navigate = useNavigate()
   const location = useLocation()
   const focusedCategory = routerSearch?.categoria ?? null
   const setFocusedCategory = useCallback(
     (id: string | null) => {
-      navigate({ to: '/', search: { categoria: id ?? undefined }, replace: true })
+      navigate({
+        to: '/',
+        search: { categoria: id ?? undefined },
+        replace: true,
+      })
     },
     [navigate]
   )
@@ -70,7 +86,12 @@ export default function Home() {
     if (location.pathname !== configuracion.redirect_landing_url) {
       navigate({ to: configuracion.redirect_landing_url, replace: true })
     }
-  }, [configuracion?.redirect_landing_url, isAuthenticated, location.pathname, navigate])
+  }, [
+    configuracion?.redirect_landing_url,
+    isAuthenticated,
+    location.pathname,
+    navigate,
+  ])
 
   const categoriasResumenData = categoriasResumen || []
 
@@ -95,7 +116,7 @@ export default function Home() {
 
   const totalTodos = useMemo(() => {
     return (categoriasResumen || []).reduce(
-      (sum: number, c: any) => sum + (c.total_productos || 0),
+      (sum: number, c) => sum + (c.total_productos || 0),
       0
     )
   }, [categoriasResumen])
@@ -144,20 +165,22 @@ export default function Home() {
 
       {/* Carrusel de banners con puntos de control */}
       {bannerImages.length > 0 && (
-        <div className='mb-4 w-full overflow-hidden relative'>
+        <div className='relative mb-4 w-full overflow-hidden'>
           <img
-            src={getProxiedImageUrl(bannerImages[bannerIndex % bannerImages.length])}
+            src={getProxiedImageUrl(
+              bannerImages[bannerIndex % bannerImages.length]
+            )}
             alt='Banner'
             className='h-48 w-full object-contain md:h-64'
           />
           {bannerImages.length > 1 && (
-            <div className='absolute bottom-1.5 left-1/2 -translate-x-1/2 flex gap-1.5 z-10'>
+            <div className='absolute bottom-1.5 left-1/2 z-10 flex -translate-x-1/2 gap-1.5'>
               {bannerImages.map((_, i) => (
                 <button
                   key={i}
                   type='button'
                   onClick={() => setBannerIndex(i)}
-                  className={`w-2 h-2 rounded-full transition-colors ${i === bannerIndex ? 'bg-zinc-800' : 'bg-zinc-300/60'}`}
+                  className={`h-2 w-2 rounded-full transition-colors ${i === bannerIndex ? 'bg-zinc-800' : 'bg-zinc-300/60'}`}
                 />
               ))}
             </div>
@@ -166,35 +189,36 @@ export default function Home() {
       )}
 
       {/* Scroll horizontal de categorías */}
-      {!loadingCategoriasHorizontales && (categoriasHorizontales?.length ?? 0) > 0 && (
-        <ScrollArea className='my-4    whitespace-nowrap '>
-          <div className='flex h-24 items-center gap-8 rounded-lg px-7'>
-            {(categoriasHorizontales ?? []).map((categoria: Categoria) => (
-              <div
-                className='w-20 cursor-pointer'
-                key={categoria.id}
-                onClick={() => setFocusedCategory(categoria.id)}
-              >
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <img
-                      src={getProxiedImageUrl(categoria.imagen_url, 'thumb')}
-                      alt={categoria.nombre}
-                      loading='lazy'
-                      decoding='async'
-                      className='size-16'
-                    />
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>{categoria.nombre}</p>
-                  </TooltipContent>
-                </Tooltip>
-              </div>
-            ))}
-          </div>
-          <ScrollBar orientation='horizontal' />
-        </ScrollArea>
-      )}
+      {!loadingCategoriasHorizontales &&
+        (categoriasHorizontales?.length ?? 0) > 0 && (
+          <ScrollArea className='my-4 whitespace-nowrap'>
+            <div className='flex h-24 items-center gap-8 rounded-lg px-7'>
+              {(categoriasHorizontales ?? []).map((categoria: Categoria) => (
+                <div
+                  className='w-20 cursor-pointer'
+                  key={categoria.id}
+                  onClick={() => setFocusedCategory(categoria.id)}
+                >
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <img
+                        src={getProxiedImageUrl(categoria.imagen_url, 'thumb')}
+                        alt={categoria.nombre}
+                        loading='lazy'
+                        decoding='async'
+                        className='size-16'
+                      />
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>{categoria.nombre}</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </div>
+              ))}
+            </div>
+            <ScrollBar orientation='horizontal' />
+          </ScrollArea>
+        )}
 
       {/* Buscador */}
       <div className='flex justify-center px-4 pt-4 pb-12 md:px-8'>
@@ -209,46 +233,58 @@ export default function Home() {
       </div>
 
       {/* Selector vertical de categorías + catálogo de productos */}
-      <div className='flex justify-center gap-8 mt-4 mx-auto max-w-7xl'>
-        {!loadingCategoriasResumen && categoriasResumenData.length > 0 && !isMobile && (
-          <div className='w-96 border rounded-md overflow-hidden'>
-            <ul className='divide-y'>
-              <li key='todos'>
-                <Button
-                  size='lg'
-                  variant={focusedCategory === null ? 'secondary' : 'ghost'}
-                  className='flex justify-start items-center gap-2 w-full rounded-none'
-                  onClick={() => setFocusedCategory(null)}
-                >
-                  <span>Todos</span>
-                  <span className='text-sm text-zinc-500'>({totalTodos})</span>
-                </Button>
-              </li>
-              {categoriasResumenData.map((categoria) => {
-                const totalProductos = categoria.total_productos
-                return (
-                  <li key={categoria.categoria_id}>
-                    <Button
-                      size='lg'
-                      variant={focusedCategory === categoria.categoria_id ? 'secondary' : 'ghost'}
-                      className='flex justify-start items-center gap-2 w-full rounded-none'
-                      onClick={() => setFocusedCategory(categoria.categoria_id)}
-                    >
-                      <span>{categoria.categoria_nombre}</span>
-                      <span className='text-sm text-zinc-500'>({totalProductos})</span>
-                    </Button>
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
-        )}
+      <div className='mx-auto mt-4 flex max-w-7xl justify-center gap-8'>
+        {!loadingCategoriasResumen &&
+          categoriasResumenData.length > 0 &&
+          !isMobile && (
+            <div className='w-96 overflow-hidden rounded-md border'>
+              <ul className='divide-y'>
+                <li key='todos'>
+                  <Button
+                    size='lg'
+                    variant={focusedCategory === null ? 'secondary' : 'ghost'}
+                    className='flex w-full items-center justify-start gap-2 rounded-none'
+                    onClick={() => setFocusedCategory(null)}
+                  >
+                    <span>Todos</span>
+                    <span className='text-sm text-zinc-500'>
+                      ({totalTodos})
+                    </span>
+                  </Button>
+                </li>
+                {categoriasResumenData.map((categoria) => {
+                  const totalProductos = categoria.total_productos
+                  return (
+                    <li key={categoria.categoria_id}>
+                      <Button
+                        size='lg'
+                        variant={
+                          focusedCategory === categoria.categoria_id
+                            ? 'secondary'
+                            : 'ghost'
+                        }
+                        className='flex w-full items-center justify-start gap-2 rounded-none'
+                        onClick={() =>
+                          setFocusedCategory(categoria.categoria_id)
+                        }
+                      >
+                        <span>{categoria.categoria_nombre}</span>
+                        <span className='text-sm text-zinc-500'>
+                          ({totalProductos})
+                        </span>
+                      </Button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          )}
 
-        <div className='flex flex-col w-full gap-4'>
-          <h2 className='text-2xl text-center md:text-left font-bold uppercase'>
+        <div className='flex w-full flex-col gap-4'>
+          <h2 className='text-center text-2xl font-bold uppercase md:text-left'>
             {focusedCategoryNombre ?? 'Catalogo de productos'}
           </h2>
-          <div className='grid grid-cols-2 gap-4  lg:grid-cols-3 xl:grid-cols-4'>
+          <div className='grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-4'>
             {loadingProductosActual ? (
               // Skeleton loading para productos
               Array.from({ length: 12 }).map((_, i) => (
@@ -265,7 +301,7 @@ export default function Home() {
               <div className='text-muted-foreground col-span-full py-8 text-center'>
                 <div className='flex flex-col items-center justify-center gap-2'>
                   <span className='text-muted-foreground text-base'>
-                    {(searchInput || focusedCategory)
+                    {searchInput || focusedCategory
                       ? 'No se encontraron productos con esos criterios.'
                       : 'No hay productos disponibles'}
                   </span>
@@ -280,7 +316,8 @@ export default function Home() {
                 variant='outline'
                 onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
               >
-                Cargar más ({productosFiltrados.length - productosVisibles.length})
+                Cargar más (
+                {productosFiltrados.length - productosVisibles.length})
               </Button>
             </div>
           )}
@@ -301,7 +338,9 @@ export default function Home() {
                 alt='WhatsApp'
                 className='size-6'
               />
-              <span className='text-green-600 underline text-sm'>913190401</span>
+              <span className='text-sm text-green-600 underline'>
+                913190401
+              </span>
             </a>
           </div>
         </div>
@@ -309,7 +348,8 @@ export default function Home() {
 
       <footer className='text-muted-foreground bg-background my-6 border-t p-6 text-center text-sm'>
         <p>
-          © {new Date().getFullYear()} <strong>ML Streaming</strong> <span className='mx-2'>|</span>
+          © {new Date().getFullYear()} <strong>ML Streaming</strong>{' '}
+          <span className='mx-2'>|</span>
           <a
             href='https://groblestudio.com'
             target='_blank'

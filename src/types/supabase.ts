@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "12.2.3"
+    PostgrestVersion: '12.2.3'
   }
   public: {
     Tables: {
@@ -38,11 +38,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "billeteras_usuario_id_fkey"
-            columns: ["usuario_id"]
+            foreignKeyName: 'billeteras_usuario_id_fkey'
+            columns: ['usuario_id']
             isOneToOne: false
-            referencedRelation: "usuarios"
-            referencedColumns: ["id"]
+            referencedRelation: 'usuarios'
+            referencedColumns: ['id']
           },
         ]
       }
@@ -106,18 +106,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "codigo_solicitudes_compra_id_fkey"
-            columns: ["compra_id"]
+            foreignKeyName: 'codigo_solicitudes_compra_id_fkey'
+            columns: ['compra_id']
             isOneToOne: false
-            referencedRelation: "compras"
-            referencedColumns: ["id"]
+            referencedRelation: 'compras'
+            referencedColumns: ['id']
           },
           {
-            foreignKeyName: "codigo_solicitudes_created_by_fkey"
-            columns: ["created_by"]
+            foreignKeyName: 'codigo_solicitudes_created_by_fkey'
+            columns: ['created_by']
             isOneToOne: false
-            referencedRelation: "usuarios"
-            referencedColumns: ["id"]
+            referencedRelation: 'usuarios'
+            referencedColumns: ['id']
           },
         ]
       }
@@ -154,11 +154,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "codigos_verificacion_solicitud_id_fkey"
-            columns: ["solicitud_id"]
+            foreignKeyName: 'codigos_verificacion_solicitud_id_fkey'
+            columns: ['solicitud_id']
             isOneToOne: false
-            referencedRelation: "codigo_solicitudes"
-            referencedColumns: ["id"]
+            referencedRelation: 'codigo_solicitudes'
+            referencedColumns: ['id']
           },
         ]
       }
@@ -166,7 +166,7 @@ export type Database = {
         Row: {
           created_at: string
           cuenta_actualizada: boolean
-          estado: Database["public"]["Enums"]["compra_estado"] | null
+          estado: Database['public']['Enums']['compra_estado'] | null
           fecha_expiracion: string | null
           fecha_inicio: string | null
           id: number
@@ -191,7 +191,7 @@ export type Database = {
         Insert: {
           created_at?: string
           cuenta_actualizada?: boolean
-          estado?: Database["public"]["Enums"]["compra_estado"] | null
+          estado?: Database['public']['Enums']['compra_estado'] | null
           fecha_expiracion?: string | null
           fecha_inicio?: string | null
           id?: number
@@ -216,7 +216,7 @@ export type Database = {
         Update: {
           created_at?: string
           cuenta_actualizada?: boolean
-          estado?: Database["public"]["Enums"]["compra_estado"] | null
+          estado?: Database['public']['Enums']['compra_estado'] | null
           fecha_expiracion?: string | null
           fecha_inicio?: string | null
           id?: number
@@ -240,39 +240,39 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "compras_producto_id_fkey"
-            columns: ["producto_id"]
+            foreignKeyName: 'compras_producto_id_fkey'
+            columns: ['producto_id']
             isOneToOne: false
-            referencedRelation: "productos"
-            referencedColumns: ["id"]
+            referencedRelation: 'productos'
+            referencedColumns: ['id']
           },
           {
-            foreignKeyName: "compras_revisado_id_fkey"
-            columns: ["revisado_id"]
+            foreignKeyName: 'compras_revisado_id_fkey'
+            columns: ['revisado_id']
             isOneToOne: false
-            referencedRelation: "usuarios"
-            referencedColumns: ["id"]
+            referencedRelation: 'usuarios'
+            referencedColumns: ['id']
           },
           {
-            foreignKeyName: "compras2_proveedor_id_fkey"
-            columns: ["proveedor_id"]
+            foreignKeyName: 'compras2_proveedor_id_fkey'
+            columns: ['proveedor_id']
             isOneToOne: false
-            referencedRelation: "usuarios"
-            referencedColumns: ["id"]
+            referencedRelation: 'usuarios'
+            referencedColumns: ['id']
           },
           {
-            foreignKeyName: "compras2_stock_producto_id_fkey"
-            columns: ["stock_producto_id"]
+            foreignKeyName: 'compras2_stock_producto_id_fkey'
+            columns: ['stock_producto_id']
             isOneToOne: false
-            referencedRelation: "stock_productos"
-            referencedColumns: ["id"]
+            referencedRelation: 'stock_productos'
+            referencedColumns: ['id']
           },
           {
-            foreignKeyName: "compras2_vendedor_id_fkey"
-            columns: ["vendedor_id"]
+            foreignKeyName: 'compras2_vendedor_id_fkey'
+            columns: ['vendedor_id']
             isOneToOne: false
-            referencedRelation: "usuarios"
-            referencedColumns: ["id"]
+            referencedRelation: 'usuarios'
+            referencedColumns: ['id']
           },
         ]
       }
@@ -357,11 +357,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "configuracion_proveedores_usuario_id_fkey"
-            columns: ["usuario_id"]
+            foreignKeyName: 'configuracion_proveedores_usuario_id_fkey'
+            columns: ['usuario_id']
             isOneToOne: true
-            referencedRelation: "usuarios"
-            referencedColumns: ["id"]
+            referencedRelation: 'usuarios'
+            referencedColumns: ['id']
           },
         ]
       }
@@ -464,25 +464,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "imap_configs_created_by_fkey"
-            columns: ["created_by"]
+            foreignKeyName: 'imap_configs_created_by_fkey'
+            columns: ['created_by']
             isOneToOne: false
-            referencedRelation: "usuarios"
-            referencedColumns: ["id"]
+            referencedRelation: 'usuarios'
+            referencedColumns: ['id']
           },
           {
-            foreignKeyName: "imap_configs_plataforma_fkey"
-            columns: ["plataforma"]
+            foreignKeyName: 'imap_configs_plataforma_fkey'
+            columns: ['plataforma']
             isOneToOne: false
-            referencedRelation: "plataformas"
-            referencedColumns: ["id"]
+            referencedRelation: 'plataformas'
+            referencedColumns: ['id']
           },
           {
-            foreignKeyName: "imap_configs_stock_producto_id_fkey"
-            columns: ["stock_producto_id"]
+            foreignKeyName: 'imap_configs_stock_producto_id_fkey'
+            columns: ['stock_producto_id']
             isOneToOne: true
-            referencedRelation: "stock_productos"
-            referencedColumns: ["id"]
+            referencedRelation: 'stock_productos'
+            referencedColumns: ['id']
           },
         ]
       }
@@ -531,11 +531,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "movimientos_billetera_usuario_id_fkey"
-            columns: ["usuario_id"]
+            foreignKeyName: 'movimientos_billetera_usuario_id_fkey'
+            columns: ['usuario_id']
             isOneToOne: false
-            referencedRelation: "usuarios"
-            referencedColumns: ["id"]
+            referencedRelation: 'usuarios'
+            referencedColumns: ['id']
           },
         ]
       }
@@ -574,9 +574,9 @@ export type Database = {
           descripcion: string | null
           descripcion_completa: string | null
           deshabilitar_boton_comprar: boolean | null
-          disponibilidad: Database["public"]["Enums"]["disponibilidad"]
+          disponibilidad: Database['public']['Enums']['disponibilidad']
           duracion_cartel_dias: number
-          estado: Database["public"]["Enums"]["estado_publicacion_producto"]
+          estado: Database['public']['Enums']['estado_publicacion_producto']
           fecha_expiracion: string | null
           id: number
           imagen_url: string | null
@@ -602,9 +602,9 @@ export type Database = {
           descripcion?: string | null
           descripcion_completa?: string | null
           deshabilitar_boton_comprar?: boolean | null
-          disponibilidad?: Database["public"]["Enums"]["disponibilidad"]
+          disponibilidad?: Database['public']['Enums']['disponibilidad']
           duracion_cartel_dias?: number
-          estado?: Database["public"]["Enums"]["estado_publicacion_producto"]
+          estado?: Database['public']['Enums']['estado_publicacion_producto']
           fecha_expiracion?: string | null
           id?: number
           imagen_url?: string | null
@@ -630,9 +630,9 @@ export type Database = {
           descripcion?: string | null
           descripcion_completa?: string | null
           deshabilitar_boton_comprar?: boolean | null
-          disponibilidad?: Database["public"]["Enums"]["disponibilidad"]
+          disponibilidad?: Database['public']['Enums']['disponibilidad']
           duracion_cartel_dias?: number
-          estado?: Database["public"]["Enums"]["estado_publicacion_producto"]
+          estado?: Database['public']['Enums']['estado_publicacion_producto']
           fecha_expiracion?: string | null
           id?: number
           imagen_url?: string | null
@@ -653,32 +653,32 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "productos_nueva_categoria_id_fkey"
-            columns: ["categoria_id"]
+            foreignKeyName: 'productos_nueva_categoria_id_fkey'
+            columns: ['categoria_id']
             isOneToOne: false
-            referencedRelation: "categorias"
-            referencedColumns: ["id"]
+            referencedRelation: 'categorias'
+            referencedColumns: ['id']
           },
           {
-            foreignKeyName: "productos_nueva_proveedor_id_fkey"
-            columns: ["proveedor_id"]
+            foreignKeyName: 'productos_nueva_proveedor_id_fkey'
+            columns: ['proveedor_id']
             isOneToOne: false
-            referencedRelation: "usuarios"
-            referencedColumns: ["id"]
+            referencedRelation: 'usuarios'
+            referencedColumns: ['id']
           },
           {
-            foreignKeyName: "productos_revisado_id_fkey"
-            columns: ["revisado_id"]
+            foreignKeyName: 'productos_revisado_id_fkey'
+            columns: ['revisado_id']
             isOneToOne: false
-            referencedRelation: "usuarios"
-            referencedColumns: ["id"]
+            referencedRelation: 'usuarios'
+            referencedColumns: ['id']
           },
         ]
       }
       recargas: {
         Row: {
           created_at: string
-          estado: Database["public"]["Enums"]["recarga_estado"] | null
+          estado: Database['public']['Enums']['recarga_estado'] | null
           id: number
           monto: number
           revisado_id: string | null
@@ -687,7 +687,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
-          estado?: Database["public"]["Enums"]["recarga_estado"] | null
+          estado?: Database['public']['Enums']['recarga_estado'] | null
           id?: number
           monto: number
           revisado_id?: string | null
@@ -696,7 +696,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          estado?: Database["public"]["Enums"]["recarga_estado"] | null
+          estado?: Database['public']['Enums']['recarga_estado'] | null
           id?: number
           monto?: number
           revisado_id?: string | null
@@ -705,25 +705,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "recargas_revisado_id_fkey"
-            columns: ["revisado_id"]
+            foreignKeyName: 'recargas_revisado_id_fkey'
+            columns: ['revisado_id']
             isOneToOne: false
-            referencedRelation: "usuarios"
-            referencedColumns: ["id"]
+            referencedRelation: 'usuarios'
+            referencedColumns: ['id']
           },
           {
-            foreignKeyName: "recargas2_usuario_id_fkey"
-            columns: ["usuario_id"]
+            foreignKeyName: 'recargas2_usuario_id_fkey'
+            columns: ['usuario_id']
             isOneToOne: false
-            referencedRelation: "usuarios"
-            referencedColumns: ["id"]
+            referencedRelation: 'usuarios'
+            referencedColumns: ['id']
           },
         ]
       }
       retiros: {
         Row: {
           created_at: string
-          estado: Database["public"]["Enums"]["recarga_estado"]
+          estado: Database['public']['Enums']['recarga_estado']
           id: number
           monto: number
           revisado_id: string | null
@@ -732,7 +732,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
-          estado?: Database["public"]["Enums"]["recarga_estado"]
+          estado?: Database['public']['Enums']['recarga_estado']
           id?: number
           monto: number
           revisado_id?: string | null
@@ -741,7 +741,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          estado?: Database["public"]["Enums"]["recarga_estado"]
+          estado?: Database['public']['Enums']['recarga_estado']
           id?: number
           monto?: number
           revisado_id?: string | null
@@ -750,18 +750,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "retiros_nueva_usuario_id_fkey"
-            columns: ["usuario_id"]
+            foreignKeyName: 'retiros_nueva_usuario_id_fkey'
+            columns: ['usuario_id']
             isOneToOne: false
-            referencedRelation: "usuarios"
-            referencedColumns: ["id"]
+            referencedRelation: 'usuarios'
+            referencedColumns: ['id']
           },
           {
-            foreignKeyName: "retiros_revisado_id_fkey"
-            columns: ["revisado_id"]
+            foreignKeyName: 'retiros_revisado_id_fkey'
+            columns: ['revisado_id']
             isOneToOne: false
-            referencedRelation: "usuarios"
-            referencedColumns: ["id"]
+            referencedRelation: 'usuarios'
+            referencedColumns: ['id']
           },
         ]
       }
@@ -770,61 +770,61 @@ export type Database = {
           clave: string | null
           created_at: string
           email: string | null
-          estado: Database["public"]["Enums"]["estado"]
+          estado: Database['public']['Enums']['estado']
           id: number
           perfil: string | null
           pin: string | null
           producto_id: number | null
           proveedor_id: string
           publicado: boolean | null
-          soporte_stock_producto: Database["public"]["Enums"]["soporte_stock_producto"]
-          tipo: Database["public"]["Enums"]["tipo"]
+          soporte_stock_producto: Database['public']['Enums']['soporte_stock_producto']
+          tipo: Database['public']['Enums']['tipo']
           url: string | null
         }
         Insert: {
           clave?: string | null
           created_at?: string
           email?: string | null
-          estado?: Database["public"]["Enums"]["estado"]
+          estado?: Database['public']['Enums']['estado']
           id?: number
           perfil?: string | null
           pin?: string | null
           producto_id?: number | null
           proveedor_id: string
           publicado?: boolean | null
-          soporte_stock_producto?: Database["public"]["Enums"]["soporte_stock_producto"]
-          tipo?: Database["public"]["Enums"]["tipo"]
+          soporte_stock_producto?: Database['public']['Enums']['soporte_stock_producto']
+          tipo?: Database['public']['Enums']['tipo']
           url?: string | null
         }
         Update: {
           clave?: string | null
           created_at?: string
           email?: string | null
-          estado?: Database["public"]["Enums"]["estado"]
+          estado?: Database['public']['Enums']['estado']
           id?: number
           perfil?: string | null
           pin?: string | null
           producto_id?: number | null
           proveedor_id?: string
           publicado?: boolean | null
-          soporte_stock_producto?: Database["public"]["Enums"]["soporte_stock_producto"]
-          tipo?: Database["public"]["Enums"]["tipo"]
+          soporte_stock_producto?: Database['public']['Enums']['soporte_stock_producto']
+          tipo?: Database['public']['Enums']['tipo']
           url?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "stock_productos_producto_id_fkey"
-            columns: ["producto_id"]
+            foreignKeyName: 'stock_productos_producto_id_fkey'
+            columns: ['producto_id']
             isOneToOne: false
-            referencedRelation: "productos"
-            referencedColumns: ["id"]
+            referencedRelation: 'productos'
+            referencedColumns: ['id']
           },
           {
-            foreignKeyName: "stock_productos_proveedor_id_fkey"
-            columns: ["proveedor_id"]
+            foreignKeyName: 'stock_productos_proveedor_id_fkey'
+            columns: ['proveedor_id']
             isOneToOne: false
-            referencedRelation: "usuarios"
-            referencedColumns: ["id"]
+            referencedRelation: 'usuarios'
+            referencedColumns: ['id']
           },
         ]
       }
@@ -882,18 +882,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "usuarios_billetera_id_fkey"
-            columns: ["billetera_id"]
+            foreignKeyName: 'usuarios_billetera_id_fkey'
+            columns: ['billetera_id']
             isOneToOne: false
-            referencedRelation: "billeteras"
-            referencedColumns: ["id"]
+            referencedRelation: 'billeteras'
+            referencedColumns: ['id']
           },
           {
-            foreignKeyName: "usuarios_referido_id_fkey"
-            columns: ["referido_id"]
+            foreignKeyName: 'usuarios_referido_id_fkey'
+            columns: ['referido_id']
             isOneToOne: false
-            referencedRelation: "usuarios"
-            referencedColumns: ["id"]
+            referencedRelation: 'usuarios'
+            referencedColumns: ['id']
           },
         ]
       }
@@ -1028,8 +1028,8 @@ export type Database = {
           descripcion: string
           descripcion_completa: string
           deshabilitar_boton_comprar: boolean
-          disponibilidad: Database["public"]["Enums"]["disponibilidad"]
-          estado: Database["public"]["Enums"]["estado_publicacion_producto"]
+          disponibilidad: Database['public']['Enums']['disponibilidad']
+          estado: Database['public']['Enums']['estado_publicacion_producto']
           fecha_expiracion: string
           id: number
           imagen_url: string
@@ -1134,7 +1134,7 @@ export type Database = {
         Returns: {
           created_at: string
           cuenta_actualizada: boolean
-          estado: Database["public"]["Enums"]["compra_estado"] | null
+          estado: Database['public']['Enums']['compra_estado'] | null
           fecha_expiracion: string | null
           fecha_inicio: string | null
           id: number
@@ -1157,8 +1157,8 @@ export type Database = {
           vendedor_id: string | null
         }
         SetofOptions: {
-          from: "*"
-          to: "compras"
+          from: '*'
+          to: 'compras'
           isOneToOne: true
           isSetofReturn: false
         }
@@ -1178,25 +1178,25 @@ export type Database = {
     }
     Enums: {
       compra_estado:
-        | "resuelto"
-        | "soporte"
-        | "vencido"
-        | "pedido"
-        | "entregado"
-        | "reembolsado"
-        | "renovado"
-      disponibilidad: "en_stock" | "a_pedido" | "activacion"
-      estado: "disponible" | "vendido"
+        | 'resuelto'
+        | 'soporte'
+        | 'vencido'
+        | 'pedido'
+        | 'entregado'
+        | 'reembolsado'
+        | 'renovado'
+      disponibilidad: 'en_stock' | 'a_pedido' | 'activacion'
+      estado: 'disponible' | 'vendido'
       estado_publicacion_producto:
-        | "borrador"
-        | "publicado"
-        | "pendiente"
-        | "oculto"
-      recarga_estado: "aprobado" | "rechazado" | "pendiente"
-      rol: "admin" | "seller" | "provider" | "registrado"
-      roles: "admin" | "provider" | "seller" | "registrado"
-      soporte_stock_producto: "vencido" | "soporte" | "activo"
-      tipo: "cuenta" | "perfiles" | "combo"
+        | 'borrador'
+        | 'publicado'
+        | 'pendiente'
+        | 'oculto'
+      recarga_estado: 'aprobado' | 'rechazado' | 'pendiente'
+      rol: 'admin' | 'seller' | 'provider' | 'registrado'
+      roles: 'admin' | 'provider' | 'seller' | 'registrado'
+      soporte_stock_producto: 'vencido' | 'soporte' | 'activo'
+      tipo: 'cuenta' | 'perfiles' | 'combo'
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1204,33 +1204,33 @@ export type Database = {
   }
 }
 
-type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>]
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
-    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never) = never,
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
       Row: infer R
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])
-    ? (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] &
+        DefaultSchema['Views'])
+    ? (DefaultSchema['Tables'] &
+        DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
         Row: infer R
       }
       ? R
@@ -1239,23 +1239,23 @@ export type Tables<
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
+    | keyof DefaultSchema['Tables']
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Insert: infer I
     }
     ? I
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
         Insert: infer I
       }
       ? I
@@ -1264,23 +1264,23 @@ export type TablesInsert<
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
+    | keyof DefaultSchema['Tables']
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Update: infer U
     }
     ? U
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
         Update: infer U
       }
       ? U
@@ -1289,63 +1289,63 @@ export type TablesUpdate<
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
+    | keyof DefaultSchema['Enums']
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never) = never,
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
+    : never = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
-  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
-    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
+    ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
     : never
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
-    | keyof DefaultSchema["CompositeTypes"]
+    | keyof DefaultSchema['CompositeTypes']
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never) = never,
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
+    : never = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
-  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
-    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
+    ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
     : never
 
 export const Constants = {
   public: {
     Enums: {
       compra_estado: [
-        "resuelto",
-        "soporte",
-        "vencido",
-        "pedido",
-        "entregado",
-        "reembolsado",
-        "renovado",
+        'resuelto',
+        'soporte',
+        'vencido',
+        'pedido',
+        'entregado',
+        'reembolsado',
+        'renovado',
       ],
-      disponibilidad: ["en_stock", "a_pedido", "activacion"],
-      estado: ["disponible", "vendido"],
+      disponibilidad: ['en_stock', 'a_pedido', 'activacion'],
+      estado: ['disponible', 'vendido'],
       estado_publicacion_producto: [
-        "borrador",
-        "publicado",
-        "pendiente",
-        "oculto",
+        'borrador',
+        'publicado',
+        'pendiente',
+        'oculto',
       ],
-      recarga_estado: ["aprobado", "rechazado", "pendiente"],
-      rol: ["admin", "seller", "provider", "registrado"],
-      roles: ["admin", "provider", "seller", "registrado"],
-      soporte_stock_producto: ["vencido", "soporte", "activo"],
-      tipo: ["cuenta", "perfiles", "combo"],
+      recarga_estado: ['aprobado', 'rechazado', 'pendiente'],
+      rol: ['admin', 'seller', 'provider', 'registrado'],
+      roles: ['admin', 'provider', 'seller', 'registrado'],
+      soporte_stock_producto: ['vencido', 'soporte', 'activo'],
+      tipo: ['cuenta', 'perfiles', 'combo'],
     },
   },
 } as const

@@ -43,12 +43,14 @@ export type MappedRetiro = z.infer<typeof mappedRetiroSchema>
 export type FiltroRetiro = z.infer<typeof filtroRetiroSchema>
 
 // Función para mapear retiro de Supabase a componente
-export function mapSupabaseRetiroToComponent(retiro: RetiroWithUser): MappedRetiro {
+export function mapSupabaseRetiroToComponent(
+  retiro: RetiroWithUser
+): MappedRetiro {
   // Usar la estructura usuarios del servicio
   const usuario = retiro.usuarios
-  
+
   const nombreCompleto = usuario?.usuario || 'Usuario no encontrado'
-  
+
   const montoFormateado = new Intl.NumberFormat('es-PE', {
     style: 'currency',
     currency: 'USD',
@@ -59,7 +61,7 @@ export function mapSupabaseRetiroToComponent(retiro: RetiroWithUser): MappedReti
   // Por ahora asumimos 0 y marcamos que no se puede aprobar hasta validar
   const saldoBilletera = 0 // Se validará en tiempo real al aprobar
   const billeteraId = usuario?.billetera_id || null
-  
+
   const saldoFormateado = new Intl.NumberFormat('es-PE', {
     style: 'currency',
     currency: 'USD',

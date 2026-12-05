@@ -81,16 +81,16 @@ export class SupabaseStorageService {
       }
     }
 
-    const { data: { publicUrl } } = supabase.storage
-      .from(params.bucket)
-      .getPublicUrl(data.path)
+    const {
+      data: { publicUrl },
+    } = supabase.storage.from(params.bucket).getPublicUrl(data.path)
 
     return publicUrl
   }
 
   private static async removeImage(
     bucket: string,
-    filePath: string,
+    filePath: string
   ): Promise<void> {
     const { error } = await supabase.storage.from(bucket).remove([filePath])
     if (error) throw new Error(`Error al eliminar imagen: ${error.message}`)
@@ -123,8 +123,10 @@ export class SupabaseStorageService {
     try {
       // Extraer el path de la URL
       const url = new URL(imageUrl)
-      const pathMatch = url.pathname.match(/\/storage\/v1\/object\/public\/productos-images\/(.+)/)
-      
+      const pathMatch = url.pathname.match(
+        /\/storage\/v1\/object\/public\/productos-images\/(.+)/
+      )
+
       if (!pathMatch) {
         throw new Error('URL de imagen inválida')
       }
@@ -141,7 +143,10 @@ export class SupabaseStorageService {
   /**
    * Sube una imagen al bucket de categorías
    */
-  static async uploadCategoryImage(file: File, userId: string): Promise<string> {
+  static async uploadCategoryImage(
+    file: File,
+    userId: string
+  ): Promise<string> {
     return SupabaseStorageService.uploadImage({
       bucket: 'productos-images',
       directory: `categorias/${userId}`,
@@ -171,9 +176,9 @@ export class SupabaseStorageService {
       throw new Error(`Error al subir imagen: ${error.message}`)
     }
 
-    const { data: { publicUrl } } = supabase.storage
-      .from('configuracion')
-      .getPublicUrl(data.path)
+    const {
+      data: { publicUrl },
+    } = supabase.storage.from('configuracion').getPublicUrl(data.path)
 
     return publicUrl
   }
@@ -184,7 +189,9 @@ export class SupabaseStorageService {
   static async deleteConfiguracionImage(imageUrl: string): Promise<void> {
     try {
       const url = new URL(imageUrl)
-      const pathMatch = url.pathname.match(/\/storage\/v1\/object\/public\/configuracion\/(.+)/)
+      const pathMatch = url.pathname.match(
+        /\/storage\/v1\/object\/public\/configuracion\/(.+)/
+      )
 
       if (!pathMatch) {
         throw new Error('URL de imagen inválida')
@@ -211,8 +218,10 @@ export class SupabaseStorageService {
     try {
       // Extraer el path de la URL
       const url = new URL(imageUrl)
-      const pathMatch = url.pathname.match(/\/storage\/v1\/object\/public\/productos-images\/(.+)/)
-      
+      const pathMatch = url.pathname.match(
+        /\/storage\/v1\/object\/public\/productos-images\/(.+)/
+      )
+
       if (!pathMatch) {
         throw new Error('URL de imagen inválida')
       }
@@ -244,7 +253,9 @@ export class SupabaseStorageService {
   static async deleteBannerImage(imageUrl: string): Promise<void> {
     try {
       const url = new URL(imageUrl)
-      const pathMatch = url.pathname.match(/\/storage\/v1\/object\/public\/banners\/(.+)/)
+      const pathMatch = url.pathname.match(
+        /\/storage\/v1\/object\/public\/banners\/(.+)/
+      )
 
       if (!pathMatch) {
         throw new Error('URL de imagen inválida')
@@ -257,5 +268,4 @@ export class SupabaseStorageService {
       console.error('Error procesando eliminación de banner:', error)
     }
   }
-
 }

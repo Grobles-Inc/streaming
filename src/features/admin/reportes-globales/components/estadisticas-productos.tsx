@@ -1,6 +1,12 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { Package, TrendingUp, Zap, Archive, ShoppingCart } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
 import { useProductos } from '../../productos/hooks/use-productos'
 
 export function EstadisticasProductosCard() {
@@ -10,18 +16,18 @@ export function EstadisticasProductosCard() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Package className="h-5 w-5" />
+          <CardTitle className='flex items-center gap-2'>
+            <Package className='h-5 w-5' />
             Estadísticas de Productos
           </CardTitle>
           <CardDescription>Cargando estadísticas...</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className='grid grid-cols-2 gap-4 md:grid-cols-4'>
             {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="animate-pulse">
-                <div className="h-4 bg-gray-200 rounded mb-2"></div>
-                <div className="h-6 bg-gray-200 rounded"></div>
+              <div key={i} className='animate-pulse'>
+                <div className='mb-2 h-4 rounded bg-gray-200'></div>
+                <div className='h-6 rounded bg-gray-200'></div>
               </div>
             ))}
           </div>
@@ -84,8 +90,8 @@ export function EstadisticasProductosCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Package className="h-5 w-5" />
+        <CardTitle className='flex items-center gap-2'>
+          <Package className='h-5 w-5' />
           Estadísticas de Productos
         </CardTitle>
         <CardDescription>
@@ -93,49 +99,66 @@ export function EstadisticasProductosCard() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className='grid grid-cols-2 gap-4 md:grid-cols-4'>
           {statsCards.map((stat) => (
-            <div key={stat.title} className={`${stat.bgColor} p-4 rounded-lg border`}>
-              <div className="flex items-center justify-between mb-2">
+            <div
+              key={stat.title}
+              className={`${stat.bgColor} rounded-lg border p-4`}
+            >
+              <div className='mb-2 flex items-center justify-between'>
                 <stat.icon className={`h-5 w-5 ${stat.color}`} />
-                <span className="text-2xl font-bold">{stat.value}</span>
+                <span className='text-2xl font-bold'>{stat.value}</span>
               </div>
               <div>
-                <p className="font-medium text-sm">{stat.title}</p>
-                <p className="text-xs text-muted-foreground">{stat.description}</p>
+                <p className='text-sm font-medium'>{stat.title}</p>
+                <p className='text-muted-foreground text-xs'>
+                  {stat.description}
+                </p>
               </div>
             </div>
           ))}
         </div>
 
         {/* Resumen por categorías */}
-        <div className="mt-6">
-          <h4 className="text-sm font-medium mb-3">Resumen por estado</h4>
-          <div className="flex flex-wrap gap-2">
-            <Badge variant="default" className="bg-green-100 text-green-700 hover:bg-green-200">
+        <div className='mt-6'>
+          <h4 className='mb-3 text-sm font-medium'>Resumen por estado</h4>
+          <div className='flex flex-wrap gap-2'>
+            <Badge
+              variant='default'
+              className='bg-green-100 text-green-700 hover:bg-green-200'
+            >
               Publicados: {estadisticas?.publicados || 0}
             </Badge>
-            <Badge variant="secondary" className="bg-gray-100 text-gray-700 hover:bg-gray-200">
+            <Badge
+              variant='secondary'
+              className='bg-gray-100 text-gray-700 hover:bg-gray-200'
+            >
               Borradores: {estadisticas?.borradores || 0}
             </Badge>
-            <Badge variant="outline" className="border-blue-200 text-blue-700">
+            <Badge variant='outline' className='border-blue-200 text-blue-700'>
               En Stock: {estadisticas?.enStock || 0}
             </Badge>
-            <Badge variant="outline" className="border-orange-200 text-orange-700">
+            <Badge
+              variant='outline'
+              className='border-orange-200 text-orange-700'
+            >
               A Pedido: {estadisticas?.aPedido || 0}
             </Badge>
           </div>
         </div>
 
         {/* Resumen por características */}
-        <div className="mt-4">
-          <h4 className="text-sm font-medium mb-3">Características especiales</h4>
-          <div className="flex flex-wrap gap-2">
-            <Badge variant="outline" className="border-purple-200 text-purple-700">
-      
-            </Badge>
+        <div className='mt-4'>
+          <h4 className='mb-3 text-sm font-medium'>
+            Características especiales
+          </h4>
+          <div className='flex flex-wrap gap-2'>
+            <Badge
+              variant='outline'
+              className='border-purple-200 text-purple-700'
+            ></Badge>
 
-            <Badge variant="outline" className="border-teal-200 text-teal-700">
+            <Badge variant='outline' className='border-teal-200 text-teal-700'>
               ✨ Nuevos: {estadisticas?.nuevos || 0}
             </Badge>
           </div>

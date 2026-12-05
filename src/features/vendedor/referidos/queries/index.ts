@@ -8,4 +8,3 @@ export const useReferidos = (vendedorId: string) => {
     enabled: !!vendedorId,
   })
 }
-

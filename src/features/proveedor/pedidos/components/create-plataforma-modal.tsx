@@ -1,3 +1,8 @@
+import { useEffect, useState } from 'react'
+import { z } from 'zod'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -17,11 +22,6 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { useForm } from 'react-hook-form'
-import { z } from 'zod'
 import type { PlataformaOption } from '../data/types'
 import { useCreatePlataforma } from '../queries'
 import {
@@ -148,10 +148,7 @@ export function CreatePlataformaModal({
                 <FormItem>
                   <FormLabel>Keywords</FormLabel>
                   <FormControl>
-                    <Input
-                      placeholder='universal, universalplus'
-                      {...field}
-                    />
+                    <Input placeholder='universal, universalplus' {...field} />
                   </FormControl>
                   <FormDescription>
                     Separadas por comas; se guardan en minúsculas.

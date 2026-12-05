@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { z } from 'zod'
+import { useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
   IconClipboard,
@@ -9,8 +11,7 @@ import {
   IconPlus,
   IconTrash,
 } from '@tabler/icons-react'
-import { useFieldArray, useForm } from 'react-hook-form'
-import { z } from 'zod'
+import { useAuth } from '@/stores/authStore'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -43,7 +44,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { useAuth } from '@/stores/authStore'
 import {
   useCreateStockProducto,
   useProductosByProveedor,
@@ -113,7 +113,9 @@ export function AgregarStockModal({
     : null
 
   // Obtener stock existente para determinar si el tipo debe estar bloqueado
-  const { data: stockExistente } = useStockProductosByProductoId(productoId || 0)
+  const { data: stockExistente } = useStockProductosByProductoId(
+    productoId || 0
+  )
 
   // Determinar si ya existe stock y cuál es el tipo
   const tipoExistente =
@@ -340,7 +342,7 @@ export function AgregarStockModal({
                 </Select>
               )}
               {errors.producto_id && (
-                <p className='text-sm text-destructive'>
+                <p className='text-destructive text-sm'>
                   {errors.producto_id.message}
                 </p>
               )}
@@ -368,7 +370,7 @@ export function AgregarStockModal({
                 </SelectContent>
               </Select>
               {debeBloquearTipo && (
-                <p className='text-sm text-muted-foreground'>
+                <p className='text-muted-foreground text-sm'>
                   Este producto ya tiene stock de tipo{' '}
                   {tipoExistente?.toUpperCase()}
                 </p>
@@ -386,7 +388,7 @@ export function AgregarStockModal({
                       placeholder='correo@ejemplo.com'
                     />
                     {errors.email && (
-                      <p className='text-sm text-destructive'>
+                      <p className='text-destructive text-sm'>
                         {errors.email.message}
                       </p>
                     )}
@@ -415,7 +417,7 @@ export function AgregarStockModal({
                       </Button>
                     </div>
                     {errors.clave && (
-                      <p className='text-sm text-destructive'>
+                      <p className='text-destructive text-sm'>
                         {errors.clave.message}
                       </p>
                     )}
@@ -476,7 +478,7 @@ export function AgregarStockModal({
                               placeholder='correo@ejemplo.com'
                             />
                             {errors.perfiles?.[index]?.email && (
-                              <p className='mt-1 text-sm text-destructive'>
+                              <p className='text-destructive mt-1 text-sm'>
                                 {errors.perfiles?.[index]?.email?.message}
                               </p>
                             )}
@@ -499,7 +501,9 @@ export function AgregarStockModal({
                                 variant='ghost'
                                 size='icon'
                                 className='absolute top-1/2 right-1 size-7 -translate-y-1/2'
-                                onClick={() => toggleMostrarClavePerfiles(index)}
+                                onClick={() =>
+                                  toggleMostrarClavePerfiles(index)
+                                }
                               >
                                 {mostrarClavePerfiles[index] ? (
                                   <IconEyeOff className='text-muted-foreground' />
@@ -509,7 +513,7 @@ export function AgregarStockModal({
                               </Button>
                             </div>
                             {errors.perfiles?.[index]?.clave && (
-                              <p className='mt-1 text-sm text-destructive'>
+                              <p className='text-destructive mt-1 text-sm'>
                                 {errors.perfiles?.[index]?.clave?.message}
                               </p>
                             )}
@@ -541,7 +545,7 @@ export function AgregarStockModal({
                                 <Button
                                   type='button'
                                   variant='ghost'
-                                  className='flex size-8 p-0 data-[state=open]:bg-muted'
+                                  className='data-[state=open]:bg-muted flex size-8 p-0'
                                 >
                                   <IconDots className='size-4' />
                                   <span className='sr-only'>Abrir menú</span>
@@ -593,7 +597,7 @@ export function AgregarStockModal({
                       placeholder='correo@ejemplo.com'
                     />
                     {errors.email && (
-                      <p className='text-sm text-destructive'>
+                      <p className='text-destructive text-sm'>
                         {errors.email.message}
                       </p>
                     )}
@@ -622,7 +626,7 @@ export function AgregarStockModal({
                       </Button>
                     </div>
                     {errors.clave && (
-                      <p className='text-sm text-destructive'>
+                      <p className='text-destructive text-sm'>
                         {errors.clave.message}
                       </p>
                     )}
@@ -642,10 +646,7 @@ export function AgregarStockModal({
                   </div>
                   <div className='space-y-2'>
                     <Label htmlFor='pin'>PIN/Código</Label>
-                    <Input
-                      {...register('pin')}
-                      placeholder='PIN o código'
-                    />
+                    <Input {...register('pin')} placeholder='PIN o código' />
                   </div>
                 </div>
               </div>

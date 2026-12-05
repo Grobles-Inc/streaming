@@ -6,6 +6,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useBilleteraByUsuario } from '@/queries'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/authStore'
+import { DEFAULT_CONVERSION } from '@/lib/conversion'
 import { useImageProxy } from '@/hooks/use-image-proxy'
 import {
   Accordion,
@@ -31,12 +32,11 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { PhoneInput } from '@/components/phone-input'
 import { useConfiguracionSistema } from '../../queries'
-import { DEFAULT_CONVERSION } from '@/lib/conversion'
 import { useRegistrarCompra } from '../../queries/compra'
 import { useStockProductosIds } from '../../queries/productos'
 import { Producto } from '../../services'
-import { PhoneInput } from '@/components/phone-input'
 
 const formSchema = z.object({
   nombre_cliente: z

@@ -53,4 +53,12 @@ interface Categoria {
   tab: string
 }
 
-export type { SidebarData, NavGroup, NavItem, NavCollapsible, NavLink, Categoria , UserRole }
+export type {
+  SidebarData,
+  NavGroup,
+  NavItem,
+  NavCollapsible,
+  NavLink,
+  Categoria,
+  UserRole,
+}

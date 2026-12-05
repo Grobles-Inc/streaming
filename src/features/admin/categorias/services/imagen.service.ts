@@ -2,9 +2,10 @@
 
 // Configuración de Supabase Storage
 export const SUPABASE_STORAGE_CONFIG = {
-  baseUrl: 'https://hlscpuwrukraibyejkiy.supabase.co/storage/v1/object/public/productos-images',
+  baseUrl:
+    'https://hlscpuwrukraibyejkiy.supabase.co/storage/v1/object/public/productos-images',
   bucket: 'productos-images',
-  categoriasPath: 'categorias'
+  categoriasPath: 'categorias',
 }
 
 // Imágenes predefinidas disponibles en Supabase Storage
@@ -13,62 +14,62 @@ export const IMAGENES_CATEGORIAS_PREDEFINIDAS = [
     id: 'streaming',
     url: `${SUPABASE_STORAGE_CONFIG.baseUrl}/categorias/streaming.png`,
     nombre: 'Streaming',
-    descripcion: 'Servicios de video y música'
+    descripcion: 'Servicios de video y música',
   },
   {
     id: 'gaming',
     url: `${SUPABASE_STORAGE_CONFIG.baseUrl}/categorias/gaming.png`,
     nombre: 'Gaming',
-    descripcion: 'Juegos y plataformas gaming'
+    descripcion: 'Juegos y plataformas gaming',
   },
   {
     id: 'software',
     url: `${SUPABASE_STORAGE_CONFIG.baseUrl}/categorias/software.png`,
     nombre: 'Software',
-    descripcion: 'Aplicaciones y herramientas'
+    descripcion: 'Aplicaciones y herramientas',
   },
   {
     id: 'educacion',
     url: `${SUPABASE_STORAGE_CONFIG.baseUrl}/categorias/educacion.png`,
     nombre: 'Educación',
-    descripcion: 'Cursos y plataformas educativas'
+    descripcion: 'Cursos y plataformas educativas',
   },
   {
     id: 'vpn',
     url: `${SUPABASE_STORAGE_CONFIG.baseUrl}/categorias/vpn.png`,
     nombre: 'VPN',
-    descripcion: 'Servicios de VPN y seguridad'
+    descripcion: 'Servicios de VPN y seguridad',
   },
   {
     id: 'redes-sociales',
     url: `${SUPABASE_STORAGE_CONFIG.baseUrl}/categorias/redes-sociales.png`,
     nombre: 'Redes Sociales',
-    descripcion: 'Plataformas sociales premium'
+    descripcion: 'Plataformas sociales premium',
   },
   {
     id: 'antivirus',
     url: `${SUPABASE_STORAGE_CONFIG.baseUrl}/categorias/antivirus.png`,
     nombre: 'Antivirus',
-    descripcion: 'Software de seguridad'
+    descripcion: 'Software de seguridad',
   },
   {
     id: 'almacenamiento',
     url: `${SUPABASE_STORAGE_CONFIG.baseUrl}/categorias/almacenamiento.png`,
     nombre: 'Almacenamiento',
-    descripcion: 'Servicios de almacenamiento en la nube'
+    descripcion: 'Servicios de almacenamiento en la nube',
   },
   {
     id: 'productividad',
     url: `${SUPABASE_STORAGE_CONFIG.baseUrl}/categorias/productividad.png`,
     nombre: 'Productividad',
-    descripcion: 'Herramientas de trabajo y oficina'
+    descripcion: 'Herramientas de trabajo y oficina',
   },
   {
     id: 'otros',
     url: `${SUPABASE_STORAGE_CONFIG.baseUrl}/categorias/otros.png`,
     nombre: 'Otros',
-    descripcion: 'Otros servicios y productos'
-  }
+    descripcion: 'Otros servicios y productos',
+  },
 ]
 
 /**
@@ -84,7 +85,10 @@ export function generateUniqueFileName(originalName: string): string {
 /**
  * Valida si un archivo es una imagen válida
  */
-export function validateImageFile(file: File): { isValid: boolean; error?: string } {
+export function validateImageFile(file: File): {
+  isValid: boolean
+  error?: string
+} {
   // Verificar tipo de archivo
   if (!file.type.startsWith('image/')) {
     return { isValid: false, error: 'El archivo debe ser una imagen' }
@@ -100,7 +104,10 @@ export function validateImageFile(file: File): { isValid: boolean; error?: strin
   const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp']
   const extension = file.name.split('.').pop()?.toLowerCase()
   if (!extension || !allowedExtensions.includes(extension)) {
-    return { isValid: false, error: 'Solo se permiten archivos JPG, PNG y WebP' }
+    return {
+      isValid: false,
+      error: 'Solo se permiten archivos JPG, PNG y WebP',
+    }
   }
 
   return { isValid: true }
@@ -120,7 +127,7 @@ export async function uploadImageToSupabase(file: File): Promise<string> {
   // En este contexto no podemos usar hooks, así que usaremos un userId genérico por ahora
   // En producción se debería pasar el userId como parámetro
   const userId = 'categoria-admin'
-  
+
   try {
     const { SupabaseStorageService } = await import('@/lib/supabase')
     return await SupabaseStorageService.uploadCategoryImage(file, userId)

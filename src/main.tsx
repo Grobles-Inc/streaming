@@ -13,6 +13,8 @@ import { handleServerError } from '@/utils/handle-server-error'
 import { FontProvider } from './context/font-context'
 import { ThemeProvider } from './context/theme-context'
 import './index.css'
+// Generated Routes
+import { routeTree } from './routeTree.gen'
 
 // Disable context menu and dragging on images
 document.addEventListener('contextmenu', (e) => {
@@ -26,14 +28,11 @@ document.addEventListener('dragstart', (e) => {
     e.preventDefault()
   }
 })
-// Generated Routes
-import { routeTree } from './routeTree.gen'
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: (failureCount, error) => {
-        // eslint-disable-next-line no-console
         if (import.meta.env.DEV) console.log({ failureCount, error })
 
         if (failureCount >= 0 && import.meta.env.DEV) return false

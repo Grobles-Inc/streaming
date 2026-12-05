@@ -68,7 +68,8 @@ export function BottomTabs({ tabs, more }: BottomTabsProps) {
                 onClick={() => setOpenMore(false)}
                 className={cn(
                   'hover:bg-accent flex items-center gap-3 rounded-md p-3 text-sm',
-                  checkIsActive(href, item) && 'bg-accent text-accent-foreground'
+                  checkIsActive(href, item) &&
+                    'bg-accent text-accent-foreground'
                 )}
               >
                 {item.icon && <item.icon className='size-5' />}

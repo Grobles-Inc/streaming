@@ -1,9 +1,9 @@
-import { Badge } from '@/components/ui/badge'
-import { cn } from '@/lib/utils'
 import { ColumnDef } from '@tanstack/react-table'
+import { cn } from '@/lib/utils'
+import { Badge } from '@/components/ui/badge'
+import { DataTableColumnHeader } from '@/components/data-table'
 import { estadosMap } from '../data/data'
 import { Recarga } from '../data/schema'
-import { DataTableColumnHeader } from './data-table-column-header'
 
 export const columns: ColumnDef<Recarga>[] = [
   {
@@ -21,12 +21,13 @@ export const columns: ColumnDef<Recarga>[] = [
     cell: ({ row }) => {
       return (
         <div className='flex items-center'>
-          <span>{new Date(row.getValue('created_at')).toLocaleDateString('es-ES')}</span>
+          <span>
+            {new Date(row.getValue('created_at')).toLocaleDateString('es-ES')}
+          </span>
         </div>
       )
     },
     enableSorting: false,
-
   },
 
   {
@@ -37,8 +38,12 @@ export const columns: ColumnDef<Recarga>[] = [
     cell: ({ row }) => {
       const { estado } = row.original
       return (
-        <p className='text-sm text-muted-foreground'>
-          {estado === 'aprobado' ? 'Tu recarga ha sido aprobada y acreditada en tu billetera.' : estado === 'pendiente' ? 'Procesando tu recarga. Esto puede tardar unos minutos.' : 'Tu recarga ha sido rechazada.'}
+        <p className='text-muted-foreground text-sm'>
+          {estado === 'aprobado'
+            ? 'Tu recarga ha sido aprobada y acreditada en tu billetera.'
+            : estado === 'pendiente'
+              ? 'Procesando tu recarga. Esto puede tardar unos minutos.'
+              : 'Tu recarga ha sido rechazada.'}
         </p>
       )
     },

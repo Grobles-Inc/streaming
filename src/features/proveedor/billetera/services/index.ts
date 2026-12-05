@@ -1,10 +1,11 @@
-import { supabase } from '@/lib/supabase'
 import { Database } from '@/types/supabase'
+import { supabase } from '@/lib/supabase'
 import { getConfiguracionActual } from '@/features/proveedor/productos/services'
 
 export type Billetera = Database['public']['Tables']['billeteras']['Row']
 export type Usuario = Database['public']['Tables']['usuarios']['Row']
-export type BilleteraUpdate = Database['public']['Tables']['billeteras']['Update']
+export type BilleteraUpdate =
+  Database['public']['Tables']['billeteras']['Update']
 export type Retiro = Database['public']['Tables']['retiros']['Row']
 export type RetiroInsert = Database['public']['Tables']['retiros']['Insert']
 
@@ -12,13 +13,15 @@ export type RetiroInsert = Database['public']['Tables']['retiros']['Insert']
 export type CreateRetiroData = {
   monto: number
   usuario_id: string
-  estado: "aprobado" | "pendiente" | "rechazado"
+  estado: 'aprobado' | 'pendiente' | 'rechazado'
   monto_soles?: number
   comision_admin?: number
 }
 
 // Get billetera by usuario ID
-export const getBilleteraByUsuarioId = async (usuarioId: string): Promise<Billetera | null> => {
+export const getBilleteraByUsuarioId = async (
+  usuarioId: string
+): Promise<Billetera | null> => {
   const { data, error } = await supabase
     .from('billeteras')
     .select('created_at, id, saldo, updated_at, usuario_id')
@@ -35,7 +38,7 @@ export const getBilleteraByUsuarioId = async (usuarioId: string): Promise<Billet
 
 // Update billetera saldo
 export const updateBilleteraSaldo = async (
-  usuarioId: string, 
+  usuarioId: string,
   updates: BilleteraUpdate
 ): Promise<Billetera | null> => {
   const { data, error } = await supabase
@@ -55,7 +58,7 @@ export const updateBilleteraSaldo = async (
 
 // Agregar fondos a la billetera
 export const agregarFondos = async (
-  usuarioId: string, 
+  usuarioId: string,
   monto: number
 ): Promise<Billetera | null> => {
   // Primero obtenemos el saldo actual
@@ -69,7 +72,7 @@ export const agregarFondos = async (
 
 // Retirar fondos de la billetera
 export const retirarFondos = async (
-  usuarioId: string, 
+  usuarioId: string,
   monto: number
 ): Promise<Billetera | null> => {
   // Primero obtenemos el saldo actual
@@ -87,7 +90,9 @@ export const retirarFondos = async (
 }
 
 // Crear retiro con comisión del administrador
-export const createRetiro = async (retiroData: CreateRetiroData): Promise<Retiro | null> => {
+export const createRetiro = async (
+  retiroData: CreateRetiroData
+): Promise<Retiro | null> => {
   try {
     // 1. Obtener configuración para la comisión
     const configuracion = await getConfiguracionActual()
@@ -98,7 +103,9 @@ export const createRetiro = async (retiroData: CreateRetiroData): Promise<Retiro
     const comisionPorcentaje = configuracion.comision || 10
 
     // 2. Verificar saldo del usuario (solo para validación, no retirar aún)
-    const billeteraUsuario = await getBilleteraByUsuarioId(retiroData.usuario_id)
+    const billeteraUsuario = await getBilleteraByUsuarioId(
+      retiroData.usuario_id
+    )
     if (!billeteraUsuario) {
       throw new Error('No se encontró la billetera del usuario')
     }
@@ -108,8 +115,12 @@ export const createRetiro = async (retiroData: CreateRetiroData): Promise<Retiro
     }
 
     // 3. Calcular comisión (para mostrar información al usuario)
-    const comisionAdmin = parseFloat((retiroData.monto * (comisionPorcentaje / 100)).toFixed(2))
-    const montoNetoUsuario = parseFloat((retiroData.monto - comisionAdmin).toFixed(2))
+    const comisionAdmin = parseFloat(
+      (retiroData.monto * (comisionPorcentaje / 100)).toFixed(2)
+    )
+    const montoNetoUsuario = parseFloat(
+      (retiroData.monto - comisionAdmin).toFixed(2)
+    )
 
     // 4. Crear el registro de retiro PENDIENTE sin mover fondos
     // Los fondos se mueven cuando el admin apruebe
@@ -118,7 +129,7 @@ export const createRetiro = async (retiroData: CreateRetiroData): Promise<Retiro
       .insert({
         usuario_id: retiroData.usuario_id,
         monto: montoNetoUsuario, // El monto que efectivamente recibirá el usuario
-        estado: 'pendiente' // Siempre pendiente hasta aprobación del admin
+        estado: 'pendiente', // Siempre pendiente hasta aprobación del admin
       })
       .select()
       .single()
@@ -136,7 +147,9 @@ export const createRetiro = async (retiroData: CreateRetiroData): Promise<Retiro
 }
 
 // Función simplificada - el trigger se encarga del procesamiento de fondos
-export const procesarRetiroAprobado = async (retiroId: number): Promise<boolean> => {
+export const procesarRetiroAprobado = async (
+  retiroId: number
+): Promise<boolean> => {
   try {
     // Solo verificamos que el retiro existe
     // El trigger se encargará de manejar los fondos y comisiones automáticamente
@@ -194,11 +207,13 @@ export const getHistorialRetiros = async (usuarioId: string) => {
 export const getHistorialCompras = async (proveedorId: string) => {
   const { data, error } = await supabase
     .from('compras')
-    .select(`
+    .select(
+      `
       *,
       productos:producto_id(nombre, precio_publico),
       usuarios:vendedor_id(nombres, apellidos, email, telefono, usuario)
-    `)
+    `
+    )
     .eq('proveedor_id', proveedorId)
     .order('created_at', { ascending: false })
 
@@ -214,7 +229,9 @@ export const getHistorialCompras = async (proveedorId: string) => {
 export const getHistorialGastosPublicacion = async (proveedorId: string) => {
   const { data, error } = await supabase
     .from('movimientos_billetera')
-    .select('id, monto, estado, created_at, updated_at, referencia_id, descripcion')
+    .select(
+      'id, monto, estado, created_at, updated_at, referencia_id, descripcion'
+    )
     .eq('usuario_id', proveedorId)
     .eq('tipo', 'gasto_publicacion')
     .eq('direccion', 'salida')
@@ -244,7 +261,9 @@ export const getHistorialGastosPublicacion = async (proveedorId: string) => {
 export const getHistorialRenovaciones = async (proveedorId: string) => {
   const { data, error } = await supabase
     .from('movimientos_billetera')
-    .select('id, monto, estado, created_at, updated_at, referencia_id, descripcion')
+    .select(
+      'id, monto, estado, created_at, updated_at, referencia_id, descripcion'
+    )
     .eq('usuario_id', proveedorId)
     .eq('tipo', 'renovacion')
     .eq('subtipo', 'producto')
@@ -277,7 +296,8 @@ export const getHistorialRenovacionesPedidos = async (proveedorId: string) => {
     // Obtener pedidos del proveedor que han sido renovados por vendedores
     const { data: compras, error: comprasError } = await supabase
       .from('compras')
-      .select(`
+      .select(
+        `
         id,
         precio,
         estado,
@@ -287,13 +307,17 @@ export const getHistorialRenovacionesPedidos = async (proveedorId: string) => {
         fecha_expiracion,
         productos:producto_id(nombre, precio_publico, tiempo_uso, precio_renovacion),
         usuarios:vendedor_id(nombres, apellidos, email, telefono, usuario)
-      `)
+      `
+      )
       .eq('proveedor_id', proveedorId)
       .eq('estado', 'renovado')
       .order('updated_at', { ascending: false })
 
     if (comprasError) {
-      console.error('Error fetching compras para renovaciones de pedidos:', comprasError)
+      console.error(
+        'Error fetching compras para renovaciones de pedidos:',
+        comprasError
+      )
       return []
     }
 
@@ -302,39 +326,46 @@ export const getHistorialRenovacionesPedidos = async (proveedorId: string) => {
     }
 
     // Mapear las compras renovadas (ya filtradas por la consulta)
-    const renovacionesPedidos = compras
-      .map(compra => {
-        const producto = Array.isArray(compra.productos) ? compra.productos[0] : compra.productos
-        const usuario = Array.isArray(compra.usuarios) ? compra.usuarios[0] : compra.usuarios
-        const precioRenovacion = producto?.precio_renovacion || 0
+    const renovacionesPedidos = compras.map((compra) => {
+      const producto = Array.isArray(compra.productos)
+        ? compra.productos[0]
+        : compra.productos
+      const usuario = Array.isArray(compra.usuarios)
+        ? compra.usuarios[0]
+        : compra.usuarios
+      const precioRenovacion = producto?.precio_renovacion || 0
 
-        // La fecha de renovación es cuando se actualizó la compra (cuando el vendedor renovó)
-        // Si no hay updated_at disponible, usar created_at como fallback
-        const fechaRenovacion = compra.updated_at || compra.created_at
+      // La fecha de renovación es cuando se actualizó la compra (cuando el vendedor renovó)
+      // Si no hay updated_at disponible, usar created_at como fallback
+      const fechaRenovacion = compra.updated_at || compra.created_at
 
-        return {
-          id: `renovacion_pedido_${compra.id}`,
-          usuario_id: proveedorId,
-          vendedor_id: usuario?.nombres || null,
-          monto: precioRenovacion,
-          estado: 'completado',
-          created_at: fechaRenovacion, // Usar fecha calculada de renovación
-          updated_at: fechaRenovacion,
-          tipo: 'renovacion_pedido' as const,
-          // Información adicional del producto y vendedor
-          productos: producto ? {
-            nombre: producto.nombre,
-            precio_publico: producto.precio_publico
-          } : undefined,
-          usuarios: usuario ? {
-            usuario: usuario.usuario,
-            nombres: usuario.nombres,
-            apellidos: usuario.apellidos,
-            email: usuario.email,
-            telefono: usuario.telefono
-          } : null
-        }
-      })
+      return {
+        id: `renovacion_pedido_${compra.id}`,
+        usuario_id: proveedorId,
+        vendedor_id: usuario?.nombres || null,
+        monto: precioRenovacion,
+        estado: 'completado',
+        created_at: fechaRenovacion, // Usar fecha calculada de renovación
+        updated_at: fechaRenovacion,
+        tipo: 'renovacion_pedido' as const,
+        // Información adicional del producto y vendedor
+        productos: producto
+          ? {
+              nombre: producto.nombre,
+              precio_publico: producto.precio_publico,
+            }
+          : undefined,
+        usuarios: usuario
+          ? {
+              usuario: usuario.usuario,
+              nombres: usuario.nombres,
+              apellidos: usuario.apellidos,
+              email: usuario.email,
+              telefono: usuario.telefono,
+            }
+          : null,
+      }
+    })
 
     return renovacionesPedidos
   } catch (error) {
@@ -349,7 +380,8 @@ export const getHistorialReembolsos = async (proveedorId: string) => {
     // Obtener compras reembolsadas donde el proveedor tuvo que pagar el reembolso
     const { data: comprasReembolsadas, error: comprasError } = await supabase
       .from('compras')
-      .select(`
+      .select(
+        `
         id,
         monto_reembolso,
         estado,
@@ -357,7 +389,8 @@ export const getHistorialReembolsos = async (proveedorId: string) => {
         created_at,
         productos:producto_id(nombre, precio_publico),
         usuarios:vendedor_id(nombres, apellidos, email, telefono, usuario)
-      `)
+      `
+      )
       .eq('proveedor_id', proveedorId)
       .eq('estado', 'reembolsado')
       .gt('monto_reembolso', 0)
@@ -373,10 +406,14 @@ export const getHistorialReembolsos = async (proveedorId: string) => {
     }
 
     // Mapear compras reembolsadas a transacciones de reembolso
-    const reembolsos = comprasReembolsadas.map(compra => {
-      const producto = Array.isArray(compra.productos) ? compra.productos[0] : compra.productos
-      const usuario = Array.isArray(compra.usuarios) ? compra.usuarios[0] : compra.usuarios
-      
+    const reembolsos = comprasReembolsadas.map((compra) => {
+      const producto = Array.isArray(compra.productos)
+        ? compra.productos[0]
+        : compra.productos
+      const usuario = Array.isArray(compra.usuarios)
+        ? compra.usuarios[0]
+        : compra.usuarios
+
       return {
         id: `reembolso_${compra.id}`,
         usuario_id: proveedorId,
@@ -386,17 +423,21 @@ export const getHistorialReembolsos = async (proveedorId: string) => {
         updated_at: compra.updated_at,
         tipo: 'reembolso' as const,
         // Información adicional del producto y vendedor
-        productos: producto ? {
-          nombre: producto.nombre,
-          precio_publico: producto.precio_publico
-        } : undefined,
-        usuarios: usuario ? {
-          usuario: usuario.usuario,
-          nombres: usuario.nombres,
-          apellidos: usuario.apellidos,
-          email: usuario.email,
-          telefono: usuario.telefono
-        } : null
+        productos: producto
+          ? {
+              nombre: producto.nombre,
+              precio_publico: producto.precio_publico,
+            }
+          : undefined,
+        usuarios: usuario
+          ? {
+              usuario: usuario.usuario,
+              nombres: usuario.nombres,
+              apellidos: usuario.apellidos,
+              email: usuario.email,
+              telefono: usuario.telefono,
+            }
+          : null,
       }
     })
 
@@ -443,12 +484,16 @@ export const getHistorialCompleto = async (usuarioId: string) => {
 
   if (error) {
     if (error.code === '42501') {
-      const unauthorized = new Error('Sesión expirada o usuario no autorizado') as Error & { code: '42501' }
+      const unauthorized = new Error(
+        'Sesión expirada o usuario no autorizado'
+      ) as Error & { code: '42501' }
       unauthorized.code = '42501'
       throw unauthorized
     }
     if (error.code === '22004') {
-      const required = new Error('Usuario requerido') as Error & { code: '22004' }
+      const required = new Error('Usuario requerido') as Error & {
+        code: '22004'
+      }
       required.code = '22004'
       throw required
     }
@@ -472,35 +517,55 @@ export const getHistorialCompleto = async (usuarioId: string) => {
       estado: String(row.estado ?? ''),
       created_at: String(row.fecha ?? row.created_at ?? ''),
       updated_at: String(row.fecha ?? row.updated_at ?? row.created_at ?? ''),
-      tipo: tipo as 'recarga' | 'retiro' | 'compra' | 'renovacion' | 'gasto_publicacion' | 'reembolso',
+      tipo: tipo as
+        | 'recarga'
+        | 'retiro'
+        | 'compra'
+        | 'renovacion'
+        | 'gasto_publicacion'
+        | 'reembolso',
       direccion: String(row.direccion ?? ''),
       subtipo: (row.subtipo ?? null) as 'pedido' | 'producto' | null,
       descripcion: (row.descripcion ?? null) as string | null,
     }
   })
+}
 
+// Fila de historial que devuelve getHistorialTransacciones. `estado` y `monto`
+// no están en el select, por eso quedan opcionales.
+type TransaccionHistorial = {
+  created_at?: string
+  id?: number
+  saldo?: number
+  updated_at?: string | null
+  usuario_id?: string
+  estado?: string
+  monto?: number
 }
 
 // Get stats de billetera para dashboard
 export const getBilleteraStats = async (usuarioId: string) => {
   const billetera = await getBilleteraByUsuarioId(usuarioId)
-  const transacciones = await getHistorialTransacciones(usuarioId)
+  const transacciones: TransaccionHistorial[] =
+    await getHistorialTransacciones(usuarioId)
 
   if (!billetera) {
     return {
       saldoActual: 0,
       totalRecargas: 0,
-      transaccionesRecientes: 0
+      transaccionesRecientes: 0,
     }
   }
 
+  // El select de getHistorialTransacciones no trae estado ni monto: el filtro
+  // nunca matchea y el total queda en 0 (comportamiento actual, sin cambios).
   const totalRecargas = transacciones
-    .filter((t: any) => t.estado === 'completado')
-    .reduce((sum: number, t: any) => sum + t.monto, 0)
+    .filter((t: { estado?: string }) => t.estado === 'completado')
+    .reduce((sum: number, t: { monto?: number }) => sum + (t.monto ?? 0), 0)
 
   return {
     saldoActual: billetera.saldo,
     totalRecargas,
-    transaccionesRecientes: transacciones.slice(0, 5).length
+    transaccionesRecientes: transacciones.slice(0, 5).length,
   }
-} 
+}

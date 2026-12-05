@@ -1,8 +1,20 @@
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
+import { useState, useEffect, type ChangeEvent } from 'react'
 import { Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
+import YapeQRImage from '@/assets/YapeQR.jpg'
+import { DEFAULT_CONVERSION } from '@/lib/conversion'
+import { DEFAULT_BINANCE_INFO, DEFAULT_YAPE_INFO } from '@/lib/recarga-info'
+import { SupabaseStorageService } from '@/lib/supabase'
+import { getProxiedImageUrl } from '@/hooks/use-image-proxy'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+  CardDescription,
+} from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Skeleton } from '@/components/ui/skeleton'
 import {
   Select,
   SelectContent,
@@ -10,17 +22,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Main } from '@/components/layout/main'
-import { useState, useEffect, type ChangeEvent } from 'react'
-import { toast } from 'sonner'
-import { useConfiguracion } from './hooks/use-configuracion'
-import { SignupSettingsCard } from './components/signup-settings-card'
 import { PurgaContableCard } from './components/purga-contable-card'
-import { DEFAULT_CONVERSION } from '@/lib/conversion'
-import { DEFAULT_BINANCE_INFO, DEFAULT_YAPE_INFO } from '@/lib/recarga-info'
-import { SupabaseStorageService } from '@/lib/supabase'
-import { getProxiedImageUrl } from '@/hooks/use-image-proxy'
-import YapeQRImage from '@/assets/YapeQR.jpg'
+import { SignupSettingsCard } from './components/signup-settings-card'
+import { useConfiguracion } from './hooks/use-configuracion'
 
 const REDIRECT_LANDING_OPTIONS = [
   { value: '/', label: 'Landing' },
@@ -28,13 +34,8 @@ const REDIRECT_LANDING_OPTIONS = [
 ] as const
 
 export default function ConfiguracionSistemaPage() {
-  const {
-    configuracion,
-    loading,
-    saving,
-    error,
-    saveConfiguracion
-  } = useConfiguracion()
+  const { configuracion, loading, saving, error, saveConfiguracion } =
+    useConfiguracion()
 
   // Estados locales para el formulario
   const [mantenimiento, setMantenimiento] = useState(false)
@@ -46,11 +47,19 @@ export default function ConfiguracionSistemaPage() {
   // Estado para información de recarga (Yape / Binance)
   const [commPhone, setCommPhone] = useState(DEFAULT_YAPE_INFO.comm_phone ?? '')
   const [qrUrl, setQrUrl] = useState<string>('')
-  const [yapeNumber, setYapeNumber] = useState(DEFAULT_YAPE_INFO.yape_number ?? '')
+  const [yapeNumber, setYapeNumber] = useState(
+    DEFAULT_YAPE_INFO.yape_number ?? ''
+  )
   const [yapeName, setYapeName] = useState(DEFAULT_YAPE_INFO.yape_name ?? '')
-  const [binanceId, setBinanceId] = useState(DEFAULT_BINANCE_INFO.binance_id ?? '')
-  const [binanceName, setBinanceName] = useState(DEFAULT_BINANCE_INFO.binance_name ?? '')
-  const [usdtRate, setUsdtRate] = useState(String(DEFAULT_BINANCE_INFO.usdt_rate ?? 3.2))
+  const [binanceId, setBinanceId] = useState(
+    DEFAULT_BINANCE_INFO.binance_id ?? ''
+  )
+  const [binanceName, setBinanceName] = useState(
+    DEFAULT_BINANCE_INFO.binance_name ?? ''
+  )
+  const [usdtRate, setUsdtRate] = useState(
+    String(DEFAULT_BINANCE_INFO.usdt_rate ?? 3.2)
+  )
   const [binanceQrUrl, setBinanceQrUrl] = useState<string>('')
   const [uploadingQr, setUploadingQr] = useState(false)
   const [uploadingBinanceQr, setUploadingBinanceQr] = useState(false)
@@ -63,7 +72,7 @@ export default function ConfiguracionSistemaPage() {
   // Rutas antiguas guardadas a mano que no están en las opciones
   const legacyRedirectLandingUrl =
     redirectLandingUrl &&
-    !REDIRECT_LANDING_OPTIONS.some(o => o.value === redirectLandingUrl)
+    !REDIRECT_LANDING_OPTIONS.some((o) => o.value === redirectLandingUrl)
       ? redirectLandingUrl
       : null
 
@@ -84,8 +93,12 @@ export default function ConfiguracionSistemaPage() {
 
       const binance = configuracion.binance_info
       setBinanceId(binance?.binance_id ?? DEFAULT_BINANCE_INFO.binance_id ?? '')
-      setBinanceName(binance?.binance_name ?? DEFAULT_BINANCE_INFO.binance_name ?? '')
-      setUsdtRate(String(binance?.usdt_rate ?? DEFAULT_BINANCE_INFO.usdt_rate ?? 3.2))
+      setBinanceName(
+        binance?.binance_name ?? DEFAULT_BINANCE_INFO.binance_name ?? ''
+      )
+      setUsdtRate(
+        String(binance?.usdt_rate ?? DEFAULT_BINANCE_INFO.usdt_rate ?? 3.2)
+      )
       setBinanceQrUrl(binance?.qr_url ?? '')
 
       setBannerImages(configuracion.banner_images_urls ?? [])
@@ -93,9 +106,6 @@ export default function ConfiguracionSistemaPage() {
       setPromotionsImages(configuracion.promotions_images ?? [])
     }
   }, [configuracion])
-
-
-
 
   const handleQrUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -165,7 +175,9 @@ export default function ConfiguracionSistemaPage() {
       setBannerImages((prev) => prev.filter((u) => u !== url))
       toast.success('Banner eliminado')
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Error al eliminar banner')
+      toast.error(
+        err instanceof Error ? err.message : 'Error al eliminar banner'
+      )
     }
   }
 
@@ -236,464 +248,538 @@ export default function ConfiguracionSistemaPage() {
   }
 
   // Verificar si hay cambios pendientes
-    const currentYape = configuracion?.yape_info
+  const currentYape = configuracion?.yape_info
   const currentBinance = configuracion?.binance_info
 
-  const hasChanges = configuracion && (
-    mantenimiento !== configuracion.mantenimiento ||
-    emailSoporte !== (configuracion.email_soporte || '') ||
-    comision !== configuracion.comision ||
-    conversion !== configuracion.conversion ||
-    comisionPublicacion !== configuracion.comision_publicacion_producto ||
-    commPhone !== (currentYape?.comm_phone ?? DEFAULT_YAPE_INFO.comm_phone ?? '') ||
-    qrUrl !== (currentYape?.qr_url ?? '') ||
-    yapeNumber !== (currentYape?.yape_number ?? DEFAULT_YAPE_INFO.yape_number ?? '') ||
-    yapeName !== (currentYape?.yape_name ?? DEFAULT_YAPE_INFO.yape_name ?? '') ||
-    binanceId !== (currentBinance?.binance_id ?? DEFAULT_BINANCE_INFO.binance_id ?? '') ||
-    binanceName !== (currentBinance?.binance_name ?? DEFAULT_BINANCE_INFO.binance_name ?? '') ||
-    usdtRate !== String(currentBinance?.usdt_rate ?? DEFAULT_BINANCE_INFO.usdt_rate ?? 3.2) ||
-    binanceQrUrl !== (currentBinance?.qr_url ?? '') ||
-    JSON.stringify(bannerImages) !== JSON.stringify(configuracion.banner_images_urls ?? []) ||
-    redirectLandingUrl !== (configuracion.redirect_landing_url ?? '') ||
-    JSON.stringify(promotionsImages) !== JSON.stringify(configuracion.promotions_images ?? [])
-  )
+  const hasChanges =
+    configuracion &&
+    (mantenimiento !== configuracion.mantenimiento ||
+      emailSoporte !== (configuracion.email_soporte || '') ||
+      comision !== configuracion.comision ||
+      conversion !== configuracion.conversion ||
+      comisionPublicacion !== configuracion.comision_publicacion_producto ||
+      commPhone !==
+        (currentYape?.comm_phone ?? DEFAULT_YAPE_INFO.comm_phone ?? '') ||
+      qrUrl !== (currentYape?.qr_url ?? '') ||
+      yapeNumber !==
+        (currentYape?.yape_number ?? DEFAULT_YAPE_INFO.yape_number ?? '') ||
+      yapeName !==
+        (currentYape?.yape_name ?? DEFAULT_YAPE_INFO.yape_name ?? '') ||
+      binanceId !==
+        (currentBinance?.binance_id ?? DEFAULT_BINANCE_INFO.binance_id ?? '') ||
+      binanceName !==
+        (currentBinance?.binance_name ??
+          DEFAULT_BINANCE_INFO.binance_name ??
+          '') ||
+      usdtRate !==
+        String(
+          currentBinance?.usdt_rate ?? DEFAULT_BINANCE_INFO.usdt_rate ?? 3.2
+        ) ||
+      binanceQrUrl !== (currentBinance?.qr_url ?? '') ||
+      JSON.stringify(bannerImages) !==
+        JSON.stringify(configuracion.banner_images_urls ?? []) ||
+      redirectLandingUrl !== (configuracion.redirect_landing_url ?? '') ||
+      JSON.stringify(promotionsImages) !==
+        JSON.stringify(configuracion.promotions_images ?? []))
 
   if (loading) {
     return (
-        <Main>
-          <div className='mb-2 flex flex-wrap items-center justify-between space-y-2'>
-            <div>
-              <Skeleton className="h-8 w-64" />
-              <Skeleton className="h-4 w-96 mt-2" />
-            </div>
+      <Main>
+        <div className='mb-2 flex flex-wrap items-center justify-between space-y-2'>
+          <div>
+            <Skeleton className='h-8 w-64' />
+            <Skeleton className='mt-2 h-4 w-96' />
           </div>
-          <div className='grid gap-6 md:grid-cols-2'>
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Card key={i}>
-                <CardHeader>
-                  <Skeleton className="h-6 w-32" />
-                  <Skeleton className="h-4 w-48" />
-                </CardHeader>
-                <CardContent>
-                  <Skeleton className="h-10 w-full mb-4" />
-                  <Skeleton className="h-9 w-20" />
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </Main>
+        </div>
+        <div className='grid gap-6 md:grid-cols-2'>
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Card key={i}>
+              <CardHeader>
+                <Skeleton className='h-6 w-32' />
+                <Skeleton className='h-4 w-48' />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className='mb-4 h-10 w-full' />
+                <Skeleton className='h-9 w-20' />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </Main>
     )
   }
 
   return (
-      <Main>
-        <div className='mb-2 flex flex-wrap items-center justify-between space-y-2'>
-          <div>
-            <h2 className='text-2xl font-bold tracking-tight'>Gestión de Configuración del Sistema</h2>
-            <p className='text-muted-foreground'>
-              Administra la configuración general del sistema y comisiones.
-            </p>
-            {error && (
-              <p className="text-sm text-destructive mt-1">{error}</p>
-            )}
-          </div>
-          <div className='flex items-center gap-2'>
+    <Main>
+      <div className='mb-2 flex flex-wrap items-center justify-between space-y-2'>
+        <div>
+          <h2 className='text-2xl font-bold tracking-tight'>
+            Gestión de Configuración del Sistema
+          </h2>
+          <p className='text-muted-foreground'>
+            Administra la configuración general del sistema y comisiones.
+          </p>
+          {error && <p className='text-destructive mt-1 text-sm'>{error}</p>}
+        </div>
+        <div className='flex items-center gap-2'>
+          <Button
+            onClick={handleSaveAll}
+            disabled={saving || !hasChanges}
+            size='sm'
+          >
+            {saving ? 'Guardando...' : 'Guardar Cambios'}
+          </Button>
+        </div>
+      </div>
+
+      <div className='grid gap-6 pt-10 md:grid-cols-2 lg:grid-cols-2'>
+        {/* Registro de usuarios */}
+        <SignupSettingsCard />
+
+        {/* Email de soporte */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Email de Soporte</CardTitle>
+            <CardDescription>
+              Correo electrónico visible para consultas y soporte.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Input
+              value={emailSoporte}
+              onChange={(e) => setEmailSoporte(e.target.value)}
+              placeholder='soporte@streaming.com'
+              type='email'
+              disabled={saving}
+            />
             <Button
+              className='mt-4'
               onClick={handleSaveAll}
               disabled={saving || !hasChanges}
-              size="sm"
+              size='sm'
             >
-              {saving ? 'Guardando...' : 'Guardar Cambios'}
+              {saving ? 'Guardando...' : 'Guardar'}
             </Button>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
-        <div className='grid gap-6 md:grid-cols-2 lg:grid-cols-2 pt-10'>
-
-          {/* Registro de usuarios */}
-          <SignupSettingsCard />
-
-          {/* Email de soporte */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Email de Soporte</CardTitle>
-              <CardDescription>
-                Correo electrónico visible para consultas y soporte.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
+        {/* Comisión global */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Comisión Global (%)</CardTitle>
+            <CardDescription>
+              Porcentaje de comisión aplicado a los retiros de los usuarios.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className='flex items-center gap-4'>
               <Input
-                value={emailSoporte}
-                onChange={e => setEmailSoporte(e.target.value)}
-                placeholder='soporte@streaming.com'
-                type="email"
+                type='text'
+                inputMode='decimal'
+                value={comision}
+                onChange={(e) => {
+                  const raw = e.target.value
+                  if (raw === '' || !Number.isNaN(Number(raw)))
+                    setComision(raw === '' ? 0 : Number(raw))
+                }}
+                className='w-32'
                 disabled={saving}
               />
-              <Button 
-                className='mt-4' 
-                onClick={handleSaveAll}
-                disabled={saving || !hasChanges}
-                size="sm"
-              >
-                {saving ? 'Guardando...' : 'Guardar'}
-              </Button>
-            </CardContent>
-          </Card>
+              <span className='text-muted-foreground text-sm'>%</span>
+            </div>
+            <Button
+              className='mt-4'
+              onClick={handleSaveAll}
+              disabled={saving || !hasChanges}
+              size='sm'
+            >
+              {saving ? 'Guardando...' : 'Guardar'}
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
 
-          {/* Comisión global */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Comisión Global (%)</CardTitle>
-              <CardDescription>
-                Porcentaje de comisión aplicado a los retiros de los usuarios.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-4">
-                <Input
-                  type='number'
-                  value={comision}
-                  min={0}
-                  max={100}
-                  step={0.1}
-                  onChange={e => setComision(Number(e.target.value))}
-                  className='w-32'
-                  disabled={saving}
-                />
-                <span className="text-sm text-muted-foreground">%</span>
-              </div>
-              <Button 
-                className='mt-4' 
-                onClick={handleSaveAll}
-                disabled={saving || !hasChanges}
-                size="sm"
-              >
-                {saving ? 'Guardando...' : 'Guardar'}
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Fila adicional para conversión y comisión publicación */}
-        <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2 mt-6">
-          {/* Tasa de conversión */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Tasa de Conversión</CardTitle>
-              <CardDescription>
-                Factor de conversión usado en cálculos del sistema.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-4">
-                <Input
-                  type='number'
-                  value={conversion}
-                  min={0}
-                  step={0.01}
-                  onChange={e => setConversion(Number(e.target.value))}
-                  className='w-32'
-                  disabled={saving}
-                />
-                <span className="text-sm text-muted-foreground">factor</span>
-              </div>
-              <Button 
-                className='mt-4' 
-                onClick={handleSaveAll}
-                disabled={saving || !hasChanges}
-                size="sm"
-              >
-                {saving ? 'Guardando...' : 'Guardar'}
-              </Button>
-            </CardContent>
-          </Card>
-
-          {/* Comisión de publicación */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Comisión Publicación Producto</CardTitle>
-              <CardDescription>
-                Costo base por 30 días para proveedores sin configuración
-                propia. El cobro se escala según la duración del cartel.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-4">
-                <Input
-                  type='number'
-                  value={comisionPublicacion}
-                  min={0}
-                  step={0.01}
-                  onChange={e => setComisionPublicacion(Number(e.target.value))}
-                  className='w-32'
-                  disabled={saving}
-                />
-                <span className="text-sm text-muted-foreground">COP</span>
-              </div>
-              <Button 
-                className='mt-4' 
-                onClick={handleSaveAll}
-                disabled={saving || !hasChanges}
-                size="sm"
-              >
-                {saving ? 'Guardando...' : 'Guardar'}
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Información de recarga (Yape / Binance) */}
-        <div className="grid gap-6 md:grid-cols-2 mt-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Información de Recarga - Yape</CardTitle>
-              <CardDescription>
-                QR, número de Yape y teléfono de comunicación visibles en el dialog de recarga.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Número de comunicación (WhatsApp)</label>
-                <Input
-                  value={commPhone}
-                  onChange={e => setCommPhone(e.target.value)}
-                  placeholder="51913190401"
-                  disabled={saving}
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Número de Yape</label>
-                <Input
-                  value={yapeNumber}
-                  onChange={e => setYapeNumber(e.target.value)}
-                  placeholder="+51 913 190 401"
-                  disabled={saving}
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Nombre del titular (Yape)</label>
-                <Input
-                  value={yapeName}
-                  onChange={e => setYapeName(e.target.value)}
-                  placeholder="Juan Laura P."
-                  disabled={saving}
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">QR de Yape</label>
-                {qrUrl && (
-                  <img src={getProxiedImageUrl(qrUrl)} alt="QR Yape" loading="lazy" decoding="async" className="h-40 w-40 object-contain border rounded" />
-                )}
-                {!qrUrl && (
-                  <img src={YapeQRImage} alt="QR Yape por defecto" className="h-40 w-40 object-contain border rounded opacity-70" />
-                )}
-                <Input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleQrUpload}
-                  disabled={saving || uploadingQr}
-                />
-                {uploadingQr && <p className="text-xs text-muted-foreground">Subiendo QR...</p>}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Información de Recarga - Binance</CardTitle>
-              <CardDescription>
-                Datos de la cuenta Binance y QR mostrados en el dialog de recarga.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium">ID de Binance</label>
-                <Input
-                  value={binanceId}
-                  onChange={e => setBinanceId(e.target.value)}
-                  placeholder="1096171177"
-                  disabled={saving}
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Nombre del titular (Binance)</label>
-                <Input
-                  value={binanceName}
-                  onChange={e => setBinanceName(e.target.value)}
-                  placeholder="Melvy L."
-                  disabled={saving}
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Tasa (1 USDT en soles)</label>
-                <Input
-                  type="number"
-                  value={usdtRate}
-                  min={0}
-                  step={0.01}
-                  onChange={e => setUsdtRate(e.target.value)}
-                  disabled={saving}
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">QR de Binance</label>
-                {binanceQrUrl && (
-                  <img src={getProxiedImageUrl(binanceQrUrl)} alt="QR Binance" loading="lazy" decoding="async" className="h-40 w-40 object-contain border rounded" />
-                )}
-                {!binanceQrUrl && (
-                  <p className="text-xs text-muted-foreground">Sin QR configurado</p>
-                )}
-                <Input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleBinanceQrUpload}
-                  disabled={saving || uploadingBinanceQr}
-                />
-                {uploadingBinanceQr && <p className="text-xs text-muted-foreground">Subiendo QR...</p>}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Banners */}
-        <div className="grid gap-6 md:grid-cols-1 mt-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Banners</CardTitle>
-              <CardDescription>
-                Imágenes del carrusel mostrado en la landing.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {bannerImages.map((url) => (
-                  <div key={url} className="relative border rounded overflow-hidden">
-                    <img src={getProxiedImageUrl(url)} alt="Banner" loading="lazy" decoding="async" className="h-32 w-full object-contain" />
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      size="sm"
-                      className="absolute top-1 right-1"
-                      onClick={() => handleBannerDelete(url)}
-                      disabled={saving || uploadingBanner}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                ))}
-              </div>
-              <div className="space-y-2">
-                <Input
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  onChange={handleBannerUpload}
-                  disabled={saving || uploadingBanner}
-                />
-                {uploadingBanner && <p className="text-xs text-muted-foreground">Subiendo banner(s)...</p>}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Redirección de landing */}
-        <div className="grid gap-6 md:grid-cols-1 mt-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Redirección de Landing</CardTitle>
-              <CardDescription>
-                Ruta a la que se redirige a los usuarios al entrar (por ejemplo / o /sign-in).
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Select
-                value={redirectLandingUrl}
-                onValueChange={setRedirectLandingUrl}
+      {/* Fila adicional para conversión y comisión publicación */}
+      <div className='mt-6 grid gap-6 md:grid-cols-1 lg:grid-cols-2'>
+        {/* Tasa de conversión */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Tasa de Conversión</CardTitle>
+            <CardDescription>
+              Factor de conversión usado en cálculos del sistema.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className='flex items-center gap-4'>
+              <Input
+                type='text'
+                inputMode='decimal'
+                value={conversion}
+                onChange={(e) => {
+                  const raw = e.target.value
+                  if (raw === '' || !Number.isNaN(Number(raw)))
+                    setConversion(raw === '' ? 0 : Number(raw))
+                }}
+                className='w-32'
                 disabled={saving}
-              >
-                <SelectTrigger className='w-full md:w-64'>
-                  <SelectValue placeholder='Selecciona una ruta' />
-                </SelectTrigger>
-                <SelectContent>
-                  {REDIRECT_LANDING_OPTIONS.map(option => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label} ({option.value})
-                    </SelectItem>
-                  ))}
-                  {legacyRedirectLandingUrl && (
-                    <SelectItem value={legacyRedirectLandingUrl}>
-                      {legacyRedirectLandingUrl}
-                    </SelectItem>
-                  )}
-                </SelectContent>
-              </Select>
-              <Button
-                className='mt-4'
-                onClick={handleSaveAll}
-                disabled={saving || !hasChanges}
-                size="sm"
-              >
-                {saving ? 'Guardando...' : 'Guardar'}
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
+              />
+              <span className='text-muted-foreground text-sm'>factor</span>
+            </div>
+            <Button
+              className='mt-4'
+              onClick={handleSaveAll}
+              disabled={saving || !hasChanges}
+              size='sm'
+            >
+              {saving ? 'Guardando...' : 'Guardar'}
+            </Button>
+          </CardContent>
+        </Card>
 
-        {/* Imágenes de promoción */}
-        <div className="grid gap-6 md:grid-cols-1 mt-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Imágenes de Promoción</CardTitle>
-              <CardDescription>
-                Imágenes del carrusel mostrado como modal en la landing.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {promotionsImages.map((url) => (
-                  <div key={url} className="relative border rounded overflow-hidden">
-                    <img src={getProxiedImageUrl(url)} alt="Promoción" loading="lazy" decoding="async" className="h-32 w-full object-contain" />
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      size="sm"
-                      className="absolute top-1 right-1"
-                      onClick={() => handlePromotionsDelete(url)}
-                      disabled={saving || uploadingPromotions}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                ))}
-              </div>
-              <div className="space-y-2">
-                <Input
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  onChange={handlePromotionsUpload}
-                  disabled={saving || uploadingPromotions}
+        {/* Comisión de publicación */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Comisión Publicación Producto</CardTitle>
+            <CardDescription>
+              Costo base por 30 días para proveedores sin configuración propia.
+              El cobro se escala según la duración del cartel.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className='flex items-center gap-4'>
+              <Input
+                type='text'
+                inputMode='decimal'
+                value={comisionPublicacion}
+                onChange={(e) => {
+                  const raw = e.target.value
+                  if (raw === '' || !Number.isNaN(Number(raw)))
+                    setComisionPublicacion(raw === '' ? 0 : Number(raw))
+                }}
+                className='w-32'
+                disabled={saving}
+              />
+              <span className='text-muted-foreground text-sm'>COP</span>
+            </div>
+            <Button
+              className='mt-4'
+              onClick={handleSaveAll}
+              disabled={saving || !hasChanges}
+              size='sm'
+            >
+              {saving ? 'Guardando...' : 'Guardar'}
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Información de recarga (Yape / Binance) */}
+      <div className='mt-6 grid gap-6 md:grid-cols-2'>
+        <Card>
+          <CardHeader>
+            <CardTitle>Información de Recarga - Yape</CardTitle>
+            <CardDescription>
+              QR, número de Yape y teléfono de comunicación visibles en el
+              dialog de recarga.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='space-y-2'>
+              <label className='text-sm font-medium'>
+                Número de comunicación (WhatsApp)
+              </label>
+              <Input
+                value={commPhone}
+                onChange={(e) => setCommPhone(e.target.value)}
+                placeholder='51913190401'
+                disabled={saving}
+              />
+            </div>
+            <div className='space-y-2'>
+              <label className='text-sm font-medium'>Número de Yape</label>
+              <Input
+                value={yapeNumber}
+                onChange={(e) => setYapeNumber(e.target.value)}
+                placeholder='+51 913 190 401'
+                disabled={saving}
+              />
+            </div>
+            <div className='space-y-2'>
+              <label className='text-sm font-medium'>
+                Nombre del titular (Yape)
+              </label>
+              <Input
+                value={yapeName}
+                onChange={(e) => setYapeName(e.target.value)}
+                placeholder='Juan Laura P.'
+                disabled={saving}
+              />
+            </div>
+            <div className='space-y-2'>
+              <label className='text-sm font-medium'>QR de Yape</label>
+              {qrUrl && (
+                <img
+                  src={getProxiedImageUrl(qrUrl)}
+                  alt='QR Yape'
+                  loading='lazy'
+                  decoding='async'
+                  className='h-40 w-40 rounded border object-contain'
                 />
-                {uploadingPromotions && <p className="text-xs text-muted-foreground">Subiendo promoción(es)...</p>}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+              )}
+              {!qrUrl && (
+                <img
+                  src={YapeQRImage}
+                  alt='QR Yape por defecto'
+                  className='h-40 w-40 rounded border object-contain opacity-70'
+                />
+              )}
+              <Input
+                type='file'
+                accept='image/*'
+                onChange={handleQrUpload}
+                disabled={saving || uploadingQr}
+              />
+              {uploadingQr && (
+                <p className='text-muted-foreground text-xs'>Subiendo QR...</p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
 
+        <Card>
+          <CardHeader>
+            <CardTitle>Información de Recarga - Binance</CardTitle>
+            <CardDescription>
+              Datos de la cuenta Binance y QR mostrados en el dialog de recarga.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='space-y-2'>
+              <label className='text-sm font-medium'>ID de Binance</label>
+              <Input
+                value={binanceId}
+                onChange={(e) => setBinanceId(e.target.value)}
+                placeholder='1096171177'
+                disabled={saving}
+              />
+            </div>
+            <div className='space-y-2'>
+              <label className='text-sm font-medium'>
+                Nombre del titular (Binance)
+              </label>
+              <Input
+                value={binanceName}
+                onChange={(e) => setBinanceName(e.target.value)}
+                placeholder='Melvy L.'
+                disabled={saving}
+              />
+            </div>
+            <div className='space-y-2'>
+              <label className='text-sm font-medium'>
+                Tasa (1 USDT en soles)
+              </label>
+              <Input
+                type='text'
+                inputMode='decimal'
+                value={usdtRate}
+                onChange={(e) => setUsdtRate(e.target.value)}
+                disabled={saving}
+              />
+            </div>
+            <div className='space-y-2'>
+              <label className='text-sm font-medium'>QR de Binance</label>
+              {binanceQrUrl && (
+                <img
+                  src={getProxiedImageUrl(binanceQrUrl)}
+                  alt='QR Binance'
+                  loading='lazy'
+                  decoding='async'
+                  className='h-40 w-40 rounded border object-contain'
+                />
+              )}
+              {!binanceQrUrl && (
+                <p className='text-muted-foreground text-xs'>
+                  Sin QR configurado
+                </p>
+              )}
+              <Input
+                type='file'
+                accept='image/*'
+                onChange={handleBinanceQrUpload}
+                disabled={saving || uploadingBinanceQr}
+              />
+              {uploadingBinanceQr && (
+                <p className='text-muted-foreground text-xs'>Subiendo QR...</p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
+      {/* Banners */}
+      <div className='mt-6 grid gap-6 md:grid-cols-1'>
+        <Card>
+          <CardHeader>
+            <CardTitle>Banners</CardTitle>
+            <CardDescription>
+              Imágenes del carrusel mostrado en la landing.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='grid grid-cols-2 gap-4 md:grid-cols-4'>
+              {bannerImages.map((url) => (
+                <div
+                  key={url}
+                  className='relative overflow-hidden rounded border'
+                >
+                  <img
+                    src={getProxiedImageUrl(url)}
+                    alt='Banner'
+                    loading='lazy'
+                    decoding='async'
+                    className='h-32 w-full object-contain'
+                  />
+                  <Button
+                    type='button'
+                    variant='destructive'
+                    size='sm'
+                    className='absolute top-1 right-1'
+                    onClick={() => handleBannerDelete(url)}
+                    disabled={saving || uploadingBanner}
+                  >
+                    <Trash2 className='h-4 w-4' />
+                  </Button>
+                </div>
+              ))}
+            </div>
+            <div className='space-y-2'>
+              <Input
+                type='file'
+                accept='image/*'
+                multiple
+                onChange={handleBannerUpload}
+                disabled={saving || uploadingBanner}
+              />
+              {uploadingBanner && (
+                <p className='text-muted-foreground text-xs'>
+                  Subiendo banner(s)...
+                </p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
-        {/* Purga contable */}
-        <div className="grid gap-6 md:grid-cols-1 mt-6">
-          <PurgaContableCard />
-        </div>
+      {/* Redirección de landing */}
+      <div className='mt-6 grid gap-6 md:grid-cols-1'>
+        <Card>
+          <CardHeader>
+            <CardTitle>Redirección de Landing</CardTitle>
+            <CardDescription>
+              Ruta a la que se redirige a los usuarios al entrar (por ejemplo /
+              o /sign-in).
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Select
+              value={redirectLandingUrl}
+              onValueChange={setRedirectLandingUrl}
+              disabled={saving}
+            >
+              <SelectTrigger className='w-full md:w-64'>
+                <SelectValue placeholder='Selecciona una ruta' />
+              </SelectTrigger>
+              <SelectContent>
+                {REDIRECT_LANDING_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label} ({option.value})
+                  </SelectItem>
+                ))}
+                {legacyRedirectLandingUrl && (
+                  <SelectItem value={legacyRedirectLandingUrl}>
+                    {legacyRedirectLandingUrl}
+                  </SelectItem>
+                )}
+              </SelectContent>
+            </Select>
+            <Button
+              className='mt-4'
+              onClick={handleSaveAll}
+              disabled={saving || !hasChanges}
+              size='sm'
+            >
+              {saving ? 'Guardando...' : 'Guardar'}
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
 
-        {/* Modal de confirmación para modo mantenimiento */}
-        {/* <MantenimientoConfirmDialog
+      {/* Imágenes de promoción */}
+      <div className='mt-6 grid gap-6 md:grid-cols-1'>
+        <Card>
+          <CardHeader>
+            <CardTitle>Imágenes de Promoción</CardTitle>
+            <CardDescription>
+              Imágenes del carrusel mostrado como modal en la landing.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='grid grid-cols-2 gap-4 md:grid-cols-4'>
+              {promotionsImages.map((url) => (
+                <div
+                  key={url}
+                  className='relative overflow-hidden rounded border'
+                >
+                  <img
+                    src={getProxiedImageUrl(url)}
+                    alt='Promoción'
+                    loading='lazy'
+                    decoding='async'
+                    className='h-32 w-full object-contain'
+                  />
+                  <Button
+                    type='button'
+                    variant='destructive'
+                    size='sm'
+                    className='absolute top-1 right-1'
+                    onClick={() => handlePromotionsDelete(url)}
+                    disabled={saving || uploadingPromotions}
+                  >
+                    <Trash2 className='h-4 w-4' />
+                  </Button>
+                </div>
+              ))}
+            </div>
+            <div className='space-y-2'>
+              <Input
+                type='file'
+                accept='image/*'
+                multiple
+                onChange={handlePromotionsUpload}
+                disabled={saving || uploadingPromotions}
+              />
+              {uploadingPromotions && (
+                <p className='text-muted-foreground text-xs'>
+                  Subiendo promoción(es)...
+                </p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Purga contable */}
+      <div className='mt-6 grid gap-6 md:grid-cols-1'>
+        <PurgaContableCard />
+      </div>
+
+      {/* Modal de confirmación para modo mantenimiento */}
+      {/* <MantenimientoConfirmDialog
           open={showConfirmDialog}
           onOpenChange={setShowConfirmDialog}
           activar={pendingMantenimiento}
           onConfirm={confirmMantenimientoChange}
         /> */}
-      </Main>
+    </Main>
   )
 }

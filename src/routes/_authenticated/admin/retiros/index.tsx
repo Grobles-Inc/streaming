@@ -4,4 +4,3 @@ import { RetirosPage } from '@/features/admin/retiros'
 export const Route = createFileRoute('/_authenticated/admin/retiros/')({
   component: RetirosPage,
 })
-

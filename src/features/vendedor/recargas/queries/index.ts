@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import * as recargasService from '../services'
 import { toast } from 'sonner'
+import * as recargasService from '../services'
+import type { RecargaUpdate } from '../services'
 
 export const useRecargas = (vendedorId: string) => {
   return useQuery({
@@ -60,9 +61,9 @@ export const useCreateRecarga = () => {
 
 export const useUpdateRecarga = () => {
   const queryClient = useQueryClient()
-  
+
   return useMutation({
-    mutationFn: ({ id, updates }: { id: string; updates: any }) => 
+    mutationFn: ({ id, updates }: { id: string; updates: RecargaUpdate }) =>
       recargasService.updateRecarga(id, updates),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['recargas'] })
@@ -76,7 +77,7 @@ export const useUpdateRecarga = () => {
 
 export const useReciclarRecarga = () => {
   const queryClient = useQueryClient()
-  
+
   return useMutation({
     mutationFn: (id: string) => recargasService.reciclarRecarga(id),
     onSuccess: () => {

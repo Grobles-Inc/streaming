@@ -1,18 +1,15 @@
-
-import { Button } from '@/components/ui/button'
+import { DataTable, DataTableFacetedFilter } from '@/components/data-table'
 import { Main } from '@/components/layout/main'
+import { PageHeader } from '@/components/layout/page-header'
 import { columns } from './components/users-columns'
 import { UsersDialogs } from './components/users-dialogs'
 import { UsersPrimaryButtons } from './components/users-primary-buttons'
-import { UsersTable } from './components/users-table'
 import UsersProvider, { useUsersContext } from './context/users-context'
+import { USERS_COLUMNS, userTypes } from './data/data'
 import { useUsersTabla } from './hooks/use-users-tabla'
 
 function UsersContent() {
-  const {
-    error,
-    refreshUsers
-  } = useUsersContext()
+  const { error, refreshUsers } = useUsersContext()
 
   const {
     rows,
@@ -28,66 +25,59 @@ function UsersContent() {
     onColumnFiltersChange,
   } = useUsersTabla()
 
-  const loadError = tableError?.message ?? error
-
-  if (loadError) {
-    return (
-      <Main>
-        <div className="flex items-center justify-center h-64">
-          <div className="text-center">
-            <h3 className="text-lg font-semibold text-red-600">Error al cargar usuarios</h3>
-            <p className="text-sm text-gray-600 mt-2">{loadError}</p>
-            <Button
-              onClick={() => {
-                refetch()
-                refreshUsers()
-              }}
-              className="mt-4"
-            >
-              Intentar nuevamente
-            </Button>
-          </div>
-        </div>
-      </Main>
-    )
+  const handleRetry = () => {
+    refetch()
+    refreshUsers()
   }
 
   return (
     <>
       <Main>
-        <div className='mb-2 flex flex-wrap items-center justify-between space-y-2'>
-          <div>
-            <h2 className='text-2xl font-bold tracking-tight'>Usuarios</h2>
-            <p className='text-muted-foreground'>
-              Gestiona los usuarios y sus roles.
-            </p>
-          </div>
-          <div className="flex items-center space-x-2">
-            {/* <Button
-              variant="outline"
-              onClick={() => setOpen('disabledUsers')}
-              size="sm"
-            >
-              Ver usuarios deshabilitados
-            </Button> */}
-            <UsersPrimaryButtons />
-          </div>
-        </div>
-        
-        <div className='-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12'>
-          <UsersTable
-            data={rows}
-            columns={columns}
-            total={total}
-            loading={isLoading}
-            pagination={pagination}
-            onPaginationChange={onPaginationChange}
-            sorting={sorting}
-            onSortingChange={onSortingChange}
-            columnFilters={columnFilters}
-            onColumnFiltersChange={onColumnFiltersChange}
-          />
-        </div>
+        <PageHeader
+          title='Usuarios'
+          description='Gestiona los usuarios y sus roles.'
+          actions={<UsersPrimaryButtons />}
+        />
+
+        <DataTable
+          columns={columns}
+          data={rows}
+          total={total}
+          loading={isLoading}
+          error={tableError?.message ?? error}
+          onRetry={handleRetry}
+          pagination={pagination}
+          onPaginationChange={onPaginationChange}
+          sorting={sorting}
+          onSortingChange={onSortingChange}
+          columnFilters={columnFilters}
+          onColumnFiltersChange={onColumnFiltersChange}
+          // El RPC acepta p_sort_by/p_sort_dir, así que el orden se mantiene
+          enableSorting
+          onRefresh={handleRetry}
+          isRefreshing={isLoading}
+          search={{
+            columnId: USERS_COLUMNS.usuario,
+            placeholder: 'Buscar por usuario',
+          }}
+          filters={(table) => (
+            <DataTableFacetedFilter
+              table={table}
+              columnId={USERS_COLUMNS.rol}
+              title='Rol'
+              options={userTypes}
+            />
+          )}
+          getRowId={(row) => String(row.id)}
+          loadingCopy={{
+            title: 'Cargando usuarios...',
+            description: 'Estamos obteniendo el listado de usuarios.',
+          }}
+          emptyCopy={{
+            title: 'No hay usuarios disponibles',
+            description: 'No se encontraron usuarios con los filtros actuales.',
+          }}
+        />
       </Main>
 
       <UsersDialogs />

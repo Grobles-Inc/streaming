@@ -1,14 +1,15 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import * as productosService from '../services'
-import { toast } from 'sonner'
 import type { Database } from '@/types/supabase'
+import { toast } from 'sonner'
+import * as productosService from '../services'
 
 type ProductoInsert = Database['public']['Tables']['productos']['Insert']
 
 export const useProductosByProveedor = (proveedorId: string) => {
   return useQuery({
     queryKey: ['productos', 'proveedor', proveedorId],
-    queryFn: () => productosService.getProductosByProveedorConVerificacion(proveedorId),
+    queryFn: () =>
+      productosService.getProductosByProveedorConVerificacion(proveedorId),
     enabled: !!proveedorId,
     staleTime: 1000 * 60 * 5, // 5 minutos
   })
@@ -20,8 +21,16 @@ export const useProductosPaginatedByProveedor = (
   pageSize: number = 10
 ) => {
   return useQuery({
-    queryKey: ['productos', 'proveedor', proveedorId, 'paginated', page, pageSize],
-    queryFn: () => productosService.getProductosPaginated(proveedorId, page, pageSize),
+    queryKey: [
+      'productos',
+      'proveedor',
+      proveedorId,
+      'paginated',
+      page,
+      pageSize,
+    ],
+    queryFn: () =>
+      productosService.getProductosPaginated(proveedorId, page, pageSize),
     enabled: !!proveedorId,
   })
 }
@@ -76,7 +85,8 @@ export const useVerificarSaldoSuficiente = (
 ) => {
   return useQuery({
     queryKey: ['verificar-saldo', proveedorId, tipo, dias],
-    queryFn: () => productosService.verificarSaldoSuficiente(proveedorId, tipo, dias),
+    queryFn: () =>
+      productosService.verificarSaldoSuficiente(proveedorId, tipo, dias),
     enabled: !!proveedorId,
     staleTime: 60 * 1000, // 1 minuto; las mutaciones invalidan esta query
   })
@@ -103,7 +113,7 @@ export const useCreateProducto = () => {
 // Hook para crear producto con comisión
 export const useCreateProductoWithCommission = () => {
   const queryClient = useQueryClient()
-  
+
   return useMutation({
     mutationFn: productosService.createProductoWithCommission,
     onSuccess: () => {
@@ -122,10 +132,19 @@ export const useCreateProductoWithCommission = () => {
 
 export const usePublicarProductoWithCommission = () => {
   const queryClient = useQueryClient()
-  
+
   return useMutation({
-    mutationFn: ({ productoId, proveedorId }: { productoId: number, proveedorId: string }) => 
-      productosService.publicarProductoWithCommission({ productoId, proveedorId }),
+    mutationFn: ({
+      productoId,
+      proveedorId,
+    }: {
+      productoId: number
+      proveedorId: string
+    }) =>
+      productosService.publicarProductoWithCommission({
+        productoId,
+        proveedorId,
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['productos'] })
       queryClient.invalidateQueries({ queryKey: ['billeteras'] })
@@ -142,10 +161,15 @@ export const usePublicarProductoWithCommission = () => {
 
 export const useUpdateProducto = () => {
   const queryClient = useQueryClient()
-  
+
   return useMutation({
-    mutationFn: ({ id, updates }: { id: number; updates: Omit<Database['public']['Tables']['productos']['Update'], 'id'> }) => 
-      productosService.updateProducto(id, updates),
+    mutationFn: ({
+      id,
+      updates,
+    }: {
+      id: number
+      updates: Omit<Database['public']['Tables']['productos']['Update'], 'id'>
+    }) => productosService.updateProducto(id, updates),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['productos'] })
       toast.success('Producto actualizado correctamente')
@@ -168,7 +192,7 @@ export const useVerificarProductoTieneCuentas = (productoId: number) => {
 
 export const useDeleteProducto = () => {
   const queryClient = useQueryClient()
-  
+
   return useMutation({
     mutationFn: (id: number) => productosService.deleteProducto(id),
     onSuccess: () => {
@@ -193,15 +217,20 @@ export const useStockProductosByProductoId = (productoId: number) => {
 
 export const useCreateStockProducto = () => {
   const queryClient = useQueryClient()
-  
+
   return useMutation({
-    mutationFn: (stockData: Database['public']['Tables']['stock_productos']['Insert']) => 
-      productosService.createStockProducto(stockData),
+    mutationFn: (
+      stockData: Database['public']['Tables']['stock_productos']['Insert']
+    ) => productosService.createStockProducto(stockData),
     onSuccess: (data) => {
       // Invalidar queries específicas del producto
-      queryClient.invalidateQueries({ queryKey: ['stock-productos', data.producto_id] })
+      queryClient.invalidateQueries({
+        queryKey: ['stock-productos', data.producto_id],
+      })
       // Invalidar queries del proveedor (para la tabla principal de stock)
-      queryClient.invalidateQueries({ queryKey: ['stock-productos', 'proveedor'] })
+      queryClient.invalidateQueries({
+        queryKey: ['stock-productos', 'proveedor'],
+      })
       // Invalidar productos
       queryClient.invalidateQueries({ queryKey: ['productos'] })
       toast.success('Stock agregado correctamente')
@@ -214,15 +243,24 @@ export const useCreateStockProducto = () => {
 
 export const useUpdateStockProducto = () => {
   const queryClient = useQueryClient()
-  
+
   return useMutation({
-    mutationFn: ({ id, updates }: { id: number; updates: Database['public']['Tables']['stock_productos']['Update'] }) => 
-      productosService.updateStockProducto(id, updates),
+    mutationFn: ({
+      id,
+      updates,
+    }: {
+      id: number
+      updates: Database['public']['Tables']['stock_productos']['Update']
+    }) => productosService.updateStockProducto(id, updates),
     onSuccess: (data) => {
       // Invalidar queries específicas del producto
-      queryClient.invalidateQueries({ queryKey: ['stock-productos', data.producto_id] })
+      queryClient.invalidateQueries({
+        queryKey: ['stock-productos', data.producto_id],
+      })
       // Invalidar queries del proveedor (para la tabla principal de stock)
-      queryClient.invalidateQueries({ queryKey: ['stock-productos', 'proveedor'] })
+      queryClient.invalidateQueries({
+        queryKey: ['stock-productos', 'proveedor'],
+      })
       // Invalidar productos
       queryClient.invalidateQueries({ queryKey: ['productos'] })
       toast.success('Stock actualizado correctamente')
@@ -235,15 +273,19 @@ export const useUpdateStockProducto = () => {
 
 export const useDeleteStockProducto = () => {
   const queryClient = useQueryClient()
-  
+
   return useMutation({
     mutationFn: ({ id }: { id: number; productoId: number | null }) =>
       productosService.deleteStockProducto(id),
     onSuccess: (_, variables) => {
       // Invalidar queries específicas del producto
-      queryClient.invalidateQueries({ queryKey: ['stock-productos', variables.productoId] })
+      queryClient.invalidateQueries({
+        queryKey: ['stock-productos', variables.productoId],
+      })
       // Invalidar queries del proveedor (para la tabla principal de stock)
-      queryClient.invalidateQueries({ queryKey: ['stock-productos', 'proveedor'] })
+      queryClient.invalidateQueries({
+        queryKey: ['stock-productos', 'proveedor'],
+      })
       // Invalidar productos
       queryClient.invalidateQueries({ queryKey: ['productos'] })
       toast.success('Stock eliminado correctamente')
@@ -257,14 +299,16 @@ export const useDeleteStockProducto = () => {
 // Hook para sincronizar stock_de_productos de todos los productos
 export const useSincronizarStockDeProductos = () => {
   const queryClient = useQueryClient()
-  
+
   return useMutation({
-    mutationFn: (proveedorId: string) => 
+    mutationFn: (proveedorId: string) =>
       productosService.sincronizarStockDeProductos(proveedorId),
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ['productos'] })
       if (result.success) {
-        toast.success(`Stock sincronizado: ${result.sincronizados} productos actualizados`)
+        toast.success(
+          `Stock sincronizado: ${result.sincronizados} productos actualizados`
+        )
       } else {
         toast.error(result.error || 'Error en la sincronización')
       }
@@ -279,10 +323,15 @@ export const useSincronizarStockDeProductos = () => {
 
 export const useRenovarProducto = () => {
   const queryClient = useQueryClient()
-  
+
   return useMutation({
-    mutationFn: ({ productoId, proveedorId }: { productoId: number, proveedorId: string }) => 
-      productosService.renovarProducto({ productoId, proveedorId }),
+    mutationFn: ({
+      productoId,
+      proveedorId,
+    }: {
+      productoId: number
+      proveedorId: string
+    }) => productosService.renovarProducto({ productoId, proveedorId }),
     onSuccess: (result) => {
       if (result.success) {
         queryClient.invalidateQueries({ queryKey: ['productos'] })
@@ -307,11 +356,14 @@ export const useRenovarProducto = () => {
 }
 
 // 🆕 Hook para verificar el estado de un stock después de un reembolso
-export const useVerificarEstadoStockDespuesReembolso = (stockProductoId: number) => {
+export const useVerificarEstadoStockDespuesReembolso = (
+  stockProductoId: number
+) => {
   return useQuery({
     queryKey: ['verificar-estado-stock', stockProductoId],
-    queryFn: () => productosService.verificarEstadoStockDespuesReembolso(stockProductoId),
+    queryFn: () =>
+      productosService.verificarEstadoStockDespuesReembolso(stockProductoId),
     enabled: stockProductoId > 0,
     staleTime: 0, // Siempre refrescar para obtener datos actuales
   })
-} 
+}

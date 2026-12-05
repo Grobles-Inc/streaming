@@ -34,9 +34,7 @@ interface SoporteMessage {
   asunto: string
   mensaje: string
   id_compra: number
- 
 }
-
 
 export async function EnviarWhatsAppMessage(
   message: string,

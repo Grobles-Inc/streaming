@@ -16,11 +16,11 @@ interface MantenimientoConfirmDialogProps {
   onConfirm: () => void
 }
 
-export function MantenimientoConfirmDialog({ 
-  open, 
-  onOpenChange, 
-  activar, 
-  onConfirm 
+export function MantenimientoConfirmDialog({
+  open,
+  onOpenChange,
+  activar,
+  onConfirm,
 }: MantenimientoConfirmDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -32,16 +32,19 @@ export function MantenimientoConfirmDialog({
           <AlertDialogDescription>
             {activar ? (
               <>
-                Al activar el modo mantenimiento, todos los usuarios del sistema verán un mensaje 
-                de mantenimiento y no podrán acceder a las funcionalidades normales de la aplicación.
-                <br /><br />
+                Al activar el modo mantenimiento, todos los usuarios del sistema
+                verán un mensaje de mantenimiento y no podrán acceder a las
+                funcionalidades normales de la aplicación.
+                <br />
+                <br />
                 ¿Estás seguro de que quieres activar el modo mantenimiento?
               </>
             ) : (
               <>
-                Al desactivar el modo mantenimiento, todos los usuarios podrán acceder 
-                normalmente a todas las funcionalidades del sistema.
-                <br /><br />
+                Al desactivar el modo mantenimiento, todos los usuarios podrán
+                acceder normalmente a todas las funcionalidades del sistema.
+                <br />
+                <br />
                 ¿Estás seguro de que quieres desactivar el modo mantenimiento?
               </>
             )}

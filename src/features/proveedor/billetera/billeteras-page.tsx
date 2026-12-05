@@ -1,16 +1,19 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { DollarSign, Minus, Plus, Wallet } from 'lucide-react'
+import { useAuth } from '@/stores/authStore'
+import { formatCurrency } from '@/lib/currency'
+import { useConversionRate } from '@/hooks/use-conversion'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Plus, Minus, Wallet, DollarSign } from 'lucide-react'
-import { DataTable } from './components/billetera-table'
-import { columns } from './components/billetera-columns'
-import { AgregarFondosModal } from './components/agregar-fondos-modal'
-import { RetirarFondosModal } from './components/retirar-fondos-modal'
+import { DataTable, DataTableFacetedFilter } from '@/components/data-table'
 import { Main } from '@/components/layout/main'
-import { useAuth } from '@/stores/authStore'
+import { PageHeader } from '@/components/layout/page-header'
+import { AgregarFondosModal } from './components/agregar-fondos-modal'
+import { columns } from './components/billetera-columns'
+import { RetirarFondosModal } from './components/retirar-fondos-modal'
+import { BILLETERA_COLUMNS, tiposTransaccion } from './data/data'
 import { useBilleteraByUsuario, useHistorialTransacciones } from './queries'
-import { useConversionRate } from '@/hooks/use-conversion'
-import { useQueryClient } from '@tanstack/react-query'
 
 export default function BilleterasPage() {
   const [agregarModalOpen, setAgregarModalOpen] = useState(false)
@@ -19,40 +22,38 @@ export default function BilleterasPage() {
   const { user } = useAuth()
   const queryClient = useQueryClient()
 
-  // Obtener datos reales de la base de datos
-  const { data: billetera } = useBilleteraByUsuario(user?.id || '')
-  const { data: transacciones = [], isLoading: isLoadingTransacciones } = useHistorialTransacciones(user?.id || '')
+  const { data: billetera, refetch: refetchBilletera } = useBilleteraByUsuario(
+    user?.id || ''
+  )
+  const {
+    data: transacciones = [],
+    isLoading: isLoadingTransacciones,
+    refetch: refetchTransacciones,
+  } = useHistorialTransacciones(user?.id || '')
   const { conversion: tasaConversion } = useConversionRate()
 
-  // Si no hay usuario autenticado
   if (!user) {
     return (
       <Main>
-        <div className="flex items-center justify-center h-64">
-          <p className="text-muted-foreground">Debe iniciar sesión para acceder a su billetera</p>
+        <div className='flex h-64 items-center justify-center'>
+          <p className='text-muted-foreground'>
+            Debe iniciar sesión para acceder a su billetera
+          </p>
         </div>
       </Main>
     )
   }
 
-  // Formatear saldo en dólares
   const saldoEnDolares = billetera?.saldo || 0
-  const saldoFormateadoDolares = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 2,
-  }).format(saldoEnDolares)
-
-  // Calcular equivalencia en soles
   const saldoEnSoles = saldoEnDolares * tasaConversion
-  const saldoFormateadoSoles = new Intl.NumberFormat('es-PE', {
-    style: 'currency',
-    currency: 'PEN',
-    minimumFractionDigits: 2,
-  }).format(saldoEnSoles)
+  const transaccionesPendientes = transacciones.filter(
+    (t) => t.estado === 'pendiente'
+  ).length
 
-  // Calcular estadísticas de las transacciones
-  const transaccionesPendientes = transacciones.filter(t => t.estado === 'pendiente').length
+  const handleRefresh = () => {
+    refetchBilletera()
+    refetchTransacciones()
+  }
 
   const handleAgregarFondos = async () => {
     // Refrescar los datos después de agregar fondos
@@ -69,98 +70,112 @@ export default function BilleterasPage() {
   }
 
   return (
-      <Main>
-        <div className="space-y-6">
-          {/* Header de Billetera */}
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight">Billetera</h1>
-              <p className="text-muted-foreground">
-                Gestiona tus fondos y transacciones
-              </p>
-            </div>
-          </div>
-
-          {/* Información del Usuario y Saldo */}
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Usuario</CardTitle>
-                <Wallet className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{user.usuario}</div>
-                <p className="text-xs text-muted-foreground">
-                  {user.email}
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Saldo Actual</CardTitle>
-                <DollarSign className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-blue-600">{saldoFormateadoDolares}</div>
-                <p className="text-xs text-muted-foreground">
-                  Equivale a {saldoFormateadoSoles}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {transaccionesPendientes} transacciones pendientes
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Tasa de Conversión</CardTitle>
-                <DollarSign className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-xl font-bold">S/ {tasaConversion}</div>
-                <p className="text-xs text-muted-foreground">
-                  = $1.00 USD
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Botones de Acción */}
-          <div className="flex gap-4">
-            <Button
-              onClick={() => setAgregarModalOpen(true)}
-              className="flex items-center gap-2"
-            >
-              <Plus className="h-4 w-4" />
-              Agregar Fondos
-            </Button>
-
-            <Button
-              variant="outline"
-              onClick={() => setRetirarModalOpen(true)}
-              className="flex items-center gap-2"
-            >
-              <Minus className="h-4 w-4" />
+    <Main>
+      <PageHeader
+        title='Billetera'
+        description='Gestiona tus fondos y transacciones.'
+        actions={
+          <>
+            <Button variant='outline' onClick={() => setRetirarModalOpen(true)}>
+              <Minus className='h-4 w-4' />
               Retirar Fondos
             </Button>
-          </div>
-          <DataTable columns={columns} data={transacciones} isLoading={isLoadingTransacciones} />
+            <Button onClick={() => setAgregarModalOpen(true)}>
+              <Plus className='h-4 w-4' />
+              Agregar Fondos
+            </Button>
+          </>
+        }
+      />
 
-          {/* Modales */}
-          <AgregarFondosModal
-            open={agregarModalOpen}
-            onOpenChange={setAgregarModalOpen}
-            onSubmit={handleAgregarFondos}
-          />
+      <div className='mb-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3'>
+        <Card>
+          <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
+            <CardTitle className='text-sm font-medium'>Usuario</CardTitle>
+            <Wallet className='text-muted-foreground h-4 w-4' />
+          </CardHeader>
+          <CardContent>
+            <div className='text-2xl font-bold'>{user.usuario}</div>
+            <p className='text-muted-foreground text-xs'>{user.email}</p>
+          </CardContent>
+        </Card>
 
-          <RetirarFondosModal
-            open={retirarModalOpen}
-            onOpenChange={setRetirarModalOpen}
-            onSubmit={handleRetirarFondos}
-            saldoDisponible={billetera?.saldo || 0}
+        <Card>
+          <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
+            <CardTitle className='text-sm font-medium'>Saldo Actual</CardTitle>
+            <DollarSign className='text-muted-foreground h-4 w-4' />
+          </CardHeader>
+          <CardContent>
+            <div className='text-2xl font-bold'>
+              {formatCurrency(saldoEnDolares, 'USD')}
+            </div>
+            <p className='text-muted-foreground text-xs'>
+              Equivale a {formatCurrency(saldoEnSoles, 'PEN')}
+            </p>
+            <p className='text-muted-foreground text-xs'>
+              {transaccionesPendientes} transacciones pendientes
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
+            <CardTitle className='text-sm font-medium'>
+              Tasa de Conversión
+            </CardTitle>
+            <DollarSign className='text-muted-foreground h-4 w-4' />
+          </CardHeader>
+          <CardContent>
+            <div className='text-xl font-bold'>
+              {formatCurrency(tasaConversion, 'PEN')}
+            </div>
+            <p className='text-muted-foreground text-xs'>= $1.00 USD</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <DataTable
+        columns={columns}
+        data={transacciones}
+        loading={isLoadingTransacciones}
+        onRefresh={handleRefresh}
+        isRefreshing={isLoadingTransacciones}
+        search={{
+          columnId: BILLETERA_COLUMNS.id,
+          placeholder: 'Buscar por ID...',
+        }}
+        filters={(table) => (
+          <DataTableFacetedFilter
+            table={table}
+            columnId={BILLETERA_COLUMNS.tipo}
+            title='Tipo'
+            options={tiposTransaccion}
           />
-        </div>
-      </Main>
+        )}
+        initialColumnVisibility={{ select: false }}
+        loadingCopy={{
+          title: 'Cargando movimientos...',
+          description: 'Estamos obteniendo el historial de transacciones.',
+        }}
+        emptyCopy={{
+          title: 'No hay movimientos disponibles',
+          description:
+            'No se encontraron transacciones con los filtros actuales.',
+        }}
+      />
+
+      <AgregarFondosModal
+        open={agregarModalOpen}
+        onOpenChange={setAgregarModalOpen}
+        onSubmit={handleAgregarFondos}
+      />
+
+      <RetirarFondosModal
+        open={retirarModalOpen}
+        onOpenChange={setRetirarModalOpen}
+        onSubmit={handleRetirarFondos}
+        saldoDisponible={billetera?.saldo || 0}
+      />
+    </Main>
   )
 }

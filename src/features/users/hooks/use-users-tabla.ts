@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { useDebounce } from 'use-debounce'
 import type {
   ColumnFiltersState,
   PaginationState,
   SortingState,
   Updater,
 } from '@tanstack/react-table'
+import { useDebounce } from 'use-debounce'
 import { mapSupabaseUserToComponent, type UserRole } from '../data/schema'
 import { useUsersAdmin } from '../queries'
 import type { GetUsersAdminParams } from '../services/users.service'
@@ -17,10 +17,8 @@ const NOMBRE_COLUMN_ID = 'usuario'
 const ROL_COLUMN_ID = 'rol'
 const SEARCH_DEBOUNCE_MS = 400
 
-const resolveUpdater = <T,>(updater: Updater<T>, current: T): T =>
-  typeof updater === 'function'
-    ? (updater as (prev: T) => T)(current)
-    : updater
+const resolveUpdater = <T>(updater: Updater<T>, current: T): T =>
+  typeof updater === 'function' ? (updater as (prev: T) => T)(current) : updater
 
 const getSearchFromColumnFilters = (
   columnFilters: ColumnFiltersState
@@ -40,7 +38,7 @@ const getRolesFromColumnFilters = (
 /**
  * Dueño del estado de la tabla de usuarios (paginación, orden, filtros) y del
  * mapeo de ese estado a los parámetros del RPC `get_users_admin`.
- * `UsersTable` queda como componente presentacional: recibe el estado y los
+ * `DataTable` queda como capa presentacional: recibe el estado y los
  * handlers ya resueltos.
  */
 export function useUsersTabla() {
@@ -90,9 +88,7 @@ export function useUsersTabla() {
     resetPageIndex()
   }
 
-  const handleColumnFiltersChange = (
-    updater: Updater<ColumnFiltersState>
-  ) => {
+  const handleColumnFiltersChange = (updater: Updater<ColumnFiltersState>) => {
     setColumnFilters((prev) => resolveUpdater(updater, prev))
     resetPageIndex()
   }

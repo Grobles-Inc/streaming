@@ -1,18 +1,24 @@
+import {
+  Bar,
+  BarChart,
+  ResponsiveContainer,
+  XAxis,
+  YAxis,
+  Legend,
+} from 'recharts'
 import { useAuthStore } from '@/stores/authStore'
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Legend } from 'recharts'
-import { useRecargasByVendedor } from '../../recargas/queries'
 import { useComprasByVendedor } from '../../compras/queries'
-
-
+import { useRecargasByVendedor } from '../../recargas/queries'
 
 export function ResumenBarChart() {
   const { user } = useAuthStore()
+  const { data: recargas } = useRecargasByVendedor(user?.id ?? '')
+  const { data: compras } = useComprasByVendedor(user?.id ?? '')
   if (!user?.id) {
     return null
   }
-  const { data: recargas } = useRecargasByVendedor(user.id)
-  const { data: compras } = useComprasByVendedor(user.id)
-  const totalRecargas = recargas?.reduce((acc, recarga) => acc + recarga.monto, 0) || 0
+  const totalRecargas =
+    recargas?.reduce((acc, recarga) => acc + recarga.monto, 0) || 0
   const totalCompras = compras?.count || 0
   const data = [
     {

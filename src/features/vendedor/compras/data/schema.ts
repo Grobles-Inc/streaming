@@ -10,9 +10,8 @@ const compraEstadoSchema = z.union([
   z.literal('pedido'),
   z.literal('entregado'),
   z.literal('reembolsado'),
-  z.literal('renovado')
+  z.literal('renovado'),
 ])
-
 
 export const compraSchema = z.object({
   id: z.number().optional(),
@@ -24,30 +23,36 @@ export const compraSchema = z.object({
   soporte_respuesta: z.string().nullable().optional(),
   stock_producto_id: z.number().min(1, 'Stock del producto es requerido.'),
   precio: z.number().min(0.1, 'Precio es requerido.'),
-  stock_productos: z.object({
-    email: z.string().nullable(),
-    perfil: z.string().nullable(),
-    pin: z.string().nullable(),
-    clave: z.string().nullable(),
-    url: z.string().nullable().optional(),
-  }).optional(),
-  productos: z.object({
-    nombre: z.string().min(1, 'Nombre del producto es requerido.'),
-    tiempo_uso: z.number().optional(),
-    precio_publico: z.number().min(0.1, 'Precio es requerido.'),
-    precio_renovacion: z.number().optional(),
-    descripcion: z.string().optional(),
-    informacion: z.string().optional(),
-    condiciones: z.string().optional(),
-    renovable: z.boolean().optional(),
-  }).optional(),
-  usuarios: z.object({
-    nombres: z.string().min(1, 'Nombres es requerido.'),
-    apellidos: z.string().min(1, 'Apellidos es requerido.'),
-    usuario: z.string().min(1, 'Usuario es requerido.'),
-    telefono: z.string().min(1, 'Teléfono es requerido.'),
-    billetera_id: z.string().nullable().optional(),
-  }).optional(),
+  stock_productos: z
+    .object({
+      email: z.string().nullable(),
+      perfil: z.string().nullable(),
+      pin: z.string().nullable(),
+      clave: z.string().nullable(),
+      url: z.string().nullable().optional(),
+    })
+    .optional(),
+  productos: z
+    .object({
+      nombre: z.string().min(1, 'Nombre del producto es requerido.'),
+      tiempo_uso: z.number().optional(),
+      precio_publico: z.number().min(0.1, 'Precio es requerido.'),
+      precio_renovacion: z.number().optional(),
+      descripcion: z.string().optional(),
+      informacion: z.string().optional(),
+      condiciones: z.string().optional(),
+      renovable: z.boolean().optional(),
+    })
+    .optional(),
+  usuarios: z
+    .object({
+      nombres: z.string().min(1, 'Nombres es requerido.'),
+      apellidos: z.string().min(1, 'Apellidos es requerido.'),
+      usuario: z.string().min(1, 'Usuario es requerido.'),
+      telefono: z.string().min(1, 'Teléfono es requerido.'),
+      billetera_id: z.string().nullable().optional(),
+    })
+    .optional(),
   nombre_cliente: z.string().min(1, 'Nombre del cliente es requerido.'),
   telefono_cliente: z.string().min(1, 'Teléfono del cliente es requerido.'),
   fecha_inicio: z.string().nullable(),
@@ -61,11 +66,5 @@ export const compraSchema = z.object({
   mensaje_notificacion: z.string().nullable().optional(),
 })
 
-
-
-
 export type CompraEstado = z.infer<typeof compraEstadoSchema>
 export type Compra = z.infer<typeof compraSchema>
-
-
-

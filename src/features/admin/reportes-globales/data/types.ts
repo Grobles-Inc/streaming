@@ -1,3 +1,5 @@
+import { Database } from '@/types/supabase'
+
 export type Usuario = {
   id: string
   email: string
@@ -11,6 +13,11 @@ export type Usuario = {
   created_at: string
   updated_at: string
 }
+
+export type StockProductoReporte = Pick<
+  Database['public']['Tables']['stock_productos']['Row'],
+  'id'
+>
 
 export type Producto = {
   id: string
@@ -36,7 +43,7 @@ export type Producto = {
   muestra_disponibilidad_stock: boolean
   deshabilitar_boton_comprar: boolean
   precio_renovacion: number | null
-  stock_de_productos: any | null
+  stock_de_productos: StockProductoReporte[] | null
   // Relaciones
   categorias?: {
     id: string

@@ -1,8 +1,8 @@
-import { Checkbox } from '@/components/ui/checkbox'
 import { ColumnDef } from '@tanstack/react-table'
-import { Referido } from '../data/schema'
-import { DataTableColumnHeader } from './data-table-column-header'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { DataTableColumnHeader } from '@/components/data-table'
+import { Referido } from '../data/schema'
 
 export const columns: ColumnDef<Referido>[] = [
   {
@@ -67,22 +67,27 @@ export const columns: ColumnDef<Referido>[] = [
     ),
     cell: ({ row }) => {
       const telefono = row.getValue('telefono') as string | null
-      
+
       if (!telefono) {
-        return (
-          <span className='text-gray-400 text-sm'>
-            Sin teléfono
-          </span>
-        )
+        return <span className='text-sm text-gray-400'>Sin teléfono</span>
       }
-      
+
       return (
-        <a href={`https://wa.me/${telefono}?text=Hola, que tal `} target='_blank' rel='noopener noreferrer'>
-          <Button variant='ghost' size='icon' className='flex flex-col items-center gap-0'>
-            <img src="https://img.icons8.com/?size=200&id=BkugfgmBwtEI&format=png&color=000000" className='size-6' />
-            <span className='text-green-500 text-[9px]'>
-              {telefono}
-            </span>
+        <a
+          href={`https://wa.me/${telefono}?text=Hola, que tal `}
+          target='_blank'
+          rel='noopener noreferrer'
+        >
+          <Button
+            variant='ghost'
+            size='icon'
+            className='flex flex-col items-center gap-0'
+          >
+            <img
+              src='https://img.icons8.com/?size=200&id=BkugfgmBwtEI&format=png&color=000000'
+              className='size-6'
+            />
+            <span className='text-[9px] text-green-500'>{telefono}</span>
           </Button>
         </a>
       )

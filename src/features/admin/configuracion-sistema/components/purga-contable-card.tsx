@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Trash2 } from 'lucide-react'
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -59,10 +58,14 @@ export function PurgaContableCard() {
         <div className='space-y-2'>
           <label className='text-sm font-medium'>Días de antigüedad</label>
           <Input
-            type='number'
-            min={DIAS_MINIMO}
+            type='text'
+            inputMode='numeric'
             value={dias}
-            onChange={(e) => setDias(Number(e.target.value))}
+            onChange={(e) => {
+              const raw = e.target.value
+              if (raw === '') setDias(0)
+              else if (/^\d+$/.test(raw)) setDias(Number(raw))
+            }}
             onBlur={() => setDias(diasValidos)}
             className='w-32'
             disabled={purging}
@@ -87,7 +90,7 @@ export function PurgaContableCard() {
             </p>
           </div>
         ) : (
-          <p className='text-sm text-muted-foreground'>
+          <p className='text-muted-foreground text-sm'>
             Sin purgas registradas.
           </p>
         )}

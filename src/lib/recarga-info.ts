@@ -34,7 +34,8 @@ export function asYapeInfo(raw: unknown): YapeInfo {
       ? (raw as Record<string, unknown>)
       : {}
   return {
-    qr_url: typeof obj.qr_url === 'string' ? obj.qr_url : DEFAULT_YAPE_INFO.qr_url,
+    qr_url:
+      typeof obj.qr_url === 'string' ? obj.qr_url : DEFAULT_YAPE_INFO.qr_url,
     yape_number:
       typeof obj.yape_number === 'string'
         ? obj.yape_number
@@ -57,9 +58,7 @@ export function asBinanceInfo(raw: unknown): BinanceInfo {
       : {}
   return {
     qr_url:
-      typeof obj.qr_url === 'string'
-        ? obj.qr_url
-        : DEFAULT_BINANCE_INFO.qr_url,
+      typeof obj.qr_url === 'string' ? obj.qr_url : DEFAULT_BINANCE_INFO.qr_url,
     binance_id:
       typeof obj.binance_id === 'string'
         ? obj.binance_id

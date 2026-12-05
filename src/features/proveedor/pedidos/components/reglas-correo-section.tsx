@@ -1,3 +1,6 @@
+import { useEffect, useState } from 'react'
+import { ArrowDown, ArrowUp, Loader2, Plus, Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -8,9 +11,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { ArrowDown, ArrowUp, Loader2, Plus, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { toast } from 'sonner'
 import type {
   AccionReglaCorreo,
   ReglaCorreo,
@@ -22,6 +22,7 @@ const MAX_REGLAS = 50
 const MIN_PATRON = 2
 const MAX_PATRON = 100
 // Caracteres de control: la base también los rechaza, esto solo evita el viaje.
+// eslint-disable-next-line no-control-regex -- el rango son caracteres de control a propósito
 const CARACTERES_CONTROL = /[\u0000-\u001F\u007F]/
 
 const ACCIONES: { value: AccionReglaCorreo; label: string }[] = [
@@ -123,8 +124,8 @@ export function ReglasCorreoSection({
       <div className='space-y-2'>
         <Label>Reglas de correo</Label>
         <p className='text-muted-foreground text-xs'>
-          Solo el proveedor dueño de esta cuenta puede ver y editar sus reglas de
-          correo.
+          Solo el proveedor dueño de esta cuenta puede ver y editar sus reglas
+          de correo.
         </p>
       </div>
     )
@@ -231,8 +232,8 @@ export function ReglasCorreoSection({
         </span>
       </div>
       <p className='text-muted-foreground text-xs'>
-        Se evalúan en orden: la primera regla que coincida con el asunto gana. Un
-        correo que no coincide con ninguna regla se bloquea.
+        Se evalúan en orden: la primera regla que coincida con el asunto gana.
+        Un correo que no coincide con ninguna regla se bloquea.
       </p>
 
       {isLoading ? (
@@ -248,18 +249,15 @@ export function ReglasCorreoSection({
         <>
           {reglas.length === 0 && (
             <p className='text-sm'>
-              Esta plataforma no tiene reglas. Mientras no agregues al menos una,
-              no se entregará ningún correo de esta cuenta y la obtención de
-              código no tendrá efecto.
+              Esta plataforma no tiene reglas. Mientras no agregues al menos
+              una, no se entregará ningún correo de esta cuenta y la obtención
+              de código no tendrá efecto.
             </p>
           )}
 
           <div className='space-y-2'>
             {reglas.map((regla, index) => (
-              <div
-                key={index}
-                className='space-y-2 rounded-md border p-2'
-              >
+              <div key={index} className='space-y-2 rounded-md border p-2'>
                 <div className='flex items-start gap-2'>
                   <div className='flex-1 space-y-1'>
                     <Input

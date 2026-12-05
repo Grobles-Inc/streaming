@@ -11,7 +11,11 @@ export function calcularCostoCartel(base30: number, dias: number): number {
   return Math.round(base30 * (dias / 30) * 100) / 100
 }
 
-export type EstadoExpiracion = 'vigente' | 'por_vencer' | 'vencido' | 'sin_expirar'
+export type EstadoExpiracion =
+  | 'vigente'
+  | 'por_vencer'
+  | 'vencido'
+  | 'sin_expirar'
 
 export interface InfoExpiracion {
   estado: EstadoExpiracion
@@ -26,7 +30,7 @@ export interface InfoExpiracion {
  * Calcula el estado de expiración de un producto
  */
 export function calcularEstadoExpiracion(
-  estado: string, 
+  estado: string,
   fechaExpiracion: string | null
 ): InfoExpiracion {
   // Si el producto está en borrador, no tiene expiración
@@ -37,7 +41,7 @@ export function calcularEstadoExpiracion(
       fechaExpiracion: null,
       mensaje: 'Producto en borrador',
       color: 'gray',
-      variant: 'outline'
+      variant: 'outline',
     }
   }
 
@@ -49,14 +53,16 @@ export function calcularEstadoExpiracion(
       fechaExpiracion: null,
       mensaje: 'Sin fecha de expiración',
       color: 'gray',
-      variant: 'outline'
+      variant: 'outline',
     }
   }
 
   const ahora = new Date()
   const fechaExp = new Date(fechaExpiracion)
   const diferenciaMilisegundos = fechaExp.getTime() - ahora.getTime()
-  const diasRestantes = Math.ceil(diferenciaMilisegundos / (1000 * 60 * 60 * 24))
+  const diasRestantes = Math.ceil(
+    diferenciaMilisegundos / (1000 * 60 * 60 * 24)
+  )
 
   if (diasRestantes < 0) {
     return {
@@ -65,7 +71,7 @@ export function calcularEstadoExpiracion(
       fechaExpiracion: fechaExp,
       mensaje: `Vencido hace ${Math.abs(diasRestantes)} día(s)`,
       color: 'red',
-      variant: 'destructive'
+      variant: 'destructive',
     }
   }
 
@@ -74,11 +80,10 @@ export function calcularEstadoExpiracion(
       estado: 'por_vencer',
       diasRestantes,
       fechaExpiracion: fechaExp,
-      mensaje: diasRestantes === 0 
-        ? 'Vence hoy' 
-        : `Vence en ${diasRestantes} día(s)`,
+      mensaje:
+        diasRestantes === 0 ? 'Vence hoy' : `Vence en ${diasRestantes} día(s)`,
       color: 'yellow',
-      variant: 'secondary'
+      variant: 'secondary',
     }
   }
 
@@ -88,7 +93,7 @@ export function calcularEstadoExpiracion(
     fechaExpiracion: fechaExp,
     mensaje: `Vigente ${diasRestantes} día(s)`,
     color: 'green',
-    variant: 'default'
+    variant: 'default',
   }
 }
 
@@ -120,7 +125,7 @@ export function calcularNuevaFechaExpiracion(
 export function calcularFechaExpiracionInicial(dias: number): string {
   const ahora = new Date()
   const nuevaFecha = new Date(ahora.setDate(ahora.getDate() + dias))
-  
+
   return nuevaFecha.toISOString()
 }
 
@@ -129,15 +134,13 @@ export function calcularFechaExpiracionInicial(dias: number): string {
  */
 export function formatearFechaExpiracion(fecha: string | null): string {
   if (!fecha) return 'Sin fecha'
-  
+
   const fechaObj = new Date(fecha)
   return fechaObj.toLocaleDateString('es-ES', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
     hour: '2-digit',
-    minute: '2-digit'
+    minute: '2-digit',
   })
 }
-
- 

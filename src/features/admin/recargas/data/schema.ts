@@ -11,7 +11,7 @@ export type EstadoRecarga = z.infer<typeof estadoRecargaSchema>
 
 // Esquema para recarga mapeada
 const mappedRecargaSchema = z.object({
-  id: z.number(),  // Cambiado de string a number
+  id: z.number(), // Cambiado de string a number
   usuarioId: z.string().nullable(),
   usuario: z.string(),
   usuarioNombre: z.string(),
@@ -61,7 +61,7 @@ export function mapSupabaseRecargaToComponent(
   }).format(montoSoles)
 
   return {
-    id: recarga.id,  // Ahora es number
+    id: recarga.id, // Ahora es number
     usuarioId: recarga.usuario_id,
     usuario: recarga.usuario?.usuario || '',
     usuarioNombre: nombreCompleto,

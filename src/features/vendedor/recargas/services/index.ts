@@ -1,13 +1,16 @@
-import { supabase } from '@/lib/supabase'
 import { Database } from '@/types/supabase'
+import { supabase } from '@/lib/supabase'
 
 export type Recarga = Database['public']['Tables']['recargas']['Row']
 export type RecargaInsert = Database['public']['Tables']['recargas']['Insert']
 export type RecargaUpdate = Database['public']['Tables']['recargas']['Update']
-export type ConfiguracionRow = Database['public']['Tables']['configuracion']['Row']
+export type ConfiguracionRow =
+  Database['public']['Tables']['configuracion']['Row']
 
 // Create a new recarga
-export const createRecarga = async (recarga: RecargaInsert): Promise<Recarga | null> => {
+export const createRecarga = async (
+  recarga: RecargaInsert
+): Promise<Recarga | null> => {
   const { data, error } = await supabase
     .from('recargas')
     .insert(recarga)
@@ -26,7 +29,9 @@ export const createRecarga = async (recarga: RecargaInsert): Promise<Recarga | n
 export const getRecargaById = async (id: string): Promise<Recarga | null> => {
   const { data, error } = await supabase
     .from('recargas')
-    .select('created_at, estado, id, monto, revisado_id, updated_at, usuario_id')
+    .select(
+      'created_at, estado, id, monto, revisado_id, updated_at, usuario_id'
+    )
     .eq('id', id)
     .single()
 
@@ -39,7 +44,10 @@ export const getRecargaById = async (id: string): Promise<Recarga | null> => {
 }
 
 // Update recarga
-export const updateRecarga = async (id: string, updates: RecargaUpdate): Promise<Recarga | null> => {
+export const updateRecarga = async (
+  id: string,
+  updates: RecargaUpdate
+): Promise<Recarga | null> => {
   const { data, error } = await supabase
     .from('recargas')
     .update(updates)
@@ -57,10 +65,7 @@ export const updateRecarga = async (id: string, updates: RecargaUpdate): Promise
 
 // Recycle recarga
 export const reciclarRecarga = async (id: string): Promise<boolean> => {
-  const { error } = await supabase
-    .from('recargas')
-    .delete()
-    .eq('id', id)
+  const { error } = await supabase.from('recargas').delete().eq('id', id)
 
   if (error) {
     console.error('Error reciclando recarga:', error)
@@ -71,10 +76,14 @@ export const reciclarRecarga = async (id: string): Promise<boolean> => {
 }
 
 // Get recargas by vendedor ID
-export const getRecargasByVendedorId = async (vendedorId: string): Promise<Recarga[]> => {
+export const getRecargasByVendedorId = async (
+  vendedorId: string
+): Promise<Recarga[]> => {
   const { data, error } = await supabase
     .from('recargas')
-    .select('created_at, estado, id, monto, revisado_id, updated_at, usuario_id')
+    .select(
+      'created_at, estado, id, monto, revisado_id, updated_at, usuario_id'
+    )
     .eq('usuario_id', vendedorId)
     .order('created_at', { ascending: false })
 
@@ -86,7 +95,9 @@ export const getRecargasByVendedorId = async (vendedorId: string): Promise<Recar
   return data || []
 }
 
-export const getRecargasAprobadasByVendedorId = async (vendedorId: string): Promise<number> => {
+export const getRecargasAprobadasByVendedorId = async (
+  vendedorId: string
+): Promise<number> => {
   const { data, error } = await supabase
     .from('recargas')
     .select('monto')
@@ -112,7 +123,10 @@ export const getRecargasPaginated = async (
 
   const { data, error, count } = await supabase
     .from('recargas')
-    .select('created_at, estado, id, monto, revisado_id, updated_at, usuario_id', { count: 'exact' })
+    .select(
+      'created_at, estado, id, monto, revisado_id, updated_at, usuario_id',
+      { count: 'exact' }
+    )
     .eq('usuario_id', vendedorId)
     .range(from, to)
     .order('created_at', { ascending: false })
@@ -125,20 +139,20 @@ export const getRecargasPaginated = async (
   return { data: data || [], count: count || 0 }
 }
 
+export const getConfiguracionActual =
+  async (): Promise<ConfiguracionRow | null> => {
+    const { data, error } = await supabase
+      .from('configuracion')
+      .select('*')
+      .order('updated_at', { ascending: false, nullsFirst: false })
+      .order('id', { ascending: false })
+      .limit(1)
+      .single()
 
-export const getConfiguracionActual = async (): Promise<ConfiguracionRow | null> => {
-  const { data, error } = await supabase
-    .from('configuracion')
-    .select('*')
-    .order('updated_at', { ascending: false, nullsFirst: false })
-    .order('id', { ascending: false })
-    .limit(1)
-    .single()
+    if (error) {
+      console.error('Error obteniendo configuración:', error)
+      return null
+    }
 
-  if (error) {
-    console.error('Error obteniendo configuración:', error)
-    return null
+    return data
   }
-
-  return data
-}

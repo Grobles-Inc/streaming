@@ -6,6 +6,8 @@ import {
 } from '@tanstack/react-query'
 import type { Database } from '@/types/supabase'
 import { toast } from 'sonner'
+import { getErrorMessage } from '@/utils/error-message'
+import type { Pedido } from '../data/schema'
 import {
   GetPedidosProveedorParams,
   Plataforma,
@@ -21,7 +23,10 @@ import {
   saveImapConfig,
   setImapEnabled,
 } from '../services/imap'
-import { createPlataforma, getPlataformasActivas } from '../services/plataformas'
+import {
+  createPlataforma,
+  getPlataformasActivas,
+} from '../services/plataformas'
 import {
   getProveedorStockProducto,
   getReglasCorreo,
@@ -235,7 +240,9 @@ export const useUpdatePedidoFechas = () => {
       await queryClient.cancelQueries({ queryKey: ['pedidos'] })
 
       // Snapshot previous values for rollback
-      const previousQueries = queryClient.getQueriesData({ queryKey: ['pedidos'] })
+      const previousQueries = queryClient.getQueriesData({
+        queryKey: ['pedidos'],
+      })
 
       // Comparamos instantes, no días calendario UTC.
       const nuevoEstado = fechaExpiracion
@@ -245,38 +252,41 @@ export const useUpdatePedidoFechas = () => {
         : undefined
 
       // Optimistically update all pedidos queries
-      queryClient.setQueriesData<unknown>({ queryKey: ['pedidos'] }, (old: unknown) => {
-        if (!old) return old
+      queryClient.setQueriesData<unknown>(
+        { queryKey: ['pedidos'] },
+        (old: unknown) => {
+          if (!old) return old
 
-        const updatePedido = (pedido: any) => {
-          if (pedido.id === pedidoId) {
+          const updatePedido = (pedido: Pedido) => {
+            if (pedido.id === pedidoId) {
+              return {
+                ...pedido,
+                ...(fechaInicio && { fecha_inicio: fechaInicio }),
+                ...(fechaExpiracion && { fecha_expiracion: fechaExpiracion }),
+                ...(nuevoEstado && { estado: nuevoEstado }),
+              }
+            }
+            return pedido
+          }
+
+          // Handle array format
+          if (Array.isArray(old)) {
+            return old.map(updatePedido)
+          }
+
+          // Handle { data, count } format
+          if (old && typeof old === 'object' && 'data' in old) {
             return {
-              ...pedido,
-              ...(fechaInicio && { fecha_inicio: fechaInicio }),
-              ...(fechaExpiracion && { fecha_expiracion: fechaExpiracion }),
-              ...(nuevoEstado && { estado: nuevoEstado }),
+              ...old,
+              data: Array.isArray((old as { data: Pedido[] }).data)
+                ? (old as { data: Pedido[] }).data.map(updatePedido)
+                : (old as { data: unknown }).data,
             }
           }
-          return pedido
-        }
 
-        // Handle array format
-        if (Array.isArray(old)) {
-          return old.map(updatePedido)
+          return old
         }
-
-        // Handle { data, count } format
-        if (old && typeof old === 'object' && 'data' in old) {
-          return {
-            ...old,
-            data: Array.isArray((old as { data: unknown[] }).data)
-              ? (old as { data: unknown[] }).data.map(updatePedido)
-              : (old as { data: unknown }).data,
-          }
-        }
-
-        return old
-      })
+      )
 
       return { previousQueries }
     },
@@ -372,10 +382,8 @@ export const useEliminarPedidoExpirado = () => {
       queryClient.invalidateQueries({ queryKey: ['pedidos'] })
       toast.success('Pedido eliminado correctamente')
     },
-    onError: (error: any) => {
-      toast.error(
-        error?.error || error?.message || 'Error al eliminar el pedido'
-      )
+    onError: (error: unknown) => {
+      toast.error(getErrorMessage(error, 'Error al eliminar el pedido'))
     },
   })
 }
@@ -395,10 +403,8 @@ export const useEliminarPedidosExpiradosEnBloque = () => {
       queryClient.invalidateQueries({ queryKey: ['pedidos'] })
       toast.success('Pedidos eliminados correctamente')
     },
-    onError: (error: any) => {
-      toast.error(
-        error?.error || error?.message || 'Error al eliminar los pedidos'
-      )
+    onError: (error: unknown) => {
+      toast.error(getErrorMessage(error, 'Error al eliminar los pedidos'))
     },
   })
 }
@@ -418,8 +424,9 @@ export const useCreatePlataforma = () => {
     mutationFn: createPlataforma,
     onSuccess: (plataforma) => {
       // Se agrega al cache ya para que el <Select> la muestre sin esperar.
-      queryClient.setQueryData<PlataformaOption[]>(plataformasQueryKey, (old) =>
-        old ? [...old, plataforma] : old
+      queryClient.setQueryData<PlataformaOption[]>(
+        plataformasQueryKey,
+        (old) => (old ? [...old, plataforma] : old)
       )
       // Refetch real de la tabla (mismo SELECT que usa el dropdown).
       return queryClient.invalidateQueries({ queryKey: plataformasQueryKey })
@@ -445,8 +452,13 @@ export const useImapConfigGuardada = (
 export const useSaveImapConfig = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ input, userId }: { input: ImapConfigInput; userId: string }) =>
-      saveImapConfig(input, userId),
+    mutationFn: ({
+      input,
+      userId,
+    }: {
+      input: ImapConfigInput
+      userId: string
+    }) => saveImapConfig(input, userId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['pedidos'] })
       // La tabla de stock del proveedor también muestra el estado IMAP.

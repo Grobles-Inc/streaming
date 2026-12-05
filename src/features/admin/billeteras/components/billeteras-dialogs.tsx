@@ -1,11 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { CustomEmpty } from '@/components/custom-empty'
 import {
   IconCalendar,
   IconFilter,
@@ -14,15 +7,27 @@ import {
   IconX,
 } from '@tabler/icons-react'
 import { History, Loader2 } from 'lucide-react'
-import { useMovimientosBilleteraAdmin } from '../queries'
+import { useAuth } from '@/stores/authStore'
+import { formatCurrency } from '@/lib/currency'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { CustomEmpty } from '@/components/custom-empty'
+import { useBilleterasContext } from '../context/billeteras-context'
 import type {
   GetMovimientosBilleteraAdminParams,
   MovimientoBilleteraRow,
   MovimientoTipo,
 } from '../data/types'
-import { useBilleterasContext } from '../context/billeteras-context'
-import { formatCurrency } from '../utils/currency'
-import { useAuth } from '@/stores/authStore'
+import { useMovimientosBilleteraAdmin } from '../queries'
 
 const ITEMS_PER_PAGE = 50
 
@@ -106,7 +111,9 @@ export function BilleterasDialogs() {
   const [currentPage, setCurrentPage] = useState(1)
   const [fechaDesde, setFechaDesde] = useState('')
   const [fechaHasta, setFechaHasta] = useState('')
-  const [tipoFiltro, setTipoFiltro] = useState<'todos' | MovimientoTipo>('todos')
+  const [tipoFiltro, setTipoFiltro] = useState<'todos' | MovimientoTipo>(
+    'todos'
+  )
   const [estadoFiltro, setEstadoFiltro] = useState('todos')
 
   const billetera = currentRow
@@ -137,7 +144,16 @@ export function BilleterasDialogs() {
       page: currentPage,
       pageSize: ITEMS_PER_PAGE,
     }
-  }, [billetera, tipoFiltro, estadoFiltro, fechaDesde, fechaHasta, currentPage, user?.rol, user?.id])
+  }, [
+    billetera,
+    tipoFiltro,
+    estadoFiltro,
+    fechaDesde,
+    fechaHasta,
+    currentPage,
+    user?.rol,
+    user?.id,
+  ])
 
   const { data, loading, error } = useMovimientosBilleteraAdmin(params)
 
@@ -237,8 +253,11 @@ export function BilleterasDialogs() {
   const endIndex = Math.min(startIndex + ITEMS_PER_PAGE, total)
 
   return (
-    <Dialog open={!!open} onOpenChange={(open) => open ? undefined : handleClose()}>
-      <DialogContent className='!w-[98vw] !max-w-[98vw] max-h-[95vh] overflow-y-auto'>
+    <Dialog
+      open={!!open}
+      onOpenChange={(open) => (open ? undefined : handleClose())}
+    >
+      <DialogContent className='max-h-[95vh] !w-[98vw] !max-w-[98vw] overflow-y-auto'>
         <DialogHeader>
           <DialogTitle className='flex items-center gap-2'>
             Movimientos de Billetera - {billetera.usuario?.usuario}
@@ -263,17 +282,23 @@ export function BilleterasDialogs() {
               <Badge variant='outline'>Recargas: {totalPorTipo.recarga}</Badge>
               <Badge variant='outline'>Retiros: {totalPorTipo.retiro}</Badge>
               <Badge variant='outline'>Compras: {totalPorTipo.compra}</Badge>
-              <Badge variant='outline'>Renovaciones: {totalPorTipo.renovacion}</Badge>
-              <Badge variant='outline'>Publicaciones: {totalPorTipo.gasto_publicacion}</Badge>
-              <Badge variant='outline'>Reembolsos: {totalPorTipo.reembolso}</Badge>
+              <Badge variant='outline'>
+                Renovaciones: {totalPorTipo.renovacion}
+              </Badge>
+              <Badge variant='outline'>
+                Publicaciones: {totalPorTipo.gasto_publicacion}
+              </Badge>
+              <Badge variant='outline'>
+                Reembolsos: {totalPorTipo.reembolso}
+              </Badge>
             </div>
           </CardHeader>
           <CardContent>
-            <div className='grid grid-cols-1 md:grid-cols-4 gap-4'>
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-4'>
               <div className='space-y-2'>
                 <Label htmlFor='fecha-desde'>Desde fecha</Label>
                 <div className='relative'>
-                  <IconCalendar className='absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4' />
+                  <IconCalendar className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 transform text-gray-400' />
                   <Input
                     id='fecha-desde'
                     type='date'
@@ -287,7 +312,7 @@ export function BilleterasDialogs() {
               <div className='space-y-2'>
                 <Label htmlFor='fecha-hasta'>Hasta fecha</Label>
                 <div className='relative'>
-                  <IconCalendar className='absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4' />
+                  <IconCalendar className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 transform text-gray-400' />
                   <Input
                     id='fecha-hasta'
                     type='date'
@@ -304,11 +329,9 @@ export function BilleterasDialogs() {
                   id='tipo-filtro'
                   value={tipoFiltro}
                   onChange={(e) =>
-                    handleTipoChange(
-                      e.target.value as 'todos' | MovimientoTipo
-                    )
+                    handleTipoChange(e.target.value as 'todos' | MovimientoTipo)
                   }
-                  className='w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500'
+                  className='w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none'
                 >
                   <option value='todos'>Todos</option>
                   <option value='recarga'>Recargas</option>
@@ -327,7 +350,7 @@ export function BilleterasDialogs() {
                   value={estadoFiltro}
                   onChange={(e) => handleEstadoChange(e.target.value)}
                   disabled={tipoFiltro === 'todos'}
-                  className='w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50'
+                  className='w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50'
                 >
                   <option value='todos'>Todos</option>
                   {estadosDisponibles.map((estado) => (
@@ -365,7 +388,7 @@ export function BilleterasDialogs() {
           </CardHeader>
           <CardContent>
             <div className='overflow-x-auto'>
-              <table className='w-full text-sm text-left'>
+              <table className='w-full text-left text-sm'>
                 <thead>
                   <tr className='border-b bg-gray-50 dark:bg-gray-800'>
                     <th className='px-4 py-3 font-medium'>Tipo</th>
@@ -423,7 +446,7 @@ export function BilleterasDialogs() {
                     movimientos.map((movimiento) => (
                       <tr
                         key={movimiento.id}
-                        className='border-b hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors'
+                        className='border-b transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/50'
                       >
                         <td className='px-4 py-4'>
                           <div className='flex items-start gap-2'>
@@ -433,13 +456,13 @@ export function BilleterasDialogs() {
                                 {getTipoLabel(movimiento)}
                               </span>
                               {movimiento.descripcion && (
-                                <span className='text-xs text-muted-foreground'>
+                                <span className='text-muted-foreground text-xs'>
                                   {movimiento.descripcion}
                                 </span>
                               )}
                               {movimiento.contraparteUsuario &&
                                 movimiento.contraparteRol && (
-                                  <span className='text-xs text-muted-foreground'>
+                                  <span className='text-muted-foreground text-xs'>
                                     {
                                       CONTRAPARTE_LABELS[
                                         movimiento.contraparteRol
@@ -453,7 +476,7 @@ export function BilleterasDialogs() {
                         </td>
                         <td className='px-4 py-4'>
                           <span
-                            className={`font-semibold text-lg ${
+                            className={`text-lg font-semibold ${
                               movimiento.direccion === 'entrada'
                                 ? 'text-green-600'
                                 : 'text-red-600'
@@ -479,7 +502,7 @@ export function BilleterasDialogs() {
             </div>
 
             {!loading && totalPages > 1 && (
-              <div className='flex justify-between items-center mt-6 pt-4 border-t'>
+              <div className='mt-6 flex items-center justify-between border-t pt-4'>
                 <Button
                   variant='outline'
                   disabled={currentPage <= 1}

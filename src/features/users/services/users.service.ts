@@ -1,6 +1,11 @@
 import { supabase } from '@/lib/supabase'
 
-export type UserRole = 'provider' | 'admin' | 'seller' | 'registered' | 'moderador'
+export type UserRole =
+  | 'provider'
+  | 'admin'
+  | 'seller'
+  | 'registered'
+  | 'moderador'
 
 export type SupabaseUser = {
   id: string
@@ -133,8 +138,7 @@ export class UsersService {
               .single()
 
             if (!referenteError && referente) {
-              referido_por_usuario =
-                referente.usuario
+              referido_por_usuario = referente.usuario
             }
           } catch (err) {
             console.warn('Error fetching referente for user:', user.id, err)
@@ -195,8 +199,7 @@ export class UsersService {
               .single()
 
             if (!referenteError && referente) {
-              referido_por_usuario =
-                referente.usuario
+              referido_por_usuario = referente.usuario
             }
           } catch (err) {
             console.warn('Error fetching referente for user:', user.id, err)
@@ -283,8 +286,7 @@ export class UsersService {
           .single()
 
         if (!referenteError && referente) {
-          referido_por_usuario =
-            referente.usuario
+          referido_por_usuario = referente.usuario
         }
       } catch (err) {
         console.warn('Error fetching referente for user:', data.id, err)
@@ -521,9 +523,7 @@ export class UsersService {
   }
 
   // Filtrar usuarios por rol con saldo desde billeteras
-  static async filterByRole(
-    role: UserRole
-  ): Promise<SupabaseUserWithWallet[]> {
+  static async filterByRole(role: UserRole): Promise<SupabaseUserWithWallet[]> {
     const { data, error } = await supabase
       .from('usuarios')
       .select(
@@ -602,7 +602,9 @@ export class UsersService {
 
     const { data, error } = await supabase
       .from('usuarios')
-      .select('id, email, nombres, apellidos, usuario, password, billetera_id, codigo_referido, referido_id, telefono, rol, created_at, updated_at, estado_habilitado')
+      .select(
+        'id, email, nombres, apellidos, usuario, password, billetera_id, codigo_referido, referido_id, telefono, rol, created_at, updated_at, estado_habilitado'
+      )
       .eq('codigo_referido', codigo.trim())
       .eq('estado_habilitado', true) // Solo usuarios habilitados pueden referir
       .single()

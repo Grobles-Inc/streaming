@@ -1,6 +1,10 @@
-
 // Estados de compra
-export type EstadoCompra = 'resuelto' | 'vencido' | 'soporte' | 'reembolsado' | 'pedido_entregado'
+export type EstadoCompra =
+  | 'resuelto'
+  | 'vencido'
+  | 'soporte'
+  | 'reembolsado'
+  | 'pedido_entregado'
 
 // Tipo base de compra desde Supabase (basado en el schema actualizado)
 export type SupabaseCompra = {

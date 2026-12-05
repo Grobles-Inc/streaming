@@ -53,36 +53,43 @@ export class RetirosService {
   // Función de prueba para verificar la conectividad
   static async testConnection(): Promise<void> {
     console.log('🔍 Testing database connection...')
-    
+
     // Test tabla retiros
-    const { data: retirosData, error: retirosError, count: retirosCount } = await supabase
-      .from('retiros')
-      .select('*', { count: 'exact' })
-      .limit(1)
-    
+    const {
+      data: retirosData,
+      error: retirosError,
+      count: retirosCount,
+    } = await supabase.from('retiros').select('*', { count: 'exact' }).limit(1)
+
     console.log('📊 Retiros table test:', {
       count: retirosCount,
       error: retirosError,
       hasData: !!retirosData?.length,
-      sampleData: retirosData?.[0] || null
+      sampleData: retirosData?.[0] || null,
     })
 
     // Test tabla usuarios
-    const { data: usuariosData, error: usuariosError, count: usuariosCount } = await supabase
+    const {
+      data: usuariosData,
+      error: usuariosError,
+      count: usuariosCount,
+    } = await supabase
       .from('usuarios')
       .select('id, nombres, apellidos', { count: 'exact' })
       .limit(1)
-    
+
     console.log('📊 Usuarios table test:', {
       count: usuariosCount,
       error: usuariosError,
       hasData: !!usuariosData?.length,
-      sampleData: usuariosData?.[0] || null
+      sampleData: usuariosData?.[0] || null,
     })
 
     // Si no hay retiros, informar
     if (retirosCount === 0) {
-      console.log('ℹ️ No retiros found in database. This might be expected if no retiros have been created yet.')
+      console.log(
+        'ℹ️ No retiros found in database. This might be expected if no retiros have been created yet.'
+      )
     }
 
     // Si no hay usuarios, informar
@@ -94,17 +101,19 @@ export class RetirosService {
   // Obtener todos los retiros con información del usuario y billetera
   static async getRetiros(filtros?: FiltroRetiro): Promise<RetiroWithUser[]> {
     console.log('🔍 RetirosService.getRetiros called with filters:', filtros)
-    
+
     try {
       // Primero probemos la conexión básica
       await this.testConnection()
-      
+
       // Consulta más simple sin filtros primero
       console.log('📊 Executing basic query to retiros table...')
       const { data: retirosBasicos, error: errorBasico } = await supabase
-      .from('retiros')
-      .select('created_at, estado, id, monto, revisado_id, updated_at, usuario_id')
-      .order('created_at', { ascending: false })
+        .from('retiros')
+        .select(
+          'created_at, estado, id, monto, revisado_id, updated_at, usuario_id'
+        )
+        .order('created_at', { ascending: false })
 
       if (errorBasico) {
         console.error('❌ Error fetching basic retiros:', errorBasico)
@@ -114,7 +123,7 @@ export class RetirosService {
       console.log('✅ Basic retiros data from Supabase:', {
         count: retirosBasicos?.length || 0,
         sample: retirosBasicos?.[0] || 'No data',
-        all: retirosBasicos
+        all: retirosBasicos,
       })
 
       if (!retirosBasicos || retirosBasicos.length === 0) {
@@ -124,30 +133,46 @@ export class RetirosService {
 
       // Aplicar filtros después si los hay
       let retirosFiltrados = retirosBasicos
-      
+
       if (filtros?.estado) {
-        retirosFiltrados = retirosFiltrados.filter(r => r.estado === filtros.estado)
-        console.log(`🔍 Filtered by estado '${filtros.estado}': ${retirosFiltrados.length} results`)
+        retirosFiltrados = retirosFiltrados.filter(
+          (r) => r.estado === filtros.estado
+        )
+        console.log(
+          `🔍 Filtered by estado '${filtros.estado}': ${retirosFiltrados.length} results`
+        )
       }
-      
+
       if (filtros?.usuarioId) {
-        retirosFiltrados = retirosFiltrados.filter(r => r.usuario_id === filtros.usuarioId)
-        console.log(`� Filtered by usuarioId '${filtros.usuarioId}': ${retirosFiltrados.length} results`)
+        retirosFiltrados = retirosFiltrados.filter(
+          (r) => r.usuario_id === filtros.usuarioId
+        )
+        console.log(
+          `� Filtered by usuarioId '${filtros.usuarioId}': ${retirosFiltrados.length} results`
+        )
       }
-      
+
       if (filtros?.fechaDesde) {
-        retirosFiltrados = retirosFiltrados.filter(r => new Date(r.created_at) >= new Date(filtros.fechaDesde!))
-        console.log(`🔍 Filtered by fechaDesde '${filtros.fechaDesde}': ${retirosFiltrados.length} results`)
+        retirosFiltrados = retirosFiltrados.filter(
+          (r) => new Date(r.created_at) >= new Date(filtros.fechaDesde!)
+        )
+        console.log(
+          `🔍 Filtered by fechaDesde '${filtros.fechaDesde}': ${retirosFiltrados.length} results`
+        )
       }
-      
+
       if (filtros?.fechaHasta) {
-        retirosFiltrados = retirosFiltrados.filter(r => new Date(r.created_at) <= new Date(filtros.fechaHasta!))
-        console.log(`🔍 Filtered by fechaHasta '${filtros.fechaHasta}': ${retirosFiltrados.length} results`)
+        retirosFiltrados = retirosFiltrados.filter(
+          (r) => new Date(r.created_at) <= new Date(filtros.fechaHasta!)
+        )
+        console.log(
+          `🔍 Filtered by fechaHasta '${filtros.fechaHasta}': ${retirosFiltrados.length} results`
+        )
       }
 
       // Ahora obtengamos los datos de usuarios para cada retiro filtrado
       const retirosConUsuarios: RetiroWithUser[] = []
-      
+
       for (const retiro of retirosFiltrados) {
         try {
           const { data: usuario, error: errorUsuario } = await supabase
@@ -157,30 +182,33 @@ export class RetirosService {
             .single()
 
           if (errorUsuario) {
-            console.warn(`⚠️ Could not fetch user for retiro ${retiro.id}:`, errorUsuario)
+            console.warn(
+              `⚠️ Could not fetch user for retiro ${retiro.id}:`,
+              errorUsuario
+            )
             retirosConUsuarios.push({
               ...retiro,
-              usuarios: undefined
+              usuarios: undefined,
             })
           } else {
             retirosConUsuarios.push({
               ...retiro,
-              usuarios: usuario
+              usuarios: usuario,
             })
           }
         } catch (err) {
           console.warn(`⚠️ Error fetching user for retiro ${retiro.id}:`, err)
           retirosConUsuarios.push({
             ...retiro,
-            usuarios: undefined
+            usuarios: undefined,
           })
         }
       }
 
       console.log('✅ Final retiros with users:', {
         count: retirosConUsuarios.length,
-        withUsers: retirosConUsuarios.filter(r => r.usuarios).length,
-        withoutUsers: retirosConUsuarios.filter(r => !r.usuarios).length
+        withUsers: retirosConUsuarios.filter((r) => r.usuarios).length,
+        withoutUsers: retirosConUsuarios.filter((r) => !r.usuarios).length,
       })
 
       return retirosConUsuarios
@@ -195,7 +223,9 @@ export class RetirosService {
     // Primero obtener el retiro básico
     const { data: retiro, error } = await supabase
       .from('retiros')
-      .select('created_at, estado, id, monto, revisado_id, updated_at, usuario_id')
+      .select(
+        'created_at, estado, id, monto, revisado_id, updated_at, usuario_id'
+      )
       .eq('id', id)
       .single()
 
@@ -221,27 +251,32 @@ export class RetirosService {
 
       return {
         ...retiro,
-        usuarios: errorUsuario ? undefined : usuario
+        usuarios: errorUsuario ? undefined : usuario,
       } as RetiroWithUser
     } catch (err) {
       console.warn(`⚠️ Error fetching user for retiro ${id}:`, err)
       return {
         ...retiro,
-        usuarios: undefined
+        usuarios: undefined,
       } as RetiroWithUser
     }
   }
 
   // Actualizar retiro
-  static async updateRetiro(id: number, updates: UpdateRetiroData): Promise<SupabaseRetiro> {
+  static async updateRetiro(
+    id: number,
+    updates: UpdateRetiroData
+  ): Promise<SupabaseRetiro> {
     const { data, error } = await supabase
       .from('retiros')
       .update({
         ...updates,
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       })
       .eq('id', id)
-      .select('created_at, estado, id, monto, revisado_id, updated_at, usuario_id')
+      .select(
+        'created_at, estado, id, monto, revisado_id, updated_at, usuario_id'
+      )
       .single()
 
     if (error) {
@@ -278,18 +313,22 @@ export class RetirosService {
     // Validar que el usuario tenga saldo suficiente
     const saldoBilletera = billetera.saldo || 0
     if (saldoBilletera < retiroWithUser.monto) {
-      throw new Error(`Saldo insuficiente. Saldo disponible: $ ${saldoBilletera.toFixed(2)}, Monto solicitado: $ ${retiroWithUser.monto.toFixed(2)}`)
+      throw new Error(
+        `Saldo insuficiente. Saldo disponible: $ ${saldoBilletera.toFixed(2)}, Monto solicitado: $ ${retiroWithUser.monto.toFixed(2)}`
+      )
     }
 
     try {
       // 1. Procesar la transferencia de fondos y comisión
       await procesarRetiroAprobado(id)
-      
+
       // 2. Cambiar el estado a aprobado
       return this.updateRetiro(id, { estado: 'aprobado' })
     } catch (error) {
       console.error('Error procesando retiro aprobado:', error)
-      throw new Error(`Error al procesar el retiro: ${error instanceof Error ? error.message : 'Error desconocido'}`)
+      throw new Error(
+        `Error al procesar el retiro: ${error instanceof Error ? error.message : 'Error desconocido'}`
+      )
     }
   }
 
@@ -310,16 +349,22 @@ export class RetirosService {
     }
 
     const retiros = data || []
-    
+
     const estadisticas: EstadisticasRetiros = {
       total: retiros.length,
-      aprobadas: retiros.filter(r => r.estado === 'aprobado').length,
-      pendientes: retiros.filter(r => r.estado === 'pendiente').length,
-      rechazadas: retiros.filter(r => r.estado === 'rechazado').length,
+      aprobadas: retiros.filter((r) => r.estado === 'aprobado').length,
+      pendientes: retiros.filter((r) => r.estado === 'pendiente').length,
+      rechazadas: retiros.filter((r) => r.estado === 'rechazado').length,
       montoTotal: retiros.reduce((sum, r) => sum + (r.monto || 0), 0),
-      montoAprobado: retiros.filter(r => r.estado === 'aprobado').reduce((sum, r) => sum + (r.monto || 0), 0),
-      montoPendiente: retiros.filter(r => r.estado === 'pendiente').reduce((sum, r) => sum + (r.monto || 0), 0),
-      montoRechazado: retiros.filter(r => r.estado === 'rechazado').reduce((sum, r) => sum + (r.monto || 0), 0),
+      montoAprobado: retiros
+        .filter((r) => r.estado === 'aprobado')
+        .reduce((sum, r) => sum + (r.monto || 0), 0),
+      montoPendiente: retiros
+        .filter((r) => r.estado === 'pendiente')
+        .reduce((sum, r) => sum + (r.monto || 0), 0),
+      montoRechazado: retiros
+        .filter((r) => r.estado === 'rechazado')
+        .reduce((sum, r) => sum + (r.monto || 0), 0),
     }
 
     return estadisticas
@@ -352,25 +397,33 @@ export class RetirosService {
           .single()
 
         if (billeteraError || !billetera) {
-          errores.push(`Retiro ${id}: Error al obtener información de la billetera`)
+          errores.push(
+            `Retiro ${id}: Error al obtener información de la billetera`
+          )
           continue
         }
 
         const saldoBilletera = billetera.saldo || 0
         if (saldoBilletera < retiroWithUser.monto) {
-          errores.push(`Retiro ${id}: Saldo insuficiente (${saldoBilletera.toFixed(2)} < ${retiroWithUser.monto.toFixed(2)})`)
+          errores.push(
+            `Retiro ${id}: Saldo insuficiente (${saldoBilletera.toFixed(2)} < ${retiroWithUser.monto.toFixed(2)})`
+          )
           continue
         }
 
         retirosValidados.push(id)
       } catch (error) {
-        errores.push(`Retiro ${id}: ${error instanceof Error ? error.message : 'Error desconocido'}`)
+        errores.push(
+          `Retiro ${id}: ${error instanceof Error ? error.message : 'Error desconocido'}`
+        )
       }
     }
 
     // Si hay errores, lanzar excepción con los detalles
     if (errores.length > 0) {
-      throw new Error(`No se pudieron aprobar algunos retiros:\n${errores.join('\n')}`)
+      throw new Error(
+        `No se pudieron aprobar algunos retiros:\n${errores.join('\n')}`
+      )
     }
 
     // Aprobar solo los retiros validados
@@ -386,20 +439,24 @@ export class RetirosService {
       try {
         // 1. Procesar la transferencia de fondos y comisión
         await procesarRetiroAprobado(retiroId)
-        
+
         // 2. Cambiar el estado a aprobado
-        const retiroActualizado = await this.updateRetiro(retiroId, { estado: 'aprobado' })
+        const retiroActualizado = await this.updateRetiro(retiroId, {
+          estado: 'aprobado',
+        })
         retirosAprobados.push(retiroActualizado)
       } catch (error) {
         console.error(`Error procesando retiro ${retiroId}:`, error)
-        erroresProcesamiento.push(`Retiro ${retiroId}: ${error instanceof Error ? error.message : 'Error desconocido'}`)
+        erroresProcesamiento.push(
+          `Retiro ${retiroId}: ${error instanceof Error ? error.message : 'Error desconocido'}`
+        )
       }
     }
 
     // Si hubo errores de procesamiento, informar cuáles se aprobaron y cuáles fallaron
     if (erroresProcesamiento.length > 0) {
       const mensaje = `Se aprobaron ${retirosAprobados.length} de ${retirosValidados.length} retiros. Errores:\n${erroresProcesamiento.join('\n')}`
-      
+
       if (retirosAprobados.length === 0) {
         throw new Error(mensaje)
       } else {
@@ -415,12 +472,14 @@ export class RetirosService {
   static async rechazarRetiros(ids: number[]): Promise<SupabaseRetiro[]> {
     const { data, error } = await supabase
       .from('retiros')
-      .update({ 
+      .update({
         estado: 'rechazado' as EstadoRetiro,
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       })
       .in('id', ids)
-      .select('created_at, estado, id, monto, revisado_id, updated_at, usuario_id')
+      .select(
+        'created_at, estado, id, monto, revisado_id, updated_at, usuario_id'
+      )
 
     if (error) {
       console.error('Error rejecting multiple retiros:', error)

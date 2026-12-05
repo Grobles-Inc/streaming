@@ -1,3 +1,4 @@
+import { IconBell, IconInfoCircle } from '@tabler/icons-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -8,7 +9,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { IconBell, IconInfoCircle } from '@tabler/icons-react'
 import { useComprasCuentaActualizada } from '../queries'
 import type { CompraCuentaActualizada } from '../services'
 

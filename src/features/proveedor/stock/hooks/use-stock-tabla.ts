@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { useDebounce } from 'use-debounce'
 import type {
   ColumnFiltersState,
   PaginationState,
   SortingState,
   Updater,
 } from '@tanstack/react-table'
+import { useDebounce } from 'use-debounce'
 import type { GetStockProveedorParams, StockSortBy } from '../data/types'
 import { useStockProveedor } from '../queries'
 
@@ -17,10 +17,8 @@ const DEFAULT_SORT_BY: StockSortBy = 'created_at'
 const DEFAULT_PAGE_SIZE = 50
 const SEARCH_DEBOUNCE_MS = 400
 
-const resolveUpdater = <T,>(updater: Updater<T>, current: T): T =>
-  typeof updater === 'function'
-    ? (updater as (prev: T) => T)(current)
-    : updater
+const resolveUpdater = <T>(updater: Updater<T>, current: T): T =>
+  typeof updater === 'function' ? (updater as (prev: T) => T)(current) : updater
 
 const getFilterValue = (
   columnFilters: ColumnFiltersState,
@@ -36,7 +34,7 @@ const getFilterValue = (
 /**
  * Dueño del estado de la tabla de stock (paginación, orden, filtros, búsqueda)
  * y del mapeo de ese estado a los parámetros del RPC `get_stock_proveedor`.
- * `StockTable` queda como componente presentacional.
+ * `DataTable` de `@/components/data-table` queda como capa presentacional.
  */
 export function useStockTabla(proveedorId: string | undefined) {
   const [pagination, setPagination] = useState<PaginationState>({

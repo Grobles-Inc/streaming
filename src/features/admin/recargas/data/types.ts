@@ -4,10 +4,12 @@ import { Database } from '@/types/supabase'
 export type SupabaseRecarga = Database['public']['Tables']['recargas']['Row']
 
 // Tipo para crear una nueva recarga
-export type CreateRecargaData = Database['public']['Tables']['recargas']['Insert']
+export type CreateRecargaData =
+  Database['public']['Tables']['recargas']['Insert']
 
 // Tipo para actualizar una recarga
-export type UpdateRecargaData = Database['public']['Tables']['recargas']['Update']
+export type UpdateRecargaData =
+  Database['public']['Tables']['recargas']['Update']
 
 // Tipo de recarga con información del usuario
 export type RecargaWithUser = SupabaseRecarga & {
@@ -84,9 +86,9 @@ export type RecargasPaginadas = {
 
 // Recarga mapeada para el componente
 export type MappedRecarga = {
-  id: number  // Cambiado de string a number
+  id: number // Cambiado de string a number
   usuarioId: string | null
-  usuario: string          // Nuevo campo: username del usuario
+  usuario: string // Nuevo campo: username del usuario
   usuarioNombre: string
   usuarioNombres: string
   usuarioApellidos: string

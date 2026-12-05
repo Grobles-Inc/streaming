@@ -1,8 +1,8 @@
 import { ColumnDef } from '@tanstack/react-table'
-import { DataTableColumnHeader } from './data-table-column-header'
+import { useConversionRate } from '@/hooks/use-conversion'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
-import { useConversionRate } from '@/hooks/use-conversion'
+import { DataTableColumnHeader } from '@/components/data-table'
 
 // Declaración de extensión removida para evitar conflictos de tipos
 
@@ -17,7 +17,14 @@ type TransaccionCompleta = {
   estado: string
   created_at: string
   updated_at: string
-  tipo: 'recarga' | 'retiro' | 'compra' | 'gasto_publicacion' | 'renovacion' | 'renovacion_pedido' | 'reembolso'
+  tipo:
+    | 'recarga'
+    | 'retiro'
+    | 'compra'
+    | 'gasto_publicacion'
+    | 'renovacion'
+    | 'renovacion_pedido'
+    | 'reembolso'
   // Propiedades específicas para compras
   nombre_cliente?: string
   telefono_cliente?: string
@@ -41,27 +48,27 @@ type TransaccionCompleta = {
 // Componente para mostrar el monto con conversión
 const MontoCell = ({ transaccion }: { transaccion: TransaccionCompleta }) => {
   const { conversion: tasaConversion } = useConversionRate()
-  
+
   const montoDolares = transaccion.monto // El monto ya está en dólares
   const valorEnSoles = (montoDolares * tasaConversion).toFixed(2)
-  
+
   const formattedDolares = new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
     minimumFractionDigits: 2,
   }).format(montoDolares)
-  
+
   const formattedSoles = new Intl.NumberFormat('es-PE', {
     style: 'currency',
     currency: 'PEN',
     minimumFractionDigits: 2,
   }).format(parseFloat(valorEnSoles))
-  
+
   // Color y signo según el tipo
   let colorClass = ''
   let signo = ''
   let descripcion = ''
-  
+
   switch (transaccion.tipo) {
     case 'recarga':
       colorClass = 'text-green-600'
@@ -102,11 +109,13 @@ const MontoCell = ({ transaccion }: { transaccion: TransaccionCompleta }) => {
       colorClass = 'text-gray-600'
       descripcion = 'Dólares: '
   }
-  
+
   return (
-    <div className="text-left font-medium space-y-1">
+    <div className='space-y-1 text-left font-medium'>
       <span className={`${colorClass}`}>
-        {signo}{descripcion}{formattedDolares}
+        {signo}
+        {descripcion}
+        {formattedDolares}
       </span>
       <div className='text-muted-foreground text-sm'>
         Equivale a {formattedSoles}
@@ -125,14 +134,14 @@ export const columns: ColumnDef<TransaccionCompleta>[] = [
           (table.getIsSomePageRowsSelected() && 'indeterminate')
         }
         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label="Seleccionar todas"
+        aria-label='Seleccionar todas'
       />
     ),
     cell: ({ row }) => (
       <Checkbox
         checked={row.getIsSelected()}
         onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Seleccionar fila"
+        aria-label='Seleccionar fila'
       />
     ),
     enableSorting: false,
@@ -141,40 +150,36 @@ export const columns: ColumnDef<TransaccionCompleta>[] = [
   {
     id: 'id',
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="ID" />
+      <DataTableColumnHeader column={column} title='ID' />
     ),
     cell: ({ row }) => {
       // Usar el índice absoluto + 1 como ID secuencial
       const sequentialId = row.index + 1
-      
-      return (
-        <div className="w-[80px] font-medium">
-          {sequentialId}
-        </div>
-      )
+
+      return <div className='w-[80px] font-medium'>{sequentialId}</div>
     },
     enableSorting: false,
-    filterFn: (row, value) => {
+    filterFn: (row, _columnId, value: string) => {
       // Usar el índice absoluto + 1 como ID secuencial
       const sequentialId = row.index + 1
-      return sequentialId.toString().includes(value)
+      return sequentialId.toString().includes(String(value ?? ''))
     },
   },
   {
     id: 'tipo',
     accessorKey: 'tipo',
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Tipo" />
+      <DataTableColumnHeader column={column} title='Tipo' />
     ),
     cell: ({ row }) => {
       const tipo = row.getValue('tipo') as string
       const transaccion = row.original
-      
+
       // Configurar colores y texto según el tipo
       let variant: 'default' | 'secondary' | 'outline' = 'default'
       let className = ''
       let texto = ''
-      
+
       switch (tipo) {
         case 'recarga':
           variant = 'default'
@@ -214,34 +219,34 @@ export const columns: ColumnDef<TransaccionCompleta>[] = [
         default:
           texto = tipo
       }
-      
+
       return (
-        <div className="space-y-1">
+        <div className='space-y-1'>
           <Badge variant={variant} className={className}>
             {texto}
           </Badge>
           {tipo === 'compra' && transaccion.productos && (
-            <div className="text-xs text-muted-foreground">
+            <div className='text-muted-foreground text-xs'>
               {transaccion.productos.nombre}
             </div>
           )}
           {tipo === 'gasto_publicacion' && transaccion.producto_publicado && (
-            <div className="text-xs text-muted-foreground">
+            <div className='text-muted-foreground text-xs'>
               {transaccion.producto_publicado.nombre}
             </div>
           )}
           {tipo === 'renovacion' && transaccion.producto_publicado && (
-            <div className="text-xs text-muted-foreground">
+            <div className='text-muted-foreground text-xs'>
               {transaccion.producto_publicado.nombre}
             </div>
           )}
           {tipo === 'renovacion_pedido' && transaccion.productos && (
-            <div className="text-xs text-muted-foreground">
+            <div className='text-muted-foreground text-xs'>
               {transaccion.productos.nombre}
             </div>
           )}
           {tipo === 'reembolso' && transaccion.productos && (
-            <div className="text-xs text-muted-foreground">
+            <div className='text-muted-foreground text-xs'>
               {transaccion.productos.nombre}
             </div>
           )}
@@ -253,17 +258,18 @@ export const columns: ColumnDef<TransaccionCompleta>[] = [
     id: 'created_at',
     accessorKey: 'created_at',
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Fecha" />
+      <DataTableColumnHeader column={column} title='Fecha' />
     ),
     cell: ({ row }) => {
       const fecha = new Date(row.getValue('created_at'))
       return (
-        <div className="w-[140px]">
+        <div className='w-[140px]'>
           {fecha.toLocaleDateString('es-ES', {
             day: '2-digit',
             month: '2-digit',
             year: 'numeric',
-          })} {fecha.toLocaleTimeString('es-ES', {
+          })}{' '}
+          {fecha.toLocaleTimeString('es-ES', {
             hour: '2-digit',
             minute: '2-digit',
           })}
@@ -275,7 +281,7 @@ export const columns: ColumnDef<TransaccionCompleta>[] = [
     id: 'monto',
     accessorKey: 'monto',
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Monto" />
+      <DataTableColumnHeader column={column} title='Monto' />
     ),
     cell: ({ row }) => {
       const transaccion = row.original
@@ -285,22 +291,23 @@ export const columns: ColumnDef<TransaccionCompleta>[] = [
   {
     id: 'detalles',
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Detalles" />
+      <DataTableColumnHeader column={column} title='Detalles' />
     ),
     cell: ({ row }) => {
       const transaccion = row.original
-      
+
       switch (transaccion.tipo) {
         case 'compra':
           return (
-            <div className="space-y-1">
+            <div className='space-y-1'>
               {transaccion.usuarios && (
-                <div className="text-sm">
-                  <span className="font-medium">Vendedor:</span> {transaccion.usuarios.usuario}
+                <div className='text-sm'>
+                  <span className='font-medium'>Vendedor:</span>{' '}
+                  {transaccion.usuarios.usuario}
                 </div>
               )}
               {transaccion.usuarios?.telefono && (
-                <div className="text-xs text-muted-foreground">
+                <div className='text-muted-foreground text-xs'>
                   Tel: {transaccion.usuarios.telefono}
                 </div>
               )}
@@ -313,10 +320,10 @@ export const columns: ColumnDef<TransaccionCompleta>[] = [
                 <span className='font-medium'>Producto publicado:</span>
               </div>
               {transaccion.producto_publicado && (
-                <div className='text-xs text-muted-foreground'>
+                <div className='text-muted-foreground text-xs'>
                   ID: {transaccion.producto_publicado.id}
                 </div>
-              )}                
+              )}
             </div>
           )
         case 'renovacion':
@@ -326,31 +333,34 @@ export const columns: ColumnDef<TransaccionCompleta>[] = [
                 <span className='font-medium'>Producto renovado:</span>
               </div>
               {transaccion.producto_publicado && (
-                <div className='text-xs text-muted-foreground'>
+                <div className='text-muted-foreground text-xs'>
                   ID: {transaccion.producto_publicado.id} • Renovación de cartel
                 </div>
-              )}                
+              )}
             </div>
           )
         case 'renovacion_pedido':
           return (
             <div className='space-y-1'>
               <div className='text-sm'>
-                <span className='font-medium'>Pedido renovado por vendedor:</span>
+                <span className='font-medium'>
+                  Pedido renovado por vendedor:
+                </span>
               </div>
-              <div className='text-xs text-muted-foreground'>
-                <span className='font-medium'>ID de Pedido:</span> {String(transaccion.id).replace('renovacion_pedido_', '')}
+              <div className='text-muted-foreground text-xs'>
+                <span className='font-medium'>ID de Pedido:</span>{' '}
+                {String(transaccion.id).replace('renovacion_pedido_', '')}
               </div>
               {transaccion.usuarios && (
-                <div className='text-xs text-muted-foreground'>
+                <div className='text-muted-foreground text-xs'>
                   Vendedor: {transaccion.usuarios.usuario}
                 </div>
               )}
               {transaccion.productos && (
-                <div className='text-xs text-muted-foreground'>
+                <div className='text-muted-foreground text-xs'>
                   Producto: {transaccion.productos.nombre}
                 </div>
-              )}                
+              )}
             </div>
           )
         case 'reembolso':
@@ -360,21 +370,21 @@ export const columns: ColumnDef<TransaccionCompleta>[] = [
                 <span className='font-medium'>Reembolso procesado:</span>
               </div>
               {transaccion.usuarios && (
-                <div className='text-xs text-muted-foreground'>
+                <div className='text-muted-foreground text-xs'>
                   Vendedor: {transaccion.usuarios.usuario}
                 </div>
               )}
               {transaccion.productos && (
-                <div className='text-xs text-muted-foreground'>
+                <div className='text-muted-foreground text-xs'>
                   Producto: {transaccion.productos.nombre}
                 </div>
-              )}                
+              )}
             </div>
           )
         case 'recarga':
         case 'retiro':
           return (
-            <div className="text-sm text-muted-foreground">
+            <div className='text-muted-foreground text-sm'>
               Transacción de {transaccion.tipo}
             </div>
           )
@@ -388,16 +398,18 @@ export const columns: ColumnDef<TransaccionCompleta>[] = [
     id: 'estado',
     accessorKey: 'estado',
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Estado" />
+      <DataTableColumnHeader column={column} title='Estado' />
     ),
     cell: ({ row }) => {
       const estado = row.getValue('estado') as string
       return (
-        <Badge 
+        <Badge
           variant={
-            estado === 'aprobado' || estado === 'completado' ? 'default' : 
-            estado === 'pendiente' ? 'secondary' : 
-            'destructive'
+            estado === 'aprobado' || estado === 'completado'
+              ? 'default'
+              : estado === 'pendiente'
+                ? 'secondary'
+                : 'destructive'
           }
         >
           {estado}
@@ -405,4 +417,4 @@ export const columns: ColumnDef<TransaccionCompleta>[] = [
       )
     },
   },
-] 
+]

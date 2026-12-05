@@ -38,7 +38,9 @@ export class ComprasService {
       ...compra,
       fechaCreacion: new Date(compra.fechaCreacion),
       fechaActualizacion: new Date(compra.fechaActualizacion),
-      fechaExpiracion: compra.fechaExpiracion ? new Date(compra.fechaExpiracion) : null,
+      fechaExpiracion: compra.fechaExpiracion
+        ? new Date(compra.fechaExpiracion)
+        : null,
     }))
 
     return {
@@ -51,12 +53,15 @@ export class ComprasService {
     }
   }
   // Obtener todas las compras con información relacionada
-  static async getCompras(filtros?: FiltroCompra): Promise<CompraWithRelations[]> {
+  static async getCompras(
+    filtros?: FiltroCompra
+  ): Promise<CompraWithRelations[]> {
     console.log('🔍 ComprasService.getCompras called with filters:', filtros)
-    
+
     let query = supabase
       .from('compras')
-      .select(`
+      .select(
+        `
         *,
         proveedor:usuarios!proveedor_id (
           id,
@@ -88,30 +93,31 @@ export class ComprasService {
           tipo,
           estado
         )
-      `)
+      `
+      )
       .order('created_at', { ascending: false })
 
     // Aplicar filtros
     if (filtros?.estado) {
       query = query.eq('estado', filtros.estado)
     }
-    
+
     if (filtros?.fechaDesde) {
       query = query.gte('created_at', filtros.fechaDesde)
     }
-    
+
     if (filtros?.fechaHasta) {
       query = query.lte('created_at', filtros.fechaHasta)
     }
-    
+
     if (filtros?.proveedorId) {
       query = query.eq('proveedor_id', filtros.proveedorId)
     }
-    
+
     if (filtros?.vendedorId) {
       query = query.eq('vendedor_id', filtros.vendedorId)
     }
-    
+
     if (filtros?.productoId) {
       query = query.eq('producto_id', filtros.productoId)
     }
@@ -126,14 +132,14 @@ export class ComprasService {
 
     console.log('✅ Raw compras data from Supabase:', {
       count: data?.length || 0,
-      sample: data?.slice(0, 2)
+      sample: data?.slice(0, 2),
     })
 
-    return (data || []).map(compra => ({
+    return (data || []).map((compra) => ({
       ...compra,
       proveedor: compra.proveedor || null,
       producto: compra.producto || null,
-      stock_producto: compra.stock_producto || null
+      stock_producto: compra.stock_producto || null,
     })) as CompraWithRelations[]
   }
 
@@ -141,7 +147,8 @@ export class ComprasService {
   static async getCompraById(id: number): Promise<CompraWithRelations | null> {
     const { data, error } = await supabase
       .from('compras')
-      .select(`
+      .select(
+        `
         *,
         proveedor:usuarios!proveedor_id (
           id,
@@ -173,7 +180,8 @@ export class ComprasService {
           tipo,
           estado
         )
-      `)
+      `
+      )
       .eq('id', id)
       .single()
 
@@ -190,17 +198,20 @@ export class ComprasService {
       proveedor: data.proveedor || null,
       vendedor: data.vendedor || null,
       producto: data.producto || null,
-      stock_producto: data.stock_producto || null
+      stock_producto: data.stock_producto || null,
     } as CompraWithRelations
   }
 
   // Actualizar compra
-  static async updateCompra(id: number, updates: UpdateCompraData): Promise<SupabaseCompra> {
+  static async updateCompra(
+    id: number,
+    updates: UpdateCompraData
+  ): Promise<SupabaseCompra> {
     const { data, error } = await supabase
       .from('compras')
       .update({
         ...updates,
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       })
       .eq('id', id)
       .select('*')
@@ -215,7 +226,10 @@ export class ComprasService {
   }
 
   // Cambiar estado de compra con lógica especial para reembolsos
-  static async cambiarEstadoCompra(id: number, nuevoEstado: EstadoCompra): Promise<{
+  static async cambiarEstadoCompra(
+    id: number,
+    nuevoEstado: EstadoCompra
+  ): Promise<{
     compra: SupabaseCompra
     reembolsoProcessed?: boolean
     reembolsoAmount?: number
@@ -228,14 +242,16 @@ export class ComprasService {
 
     // Si el nuevo estado es "reembolsado", procesar el reembolso
     if (nuevoEstado === 'reembolsado' && compraActual.monto_reembolso > 0) {
-      console.log(`💰 Processing refund of ${compraActual.monto_reembolso} for vendedor ${compraActual.vendedor_id}`)
-      
+      console.log(
+        `💰 Processing refund of ${compraActual.monto_reembolso} for vendedor ${compraActual.vendedor_id}`
+      )
+
       // Usar una transacción para actualizar la compra y el balance del vendedor
       const { data: compraUpdated, error: compraError } = await supabase
         .from('compras')
         .update({
           estado: nuevoEstado,
-          updated_at: new Date().toISOString()
+          updated_at: new Date().toISOString(),
         })
         .eq('id', id)
         .select('*')
@@ -247,10 +263,13 @@ export class ComprasService {
       }
 
       // Actualizar el balance del vendedor (quien hizo la compra)
-      const { error: balanceError } = await supabase.rpc('increment_user_balance', {
-        user_id: compraActual.vendedor_id,
-        amount: compraActual.monto_reembolso
-      })
+      const { error: balanceError } = await supabase.rpc(
+        'increment_user_balance',
+        {
+          user_id: compraActual.vendedor_id,
+          amount: compraActual.monto_reembolso,
+        }
+      )
 
       if (balanceError) {
         console.error('Error updating user balance:', balanceError)
@@ -259,26 +278,30 @@ export class ComprasService {
           .from('compras')
           .update({
             estado: compraActual.estado,
-            updated_at: new Date().toISOString()
+            updated_at: new Date().toISOString(),
           })
           .eq('id', id)
-        
-        throw new Error('Error procesando el reembolso. El estado de la compra no se ha cambiado.')
+
+        throw new Error(
+          'Error procesando el reembolso. El estado de la compra no se ha cambiado.'
+        )
       }
 
-      console.log(`✅ Refund processed successfully: ${compraActual.monto_reembolso} returned to user ${compraActual.vendedor_id}`)
-      
+      console.log(
+        `✅ Refund processed successfully: ${compraActual.monto_reembolso} returned to user ${compraActual.vendedor_id}`
+      )
+
       return {
         compra: compraUpdated as SupabaseCompra,
         reembolsoProcessed: true,
-        reembolsoAmount: compraActual.monto_reembolso
+        reembolsoAmount: compraActual.monto_reembolso,
       }
     } else {
       // Cambio de estado normal sin reembolso
       const compraUpdated = await this.updateCompra(id, { estado: nuevoEstado })
       return {
         compra: compraUpdated,
-        reembolsoProcessed: false
+        reembolsoProcessed: false,
       }
     }
   }
@@ -316,24 +339,32 @@ export class ComprasService {
     }
 
     const compras = data || []
-    
+
     const estadisticas: EstadisticasCompras = {
       total: compras.length,
-      resueltas: compras.filter(c => c.estado === 'resuelto').length,
-      vencidas: compras.filter(c => c.estado === 'vencido').length,
-      soporte: compras.filter(c => c.estado === 'soporte').length,
-      reembolsadas: compras.filter(c => c.estado === 'reembolsado').length,
-      pedidoEntregado: compras.filter(c => c.estado === 'pedido_entregado').length,
+      resueltas: compras.filter((c) => c.estado === 'resuelto').length,
+      vencidas: compras.filter((c) => c.estado === 'vencido').length,
+      soporte: compras.filter((c) => c.estado === 'soporte').length,
+      reembolsadas: compras.filter((c) => c.estado === 'reembolsado').length,
+      pedidoEntregado: compras.filter((c) => c.estado === 'pedido_entregado')
+        .length,
       ingresoTotal: compras.reduce((sum, c) => sum + (c.precio || 0), 0),
-      ingresoResuelto: compras.filter(c => c.estado === 'resuelto').reduce((sum, c) => sum + (c.precio || 0), 0),
-      montoReembolsado: compras.filter(c => c.estado === 'reembolsado').reduce((sum, c) => sum + (c.monto_reembolso || 0), 0),
+      ingresoResuelto: compras
+        .filter((c) => c.estado === 'resuelto')
+        .reduce((sum, c) => sum + (c.precio || 0), 0),
+      montoReembolsado: compras
+        .filter((c) => c.estado === 'reembolsado')
+        .reduce((sum, c) => sum + (c.monto_reembolso || 0), 0),
     }
 
     return estadisticas
   }
 
   // Cambiar estado masivo
-  static async cambiarEstadoMasivo(ids: number[], nuevoEstado: EstadoCompra): Promise<{
+  static async cambiarEstadoMasivo(
+    ids: number[],
+    nuevoEstado: EstadoCompra
+  ): Promise<{
     success: number
     failed: number
     reembolsoTotal?: number
@@ -358,7 +389,7 @@ export class ComprasService {
     return {
       success: successCount,
       failed: failedCount,
-      reembolsoTotal: reembolsoTotal > 0 ? reembolsoTotal : undefined
+      reembolsoTotal: reembolsoTotal > 0 ? reembolsoTotal : undefined,
     }
   }
 }

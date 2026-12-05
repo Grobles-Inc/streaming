@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { mapSupabaseUserToComponent, type MappedUser } from '../data/schema'
-import { USERS_QUERY_KEY } from '../queries'
 import {
   deleteUserSmart,
   type DeleteUserSmartResult,
 } from '../api/delete-user-smart'
+import { mapSupabaseUserToComponent, type MappedUser } from '../data/schema'
+import { USERS_QUERY_KEY } from '../queries'
 import {
   UsersService,
   type CreateUserData,

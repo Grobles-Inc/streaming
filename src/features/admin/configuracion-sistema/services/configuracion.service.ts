@@ -1,13 +1,16 @@
 import { DEFAULT_CONVERSION } from '@/lib/conversion'
-import { supabase } from '@/lib/supabase'
 import {
   asBinanceInfo,
   asYapeInfo,
   binanceInfoToJson,
   yapeInfoToJson,
 } from '@/lib/recarga-info'
-
-import type { ConfiguracionRow, MappedConfiguracion, HistorialConfiguracion } from '../data/types'
+import { supabase } from '@/lib/supabase'
+import type {
+  ConfiguracionRow,
+  MappedConfiguracion,
+  HistorialConfiguracion,
+} from '../data/types'
 
 export class ConfiguracionService {
   /**
@@ -16,7 +19,9 @@ export class ConfiguracionService {
   static async getLatestConfiguracion(): Promise<MappedConfiguracion | null> {
     const { data, error } = await supabase
       .from('configuracion')
-      .select('banner_images_urls, binance_info, comision, comision_publicacion_producto, conversion, email_soporte, id, mantenimiento, promotions_images, redirect_landing_url, register_link, registro_requiere_aprobacion, signup_mode, updated_at, yape_info')
+      .select(
+        'banner_images_urls, binance_info, comision, comision_publicacion_producto, conversion, email_soporte, id, mantenimiento, promotions_images, redirect_landing_url, register_link, registro_requiere_aprobacion, signup_mode, updated_at, yape_info'
+      )
       // Mismo criterio que getLatestConversion: una fila sin updated_at no
       // debe ganar como "la más reciente".
       .order('updated_at', { ascending: false, nullsFirst: false })
@@ -38,7 +43,9 @@ export class ConfiguracionService {
   static async getHistorialConfiguracion(): Promise<HistorialConfiguracion[]> {
     const { data, error } = await supabase
       .from('configuracion')
-      .select('banner_images_urls, binance_info, comision, comision_publicacion_producto, conversion, email_soporte, id, mantenimiento, promotions_images, redirect_landing_url, register_link, registro_requiere_aprobacion, signup_mode, updated_at, yape_info')
+      .select(
+        'banner_images_urls, binance_info, comision, comision_publicacion_producto, conversion, email_soporte, id, mantenimiento, promotions_images, redirect_landing_url, register_link, registro_requiere_aprobacion, signup_mode, updated_at, yape_info'
+      )
       .order('updated_at', { ascending: false })
 
     if (error) {
@@ -55,7 +62,9 @@ export class ConfiguracionService {
   /**
    * Guarda una nueva configuración (crea una nueva fila para mantener historial)
    */
-  static async saveConfiguracion(config: Omit<MappedConfiguracion, 'id' | 'createdAt' | 'updatedAt'>): Promise<MappedConfiguracion | null> {
+  static async saveConfiguracion(
+    config: Omit<MappedConfiguracion, 'id' | 'createdAt' | 'updatedAt'>
+  ): Promise<MappedConfiguracion | null> {
     const { data, error } = await supabase
       .from('configuracion')
       .insert({
@@ -86,10 +95,14 @@ export class ConfiguracionService {
   /**
    * Obtiene una configuración específica por ID (para restaurar del historial)
    */
-  static async getConfiguracionById(id: number): Promise<MappedConfiguracion | null> {
+  static async getConfiguracionById(
+    id: number
+  ): Promise<MappedConfiguracion | null> {
     const { data, error } = await supabase
       .from('configuracion')
-      .select('banner_images_urls, binance_info, comision, comision_publicacion_producto, conversion, email_soporte, id, mantenimiento, promotions_images, redirect_landing_url, register_link, registro_requiere_aprobacion, signup_mode, updated_at, yape_info')
+      .select(
+        'banner_images_urls, binance_info, comision, comision_publicacion_producto, conversion, email_soporte, id, mantenimiento, promotions_images, redirect_landing_url, register_link, registro_requiere_aprobacion, signup_mode, updated_at, yape_info'
+      )
       .eq('id', id)
       .single()
 
@@ -104,9 +117,11 @@ export class ConfiguracionService {
   /**
    * Restaura una configuración del historial (crea una nueva fila con los valores anteriores)
    */
-  static async restaurarConfiguracion(id: number): Promise<MappedConfiguracion | null> {
+  static async restaurarConfiguracion(
+    id: number
+  ): Promise<MappedConfiguracion | null> {
     const configAnterior = await this.getConfiguracionById(id)
-    
+
     if (!configAnterior) {
       throw new Error('Configuración no encontrada')
     }
@@ -116,19 +131,22 @@ export class ConfiguracionService {
       email_soporte: configAnterior.email_soporte,
       comision: configAnterior.comision,
       conversion: configAnterior.conversion,
-      comision_publicacion_producto: configAnterior.comision_publicacion_producto,
+      comision_publicacion_producto:
+        configAnterior.comision_publicacion_producto,
       yape_info: configAnterior.yape_info,
       binance_info: configAnterior.binance_info,
       banner_images_urls: configAnterior.banner_images_urls,
       redirect_landing_url: configAnterior.redirect_landing_url,
-      promotions_images: configAnterior.promotions_images
+      promotions_images: configAnterior.promotions_images,
     })
   }
 
   /**
    * Mapea una fila de la base de datos a la estructura de configuración
    */
-  private static mapConfiguracionRow(row: ConfiguracionRow): MappedConfiguracion {
+  private static mapConfiguracionRow(
+    row: ConfiguracionRow
+  ): MappedConfiguracion {
     // `updated_at` es la única fecha de la tabla y es nullable en la BD.
     const updatedAt = row.updated_at ? new Date(row.updated_at) : new Date()
     return {
@@ -148,7 +166,7 @@ export class ConfiguracionService {
         ? (row.promotions_images as string[])
         : null,
       createdAt: updatedAt, // Usamos updated_at como fecha de creación
-      updatedAt
+      updatedAt,
     }
   }
 
@@ -169,7 +187,7 @@ export class ConfiguracionService {
       redirect_landing_url: null,
       promotions_images: null,
       createdAt: new Date(),
-      updatedAt: new Date()
+      updatedAt: new Date(),
     }
   }
 }

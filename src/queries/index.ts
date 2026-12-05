@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import * as billeteraService from '../services'
 import { toast } from 'sonner'
-
+import { BilleteraUpdate } from '../services'
+import * as billeteraService from '../services'
 
 export const useBilleteraByUsuario = (usuarioId: string) => {
   return useQuery({
@@ -35,9 +35,9 @@ export const useCreateBilletera = () => {
 
 export const useUpdateBilletera = () => {
   const queryClient = useQueryClient()
-  
+
   return useMutation({
-    mutationFn: ({ id, updates }: { id: string; updates: any }) => 
+    mutationFn: ({ id, updates }: { id: string; updates: BilleteraUpdate }) =>
       billeteraService.updateBilletera(id, updates),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['billeteras'] })
@@ -51,9 +51,9 @@ export const useUpdateBilletera = () => {
 
 export const useUpdateBilleteraSaldo = () => {
   const queryClient = useQueryClient()
-  
+
   return useMutation({
-    mutationFn: ({ id, nuevoSaldo }: { id: string; nuevoSaldo: number }) => 
+    mutationFn: ({ id, nuevoSaldo }: { id: string; nuevoSaldo: number }) =>
       billeteraService.updateBilleteraSaldo(id, nuevoSaldo),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['billeteras'] })
@@ -66,7 +66,7 @@ export const useUpdateBilleteraSaldo = () => {
 
 export const useDeleteBilletera = () => {
   const queryClient = useQueryClient()
-  
+
   return useMutation({
     mutationFn: (id: string) => billeteraService.deleteBilletera(id),
     onSuccess: () => {

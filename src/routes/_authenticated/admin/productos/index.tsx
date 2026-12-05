@@ -1,5 +1,5 @@
-import { ProductosPage } from '@/features/admin/productos'
 import { createFileRoute } from '@tanstack/react-router'
+import { ProductosPage } from '@/features/admin/productos'
 
 export const Route = createFileRoute('/_authenticated/admin/productos/')({
   component: RouteComponent,

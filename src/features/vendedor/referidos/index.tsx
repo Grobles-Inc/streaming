@@ -1,27 +1,42 @@
-import { Main } from '@/components/layout/main'
-import { columns } from './components/columns'
-import { DataTable } from './components/data-table'
 import { useAuth } from '@/stores/authStore'
-import { useReferidos } from './queries'
+import { DataTable } from '@/components/data-table'
+import { Main } from '@/components/layout/main'
+import { PageHeader } from '@/components/layout/page-header'
+import { columns } from './components/columns'
 import { referidoSchema } from './data/schema'
+import { useReferidos } from './queries'
 
 export default function Referidos() {
   const { user } = useAuth()
-  const { data: referidos } = useReferidos(user?.id || '')
-  const referidosList = referidos?.map(referido => referidoSchema.parse(referido)) ?? []
-  return (
-      <Main>
-        <div className='mb-2'>
-          <h2 className='text-2xl font-bold tracking-tight'>Referidos</h2>
-          <p className='text-muted-foreground'>
-            Usuarios que se han registrado a través de tu código de referido.
-          </p>
-        </div>
+  const { data: referidos, isLoading, refetch } = useReferidos(user?.id || '')
+  const referidosList =
+    referidos?.map((referido) => referidoSchema.parse(referido)) ?? []
 
-        <div className='-mx-4 flex-1 over
-        flow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12'>
-          <DataTable data={referidosList} columns={columns} />
-        </div>
-      </Main>
+  return (
+    <Main>
+      <PageHeader
+        title='Referidos'
+        description='Usuarios que se han registrado a través de tu código de referido.'
+      />
+
+      <DataTable
+        data={referidosList}
+        columns={columns}
+        loading={isLoading}
+        onRefresh={() => refetch()}
+        isRefreshing={isLoading}
+        search={{ columnId: 'usuario', placeholder: 'Buscar referido...' }}
+        initialColumnVisibility={{ select: false }}
+        getRowId={(row) => String(row.id)}
+        loadingCopy={{
+          title: 'Cargando referidos...',
+          description: 'Estamos obteniendo el listado de tus referidos.',
+        }}
+        emptyCopy={{
+          title: 'No hay referidos disponibles',
+          description: 'No se encontraron referidos con los filtros actuales.',
+        }}
+      />
+    </Main>
   )
 }

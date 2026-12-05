@@ -1,14 +1,14 @@
 import { supabase } from '@/lib/supabase'
-import type { 
-  SupabaseRecarga, 
-  UpdateRecargaData, 
+import type {
+  SupabaseRecarga,
+  UpdateRecargaData,
   RecargaWithUser,
   EstadoRecarga,
   EstadisticasRecargas,
   FiltroRecarga,
   GetRecargasAdminParams,
   GetRecargasAdminResponse,
-  RecargasPaginadas
+  RecargasPaginadas,
 } from '../data/types'
 
 export class RecargasService {
@@ -51,10 +51,13 @@ export class RecargasService {
   }
 
   // Obtener todas las recargas con información del usuario
-  static async getRecargas(filtros?: FiltroRecarga): Promise<RecargaWithUser[]> {
+  static async getRecargas(
+    filtros?: FiltroRecarga
+  ): Promise<RecargaWithUser[]> {
     let query = supabase
       .from('recargas')
-      .select(`
+      .select(
+        `
         *,
         usuario:usuarios!usuario_id (
           id,
@@ -63,22 +66,23 @@ export class RecargasService {
           apellidos,
           telefono
         )
-      `)
+      `
+      )
       .order('created_at', { ascending: false })
 
     // Aplicar filtros
     if (filtros?.estado) {
       query = query.eq('estado', filtros.estado)
     }
-    
+
     if (filtros?.fechaDesde) {
       query = query.gte('created_at', filtros.fechaDesde)
     }
-    
+
     if (filtros?.fechaHasta) {
       query = query.lte('created_at', filtros.fechaHasta)
     }
-    
+
     if (filtros?.usuarioId) {
       query = query.eq('usuario_id', filtros.usuarioId)
     }
@@ -91,11 +95,14 @@ export class RecargasService {
     }
 
     // Debug: Log para ver qué datos estamos recibiendo
-    console.log('Raw recargas data from Supabase:', JSON.stringify(data, null, 2))
+    console.log(
+      'Raw recargas data from Supabase:',
+      JSON.stringify(data, null, 2)
+    )
 
-    return (data || []).map(recarga => ({
+    return (data || []).map((recarga) => ({
       ...recarga,
-      usuario: recarga.usuario || null
+      usuario: recarga.usuario || null,
     })) as RecargaWithUser[]
   }
 
@@ -103,7 +110,8 @@ export class RecargasService {
   static async getRecargaById(id: number): Promise<RecargaWithUser | null> {
     const { data, error } = await supabase
       .from('recargas')
-      .select(`
+      .select(
+        `
         *,
         usuario:usuarios!usuario_id (
           id,
@@ -112,7 +120,8 @@ export class RecargasService {
           apellidos,
           telefono
         )
-      `)
+      `
+      )
       .eq('id', id)
       .single()
 
@@ -126,20 +135,25 @@ export class RecargasService {
 
     return {
       ...data,
-      usuario: data.usuario || null
+      usuario: data.usuario || null,
     } as RecargaWithUser
   }
 
   // Actualizar recarga
-  static async updateRecarga(id: number, updates: UpdateRecargaData): Promise<SupabaseRecarga> {
+  static async updateRecarga(
+    id: number,
+    updates: UpdateRecargaData
+  ): Promise<SupabaseRecarga> {
     const { data, error } = await supabase
       .from('recargas')
       .update({
         ...updates,
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       })
       .eq('id', id)
-      .select('created_at, estado, id, monto, revisado_id, updated_at, usuario_id')
+      .select(
+        'created_at, estado, id, monto, revisado_id, updated_at, usuario_id'
+      )
       .single()
 
     if (error) {
@@ -172,16 +186,22 @@ export class RecargasService {
     }
 
     const recargas = data || []
-    
+
     const estadisticas: EstadisticasRecargas = {
       total: recargas.length,
-      aprobadas: recargas.filter(r => r.estado === 'aprobado').length,
-      pendientes: recargas.filter(r => r.estado === 'pendiente').length,
-      rechazadas: recargas.filter(r => r.estado === 'rechazado').length,
+      aprobadas: recargas.filter((r) => r.estado === 'aprobado').length,
+      pendientes: recargas.filter((r) => r.estado === 'pendiente').length,
+      rechazadas: recargas.filter((r) => r.estado === 'rechazado').length,
       montoTotal: recargas.reduce((sum, r) => sum + (r.monto || 0), 0),
-      montoAprobado: recargas.filter(r => r.estado === 'aprobado').reduce((sum, r) => sum + (r.monto || 0), 0),
-      montoPendiente: recargas.filter(r => r.estado === 'pendiente').reduce((sum, r) => sum + (r.monto || 0), 0),
-      montoRechazado: recargas.filter(r => r.estado === 'rechazado').reduce((sum, r) => sum + (r.monto || 0), 0),
+      montoAprobado: recargas
+        .filter((r) => r.estado === 'aprobado')
+        .reduce((sum, r) => sum + (r.monto || 0), 0),
+      montoPendiente: recargas
+        .filter((r) => r.estado === 'pendiente')
+        .reduce((sum, r) => sum + (r.monto || 0), 0),
+      montoRechazado: recargas
+        .filter((r) => r.estado === 'rechazado')
+        .reduce((sum, r) => sum + (r.monto || 0), 0),
     }
 
     return estadisticas
@@ -191,12 +211,14 @@ export class RecargasService {
   static async aprobarRecargas(ids: number[]): Promise<SupabaseRecarga[]> {
     const { data, error } = await supabase
       .from('recargas')
-      .update({ 
+      .update({
         estado: 'aprobado' as EstadoRecarga,
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       })
       .in('id', ids)
-      .select('created_at, estado, id, monto, revisado_id, updated_at, usuario_id')
+      .select(
+        'created_at, estado, id, monto, revisado_id, updated_at, usuario_id'
+      )
 
     if (error) {
       console.error('Error approving multiple recargas:', error)
@@ -210,12 +232,14 @@ export class RecargasService {
   static async rechazarRecargas(ids: number[]): Promise<SupabaseRecarga[]> {
     const { data, error } = await supabase
       .from('recargas')
-      .update({ 
+      .update({
         estado: 'rechazado' as EstadoRecarga,
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       })
       .in('id', ids)
-      .select('created_at, estado, id, monto, revisado_id, updated_at, usuario_id')
+      .select(
+        'created_at, estado, id, monto, revisado_id, updated_at, usuario_id'
+      )
 
     if (error) {
       console.error('Error rejecting multiple recargas:', error)
@@ -243,10 +267,7 @@ export class RecargasService {
       throw new Error('Solo se pueden eliminar recargas rechazadas')
     }
 
-    const { error } = await supabase
-      .from('recargas')
-      .delete()
-      .eq('id', id)
+    const { error } = await supabase.from('recargas').delete().eq('id', id)
 
     if (error) {
       console.error('Error deleting recarga:', error)
@@ -269,16 +290,14 @@ export class RecargasService {
       throw fetchError
     }
 
-    const recargasNoRechazadas = recargas?.filter(r => r.estado !== 'rechazado') || []
-    
+    const recargasNoRechazadas =
+      recargas?.filter((r) => r.estado !== 'rechazado') || []
+
     if (recargasNoRechazadas.length > 0) {
       throw new Error('Solo se pueden eliminar recargas rechazadas')
     }
 
-    const { error } = await supabase
-      .from('recargas')
-      .delete()
-      .in('id', ids)
+    const { error } = await supabase.from('recargas').delete().in('id', ids)
 
     if (error) {
       console.error('Error deleting recargas:', error)

@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { useAuth } from '@/stores/authStore'
+import { DEFAULT_CONVERSION } from '@/lib/conversion'
 import { useImageProxy } from '@/hooks/use-image-proxy'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { useConfiguracionSistema } from '../../queries'
-import { DEFAULT_CONVERSION } from '@/lib/conversion'
 import { Producto } from '../../services'
 import '../../styles/card.css'
 import ComprarProductoModal from './comprar-producto-modal'
@@ -27,7 +27,7 @@ export default function ProductoCard({ producto }: { producto: Producto }) {
 
   return (
     <div className='card-container h-auto'>
-      <Card className='relative flex h-full flex-col overflow-hidden rounded-xl pt-0 gap-2   '>
+      <Card className='relative flex h-full flex-col gap-2 overflow-hidden rounded-xl pt-0'>
         {/* Top Header Section with Image Proxy */}
         <div className='relative flex flex-col items-center'>
           {/* Product Image using getProxiedImageUrl */}
@@ -36,29 +36,29 @@ export default function ProductoCard({ producto }: { producto: Producto }) {
             alt={producto.nombre}
             loading='lazy'
             decoding='async'
-            className='h-32 w-full md:h-42 object-contain'
+            className='h-32 w-full object-contain md:h-42'
           />
         </div>
 
         <div className='flex flex-col items-center gap-2'>
           {/* Stock status badge banner  */}
           {stockDisponible > 0 && (
-            <div className='w-1/2 bg-teal-600/20 rounded text-center'>
-              <span className='text-[11px] font-black tracking-widest  uppercase'>
+            <div className='w-1/2 rounded bg-teal-600/20 text-center'>
+              <span className='text-[11px] font-black tracking-widest uppercase'>
                 EN STOCK
               </span>
             </div>
           )}
           {producto.disponibilidad === 'a_pedido' && (
-            <div className='w-1/2 rounded bg-green-500/20  text-center'>
+            <div className='w-1/2 rounded bg-green-500/20 text-center'>
               <span className='text-[11px] font-black tracking-widest uppercase'>
                 A PEDIDO
               </span>
             </div>
           )}
           {producto.disponibilidad === 'activacion' && (
-            <div className='w-1/2 rounded  bg-purple-600/20 text-center'>
-              <span className='text-[11px] font-black tracking-widest  uppercase'>
+            <div className='w-1/2 rounded bg-purple-600/20 text-center'>
+              <span className='text-[11px] font-black tracking-widest uppercase'>
                 ACTIVACIÓN
               </span>
             </div>
@@ -67,10 +67,10 @@ export default function ProductoCard({ producto }: { producto: Producto }) {
 
         <CardContent className='space-y-2'>
           <div className='flex flex-col items-center text-center'>
-            <span className='line-clamp-3 text-xs px-2 leading-tight font-bold whitespace-pre-line md:text-sm'>
+            <span className='line-clamp-3 px-2 text-xs leading-tight font-bold whitespace-pre-line md:text-sm'>
               {producto.nombre}
             </span>
-            <span className='mb-0.5 text-[10px] font-semibold tracking-wider  uppercase'>
+            <span className='mb-0.5 text-[10px] font-semibold tracking-wider uppercase'>
               {producto.usuarios?.usuario.toUpperCase() || 'ML_STREAMING'}
             </span>
           </div>
@@ -130,7 +130,9 @@ export default function ProductoCard({ producto }: { producto: Producto }) {
             </Button>
           )}
           {!isAgotado && (
-            <span className='text-muted-foreground text-xs'>Stock: {stockDisponible}</span>
+            <span className='text-muted-foreground text-xs'>
+              Stock: {stockDisponible}
+            </span>
           )}
         </CardFooter>
       </Card>

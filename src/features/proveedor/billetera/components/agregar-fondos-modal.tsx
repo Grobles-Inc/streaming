@@ -1,8 +1,14 @@
 import { useMemo } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { Loader2 } from 'lucide-react'
+import YapeQRImage from '@/assets/YapeQR.jpg'
+import { useAuth } from '@/stores/authStore'
+import { RecargaMessage } from '@/lib/whatsapp'
+import { useConversionRate } from '@/hooks/use-conversion'
+import { useIsRealMobile } from '@/hooks/use-mobile'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Dialog,
   DialogContent,
@@ -19,15 +25,9 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { agregarFondosSchema, type AgregarFondos } from '../data/schema'
-import { useAuth } from '@/stores/authStore'
-import { useIsRealMobile } from '@/hooks/use-mobile'
-import { RecargaMessage } from '@/lib/whatsapp'
+import { Input } from '@/components/ui/input'
 import { useCreateRecarga } from '@/features/vendedor/recargas/queries'
-import { useConversionRate } from '@/hooks/use-conversion'
-import { Loader2 } from 'lucide-react'
-import YapeQRImage from '@/assets/YapeQR.jpg'
+import { agregarFondosSchema, type AgregarFondos } from '../data/schema'
 
 interface AgregarFondosModalProps {
   open: boolean
@@ -35,7 +35,11 @@ interface AgregarFondosModalProps {
   onSubmit: () => void
 }
 
-export function AgregarFondosModal({ open, onOpenChange, onSubmit }: AgregarFondosModalProps) {
+export function AgregarFondosModal({
+  open,
+  onOpenChange,
+  onSubmit,
+}: AgregarFondosModalProps) {
   const isRealMobile = useIsRealMobile()
   const { user } = useAuth()
   const { mutate: crearRecarga, isPending } = useCreateRecarga()
@@ -63,12 +67,14 @@ export function AgregarFondosModal({ open, onOpenChange, onSubmit }: AgregarFond
     }
 
     try {
-      const montoEnDolares = parseFloat((data.cantidad / tasaConversion).toFixed(2))
+      const montoEnDolares = parseFloat(
+        (data.cantidad / tasaConversion).toFixed(2)
+      )
 
       await crearRecarga({
         monto: montoEnDolares,
         usuario_id: user.id,
-        estado: 'pendiente'
+        estado: 'pendiente',
       })
       form.reset()
       onOpenChange(false)
@@ -76,11 +82,15 @@ export function AgregarFondosModal({ open, onOpenChange, onSubmit }: AgregarFond
       const audio = new Audio('/src/assets/sound/yape.mp3')
       audio.play()
       setTimeout(() => {
-        RecargaMessage({
-          usuario: user?.usuario || '',
-          monto: data.cantidad,
-          id_cliente: user?.id || '',
-        }, '51913190401', isRealMobile ? 'mobile' : 'web')
+        RecargaMessage(
+          {
+            usuario: user?.usuario || '',
+            monto: data.cantidad,
+            id_cliente: user?.id || '',
+          },
+          '51913190401',
+          isRealMobile ? 'mobile' : 'web'
+        )
       }, 3000)
     } catch (error) {
       console.error('Error:', error)
@@ -89,29 +99,36 @@ export function AgregarFondosModal({ open, onOpenChange, onSubmit }: AgregarFond
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[1000px] max-h-[90vh] overflow-y-auto">
+      <DialogContent className='max-h-[90vh] overflow-y-auto sm:max-w-[1000px]'>
         <DialogHeader>
           <DialogTitle>Agregar Fondos</DialogTitle>
           <DialogDescription>
-            Ingresa la cantidad en soles para calcular automáticamente el valor en dólares
+            Ingresa la cantidad en soles para calcular automáticamente el valor
+            en dólares
           </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <form
+            onSubmit={form.handleSubmit(handleSubmit)}
+            className='space-y-6'
+          >
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
               <FormField
                 control={form.control}
-                name="cantidad"
+                name='cantidad'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Cantidad a agregar (S/)</FormLabel>
                     <FormControl>
                       <Input
-                        type="number"
-                        placeholder="Ingresa la cantidad"
+                        type='text'
+                        inputMode='decimal'
+                        placeholder='Ingresa la cantidad'
                         {...field}
-                        onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                        onChange={(e) =>
+                          field.onChange(parseFloat(e.target.value) || 0)
+                        }
                       />
                     </FormControl>
                     <FormMessage />
@@ -123,10 +140,10 @@ export function AgregarFondosModal({ open, onOpenChange, onSubmit }: AgregarFond
                 <FormLabel>Tasa de cambio</FormLabel>
                 <FormControl>
                   <Input
-                    type="text"
+                    type='text'
                     value={`S/ ${tasaConversion} = $1 USD`}
                     disabled
-                    className="bg-gray-50"
+                    className='bg-gray-50'
                   />
                 </FormControl>
               </FormItem>
@@ -135,44 +152,60 @@ export function AgregarFondosModal({ open, onOpenChange, onSubmit }: AgregarFond
                 <FormLabel>Valor en dólares</FormLabel>
                 <FormControl>
                   <Input
-                    type="text"
+                    type='text'
                     value={`$${valorEnDolares} USD`}
                     disabled
-                    className="bg-blue-50 font-semibold text-blue-700"
+                    className='bg-blue-50 font-semibold text-blue-700'
                   />
                 </FormControl>
               </FormItem>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
               {/* Primer bloque - Pasos para recargar */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-base md:text-lg">¿Pasos para recargar?</CardTitle>
+                  <CardTitle className='text-base md:text-lg'>
+                    ¿Pasos para recargar?
+                  </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-2">
-                  <p className="text-xs md:text-sm">1. Ingresa el monto a recargar.</p>
-                  <p className="text-xs md:text-sm">2. Yapeaa el importe recargado.</p>
-                  <p className="text-xs md:text-sm mt-4">Para mayor información comunicarse al:</p>
-                  <p className="text-xs md:text-sm font-semibold">+51 913 190 401</p>
+                <CardContent className='space-y-2'>
+                  <p className='text-xs md:text-sm'>
+                    1. Ingresa el monto a recargar.
+                  </p>
+                  <p className='text-xs md:text-sm'>
+                    2. Yapeaa el importe recargado.
+                  </p>
+                  <p className='mt-4 text-xs md:text-sm'>
+                    Para mayor información comunicarse al:
+                  </p>
+                  <p className='text-xs font-semibold md:text-sm'>
+                    +51 913 190 401
+                  </p>
                 </CardContent>
               </Card>
 
               {/* Segundo bloque - Métodos de pago */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-base md:text-lg">Métodos de pago</CardTitle>
+                  <CardTitle className='text-base md:text-lg'>
+                    Métodos de pago
+                  </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-3">
+                <CardContent className='space-y-3'>
                   <div>
-                    <p className="text-xs md:text-sm font-semibold">** Yape **</p>
-                    <p className="text-xs md:text-sm">+51 913 190 401</p>
+                    <p className='text-xs font-semibold md:text-sm'>
+                      ** Yape **
+                    </p>
+                    <p className='text-xs md:text-sm'>+51 913 190 401</p>
                   </div>
                   <div>
-                    <p className="text-xs md:text-sm font-semibold">** Binance **</p>
-                    <p className="text-xs md:text-sm">ID: 977731480</p>
-                    <p className="text-xs md:text-sm">Nombre: Juan M.</p>
-                    <p className="text-xs md:text-sm">1 USDT = 3.5 soles</p>
+                    <p className='text-xs font-semibold md:text-sm'>
+                      ** Binance **
+                    </p>
+                    <p className='text-xs md:text-sm'>ID: 977731480</p>
+                    <p className='text-xs md:text-sm'>Nombre: Juan M.</p>
+                    <p className='text-xs md:text-sm'>1 USDT = 3.5 soles</p>
                   </div>
                 </CardContent>
               </Card>
@@ -180,37 +213,45 @@ export function AgregarFondosModal({ open, onOpenChange, onSubmit }: AgregarFond
               {/* Tercer bloque - QR */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-base md:text-lg">Yape QR</CardTitle>
+                  <CardTitle className='text-base md:text-lg'>
+                    Yape QR
+                  </CardTitle>
                 </CardHeader>
-                <CardContent className="flex flex-col items-center space-y-3">
-                  <div className="w-24 h-24 md:w-32 md:h-32 bg-gray-200 border-2 border-dashed border-gray-400 rounded-lg flex items-center justify-center p-2">
-                    <img src={YapeQRImage} alt="Imagen de QR de Yape" className="w-full h-full object-contain" />
+                <CardContent className='flex flex-col items-center space-y-3'>
+                  <div className='flex h-24 w-24 items-center justify-center rounded-lg border-2 border-dashed border-gray-400 bg-gray-200 p-2 md:h-32 md:w-32'>
+                    <img
+                      src={YapeQRImage}
+                      alt='Imagen de QR de Yape'
+                      className='h-full w-full object-contain'
+                    />
                   </div>
-                  <div className="text-center">
-                    <p className="text-xs md:text-sm font-semibold">Juan Laura P.</p>
+                  <div className='text-center'>
+                    <p className='text-xs font-semibold md:text-sm'>
+                      Juan Laura P.
+                    </p>
                   </div>
                 </CardContent>
               </Card>
             </div>
 
-            <DialogFooter className="flex flex-col sm:flex-row gap-2">
+            <DialogFooter className='flex flex-col gap-2 sm:flex-row'>
               <Button
-                type="button"
-                variant="outline"
+                type='button'
+                variant='outline'
                 onClick={() => onOpenChange(false)}
                 disabled={isPending}
-                className="w-full sm:w-auto"
+                className='w-full sm:w-auto'
               >
                 Cancelar
               </Button>
               <Button
-                type="submit"
+                type='submit'
                 disabled={isPending}
-                className="w-full sm:w-auto"
+                className='w-full sm:w-auto'
               >
                 {isPending ? (
                   <>
-                    <Loader2 className='size-4 animate-spin mr-2' />
+                    <Loader2 className='mr-2 size-4 animate-spin' />
                     Procesando...
                   </>
                 ) : (

@@ -1,5 +1,5 @@
-import { DEFAULT_CONVERSION } from '@/lib/conversion'
 import type { Database } from '@/types/supabase'
+import { DEFAULT_CONVERSION } from '@/lib/conversion'
 import { supabase } from '@/lib/supabase'
 
 type ConfiguracionRow = Database['public']['Tables']['configuracion']['Row']

@@ -1,5 +1,4 @@
 export { default as RecargasPage } from './recargas-page'
-export { RecargasTable } from './components/recargas-table'
 export { EstadisticasRecargasCard } from './components/estadisticas-recargas'
 export { createRecargasColumns } from './components/recargas-columns'
 export * from './data/types'

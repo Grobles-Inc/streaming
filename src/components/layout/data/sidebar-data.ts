@@ -5,7 +5,6 @@ import {
   IconArtboard,
   IconBuildingStore,
   IconChartBar,
-  IconLayoutDashboard,
   IconPackages,
   IconShoppingCart,
   IconStack3,
@@ -13,12 +12,21 @@ import {
   IconTags,
   IconUsers,
   IconVersions,
-  IconWallet
+  IconWallet,
 } from '@tabler/icons-react'
-import { type NavLink, type SidebarData, type UserRole } from '../types'
+import {
+  type NavGroup,
+  type NavItem,
+  type NavLink,
+  type SidebarData,
+  type UserRole,
+} from '../types'
 
 // Utility function to check if user has access to a navigation item
-export const hasRoleAccess = (userRole: UserRole, allowedRoles?: UserRole[]): boolean => {
+export const hasRoleAccess = (
+  userRole: UserRole,
+  allowedRoles?: UserRole[]
+): boolean => {
   if (!allowedRoles || allowedRoles.length === 0) {
     return true // If no roles specified, everyone has access
   }
@@ -26,55 +34,65 @@ export const hasRoleAccess = (userRole: UserRole, allowedRoles?: UserRole[]): bo
 }
 
 // Filter navigation items based on user role
-export const filterNavItemsByRole = (items: any[], userRole: UserRole) => {
-  return items.filter(item => {
-    // Check if the item itself has role restrictions
-    if (!hasRoleAccess(userRole, item.roles)) {
-      return false
-    }
-    
-    // If it's a collapsible item with sub-items, filter those too
-    if (item.items) {
-      const filteredSubItems = item.items.filter((subItem: any) => 
-        hasRoleAccess(userRole, subItem.roles)
-      )
-      return filteredSubItems.length > 0
-    }
-    
-    return true
-  }).map(item => {
-    // If it's a collapsible item, filter its sub-items
-    if (item.items) {
-      return {
-        ...item,
-        items: item.items.filter((subItem: any) => 
+export const filterNavItemsByRole = (
+  items: NavItem[],
+  userRole: UserRole
+): NavItem[] => {
+  return items
+    .filter((item) => {
+      // Check if the item itself has role restrictions
+      if (!hasRoleAccess(userRole, item.roles)) {
+        return false
+      }
+
+      // If it's a collapsible item with sub-items, filter those too
+      if (item.items) {
+        const filteredSubItems = item.items.filter((subItem) =>
           hasRoleAccess(userRole, subItem.roles)
         )
+        return filteredSubItems.length > 0
       }
-    }
-    return item
-  })
+
+      return true
+    })
+    .map((item) => {
+      // If it's a collapsible item, filter its sub-items
+      if (item.items) {
+        return {
+          ...item,
+          items: item.items.filter((subItem) =>
+            hasRoleAccess(userRole, subItem.roles)
+          ),
+        }
+      }
+      return item
+    })
 }
 
 // Filter navigation groups based on user role
-export const filterNavGroupsByRole = (groups: any[], userRole: UserRole) => {
-  return groups.filter(group => {
-    // Check if the group itself has role restrictions
-    if (!hasRoleAccess(userRole, group.roles)) {
-      return false
-    }
-    
-    // Filter items within the group
-    const filteredItems = filterNavItemsByRole(group.items, userRole)
-    return filteredItems.length > 0
-  }).map(group => ({
-    ...group,
-    items: filterNavItemsByRole(group.items, userRole)
-  }))
+export const filterNavGroupsByRole = (
+  groups: NavGroup[],
+  userRole: UserRole
+): NavGroup[] => {
+  return groups
+    .filter((group) => {
+      // Check if the group itself has role restrictions
+      if (!hasRoleAccess(userRole, group.roles)) {
+        return false
+      }
+
+      // Filter items within the group
+      const filteredItems = filterNavItemsByRole(group.items, userRole)
+      return filteredItems.length > 0
+    })
+    .map((group) => ({
+      ...group,
+      items: filterNavItemsByRole(group.items, userRole),
+    }))
 }
 
 // Base navigation configuration
-const baseNavGroups = [  
+const baseNavGroups: NavGroup[] = [
   {
     title: 'Tienda',
     roles: ['admin', 'registered', 'seller', 'provider'],
@@ -85,20 +103,8 @@ const baseNavGroups = [
         url: '/',
         icon: IconBuildingStore,
         roles: ['admin', 'registered', 'seller', 'provider'],
-      }
-    ]
-  },
-  {
-    title: 'Usuario Registrado',
-    roles: ['registered'],
-    items: [
-      {
-        title: 'Mi Perfil',
-        url: '/profile',
-        icon: IconLayoutDashboard,
-        roles: ['registered'],
       },
-    ]
+    ],
   },
   {
     title: 'Vendedor',
@@ -109,20 +115,19 @@ const baseNavGroups = [
         url: '/dashboard',
         icon: IconArtboard,
         roles: ['seller'],
-      },        
+      },
       {
         title: 'Compras',
         url: '/compras',
         icon: IconShoppingCart,
         roles: ['seller'],
-      },        
-        {
-          title: 'Recargas',
-          url: '/recargas',
-          icon: IconArrowBigUpLines,
-          roles: ['seller'],
-        }
-        
+      },
+      {
+        title: 'Recargas',
+        url: '/recargas',
+        icon: IconArrowBigUpLines,
+        roles: ['seller'],
+      },
     ],
   },
   {
@@ -158,7 +163,8 @@ const baseNavGroups = [
   {
     title: 'Administración',
     roles: ['admin'],
-    items: [{
+    items: [
+      {
         title: 'Recargas',
         url: '/admin/recargas',
         icon: IconArrowBigUpLines,
@@ -176,7 +182,7 @@ const baseNavGroups = [
         icon: IconUsers,
         roles: ['admin'],
       },
-      
+
       {
         title: 'Productos',
         url: '/admin/productos',
@@ -194,10 +200,7 @@ const baseNavGroups = [
         url: '/admin/billeteras',
         icon: IconVersions,
         roles: ['admin'],
-      }
-      
-      
-      
+      },
     ],
   },
   {
@@ -210,7 +213,7 @@ const baseNavGroups = [
         icon: IconTags,
         roles: ['admin'],
       },
-     {
+      {
         title: 'Billetera',
         url: '/admin/mi-billetera',
         icon: IconWallet,
@@ -228,7 +231,7 @@ const baseNavGroups = [
         icon: IconChartBar,
         roles: ['admin'],
       },
-    ]
+    ],
   },
   {
     title: 'Referidos',
@@ -239,8 +242,8 @@ const baseNavGroups = [
         url: '/referidos',
         icon: IconUsers,
         roles: ['seller', 'provider'],
-      }
-    ]
+      },
+    ],
   },
   // {
   //   title: 'Pages',
@@ -368,16 +371,33 @@ const baseNavGroups = [
   // },
 ]
 
+// Datos mínimos del usuario que consume el sidebar. El store entrega la fila
+// de `usuarios`, que no tiene los mismos nombres de campo que la vista.
+interface SidebarUserInput {
+  id?: string | null
+  nombre?: string | null
+  apellido?: string | null
+  avatar?: string | null
+  telefono?: string | null
+  rol?: string | null
+  balance?: number | null
+  created_at?: string | null
+  updated_at?: string | null
+}
+
 // Function to get sidebar data based on user role and user data
-export const getSidebarData = (userRole: UserRole = 'registered', user?: any): SidebarData => {
+export const getSidebarData = (
+  userRole: UserRole = 'registered',
+  user?: SidebarUserInput | null
+): SidebarData => {
   const filteredGroups = filterNavGroupsByRole(baseNavGroups, userRole)
-  
+
   return {
     user: {
       id: user?.id || '',
       nombre: user?.nombre || '',
       avatar: user?.avatar || '',
-      rol: user?.rol as UserRole || userRole,
+      rol: (user?.rol as UserRole) || userRole,
       apellido: user?.apellido || '',
       telefono: user?.telefono || '',
       balance: user?.balance || 0,

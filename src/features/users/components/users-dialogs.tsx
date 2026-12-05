@@ -1,11 +1,11 @@
 import { useUsersContext } from '../context/users-context'
-import { UsersActionDialog } from './users-action-dialog'
-import { UsersDeleteDialog } from './users-delete-dialog'
-import { UsersEnableDialog } from './users-enable-dialog'
-import { UsersDetailsDialog } from './users-details-dialog'
-import { UsersInviteDialog } from './users-invite-dialog'
-import { UsersChangeRoleDialog } from './users-change-role-dialog'
 import { DisabledUsersModal } from './disabled-users-modal'
+import { UsersActionDialog } from './users-action-dialog'
+import { UsersChangeRoleDialog } from './users-change-role-dialog'
+import { UsersDeleteDialog } from './users-delete-dialog'
+import { UsersDetailsDialog } from './users-details-dialog'
+import { UsersEnableDialog } from './users-enable-dialog'
+import { UsersInviteDialog } from './users-invite-dialog'
 
 export function UsersDialogs() {
   const { open, setOpen, currentRow, setCurrentRow } = useUsersContext()

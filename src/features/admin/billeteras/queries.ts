@@ -1,41 +1,35 @@
 import { useState, useEffect } from 'react'
-import { BilleterasService } from './services'
+import { useQuery } from '@tanstack/react-query'
+import { Database } from '@/types/supabase'
 import type {
-  Billetera,
   GetMovimientosBilleteraParams,
   GetMovimientosBilleteraAdminParams,
   GetMovimientosBilleteraAdminResponse,
   Recarga,
   Retiro,
 } from './data/types'
+import { BilleterasService } from './services'
+
+type UsuarioBilleteras = Pick<
+  Database['public']['Tables']['usuarios']['Row'],
+  'id' | 'nombres' | 'apellidos' | 'email' | 'rol'
+>
+
+export const billeterasQueryKeys = {
+  all: ['billeteras'] as const,
+}
 
 export function useBilleteras() {
-  const [billeteras, setBilleteras] = useState<Billetera[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
-  const fetchBilleteras = async () => {
-    try {
-      setLoading(true)
-      setError(null)
-      const data = await BilleterasService.getBilleteras()
-      setBilleteras(data)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error al cargar billeteras')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    fetchBilleteras()
-  }, [])
+  const { data, isPending, error, refetch } = useQuery({
+    queryKey: billeterasQueryKeys.all,
+    queryFn: () => BilleterasService.getBilleteras(),
+  })
 
   return {
-    billeteras,
-    loading,
-    error,
-    refetch: fetchBilleteras
+    billeteras: data ?? [],
+    loading: isPending,
+    error: error?.message ?? null,
+    refetch,
   }
 }
 
@@ -57,26 +51,29 @@ export function useRecargas() {
     }
   }
 
-  const createRecarga = async (recargaData: { usuario_id: string; monto: number }) => {
-    try {
-      const newRecarga = await BilleterasService.createRecarga(recargaData)
-      setRecargas(prev => [newRecarga, ...prev])
-      return newRecarga
-    } catch (err) {
-      throw err
-    }
+  const createRecarga = async (recargaData: {
+    usuario_id: string
+    monto: number
+  }) => {
+    const newRecarga = await BilleterasService.createRecarga(recargaData)
+    setRecargas((prev) => [newRecarga, ...prev])
+    return newRecarga
   }
 
-  const updateRecargaEstado = async (recargaId: number, estado: 'aprobado' | 'pendiente' | 'rechazado') => {
-    try {
-      const updatedRecarga = await BilleterasService.updateRecargaEstado(recargaId, estado)
-      setRecargas(prev => prev.map(recarga => 
+  const updateRecargaEstado = async (
+    recargaId: number,
+    estado: 'aprobado' | 'pendiente' | 'rechazado'
+  ) => {
+    const updatedRecarga = await BilleterasService.updateRecargaEstado(
+      recargaId,
+      estado
+    )
+    setRecargas((prev) =>
+      prev.map((recarga) =>
         recarga.id === recargaId ? updatedRecarga : recarga
-      ))
-      return updatedRecarga
-    } catch (err) {
-      throw err
-    }
+      )
+    )
+    return updatedRecarga
   }
 
   useEffect(() => {
@@ -89,7 +86,7 @@ export function useRecargas() {
     error,
     createRecarga,
     updateRecargaEstado,
-    refetch: fetchRecargas
+    refetch: fetchRecargas,
   }
 }
 
@@ -111,26 +108,27 @@ export function useRetiros() {
     }
   }
 
-  const createRetiro = async (retiroData: { usuario_id: string; monto: number }) => {
-    try {
-      const newRetiro = await BilleterasService.createRetiro(retiroData)
-      setRetiros(prev => [newRetiro, ...prev])
-      return newRetiro
-    } catch (err) {
-      throw err
-    }
+  const createRetiro = async (retiroData: {
+    usuario_id: string
+    monto: number
+  }) => {
+    const newRetiro = await BilleterasService.createRetiro(retiroData)
+    setRetiros((prev) => [newRetiro, ...prev])
+    return newRetiro
   }
 
-  const updateRetiroEstado = async (retiroId: number, estado: 'aprobado' | 'pendiente' | 'rechazado') => {
-    try {
-      const updatedRetiro = await BilleterasService.updateRetiroEstado(retiroId, estado)
-      setRetiros(prev => prev.map(retiro => 
-        retiro.id === retiroId ? updatedRetiro : retiro
-      ))
-      return updatedRetiro
-    } catch (err) {
-      throw err
-    }
+  const updateRetiroEstado = async (
+    retiroId: number,
+    estado: 'aprobado' | 'pendiente' | 'rechazado'
+  ) => {
+    const updatedRetiro = await BilleterasService.updateRetiroEstado(
+      retiroId,
+      estado
+    )
+    setRetiros((prev) =>
+      prev.map((retiro) => (retiro.id === retiroId ? updatedRetiro : retiro))
+    )
+    return updatedRetiro
   }
 
   useEffect(() => {
@@ -143,15 +141,16 @@ export function useRetiros() {
     error,
     createRetiro,
     updateRetiroEstado,
-    refetch: fetchRetiros
+    refetch: fetchRetiros,
   }
 }
 
 export function useMovimientosBilletera(
   params: GetMovimientosBilleteraParams | null
 ) {
-  const [data, setData] =
-    useState<GetMovimientosBilleteraAdminResponse | null>(null)
+  const [data, setData] = useState<GetMovimientosBilleteraAdminResponse | null>(
+    null
+  )
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [errorCode, setErrorCode] = useState<'42501' | '22004' | null>(null)
@@ -175,11 +174,14 @@ export function useMovimientosBilletera(
         if (!cancelado) setData(result)
       } catch (err) {
         if (!cancelado) {
-          const code = err instanceof Error && 'code' in err
-            ? String((err as Error & { code?: string }).code)
-            : null
+          const code =
+            err instanceof Error && 'code' in err
+              ? String((err as Error & { code?: string }).code)
+              : null
           setErrorCode(code === '42501' || code === '22004' ? code : null)
-          setError(err instanceof Error ? err.message : 'Error al cargar movimientos')
+          setError(
+            err instanceof Error ? err.message : 'Error al cargar movimientos'
+          )
         }
       } finally {
         if (!cancelado) setLoading(false)
@@ -187,7 +189,9 @@ export function useMovimientosBilletera(
     }
 
     fetchMovimientos()
-    return () => { cancelado = true }
+    return () => {
+      cancelado = true
+    }
   }, [params])
 
   return { data, loading, error, errorCode }
@@ -196,12 +200,12 @@ export function useMovimientosBilletera(
 export function useMovimientosBilleteraAdmin(
   params: GetMovimientosBilleteraAdminParams | null
 ) {
-  const [data, setData] =
-    useState<GetMovimientosBilleteraAdminResponse | null>(null)
+  const [data, setData] = useState<GetMovimientosBilleteraAdminResponse | null>(
+    null
+  )
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [errorCode, setErrorCode] =
-    useState<'42501' | '22004' | null>(null)
+  const [errorCode, setErrorCode] = useState<'42501' | '22004' | null>(null)
 
   useEffect(() => {
     if (!params?.usuarioId?.trim()) {
@@ -231,9 +235,10 @@ export function useMovimientosBilleteraAdmin(
         if (!cancelado) setData(result)
       } catch (err) {
         if (!cancelado) {
-          const code = err instanceof Error && 'code' in err
-            ? String((err as Error & { code?: string }).code)
-            : null
+          const code =
+            err instanceof Error && 'code' in err
+              ? String((err as Error & { code?: string }).code)
+              : null
           setErrorCode(code === '42501' || code === '22004' ? code : null)
           setError(
             err instanceof Error ? err.message : 'Error al cargar movimientos'
@@ -255,7 +260,7 @@ export function useMovimientosBilleteraAdmin(
 }
 
 export function useUsuarios() {
-  const [usuarios, setUsuarios] = useState<any[]>([])
+  const [usuarios, setUsuarios] = useState<UsuarioBilleteras[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -267,7 +272,9 @@ export function useUsuarios() {
         const data = await BilleterasService.getUsuarios()
         setUsuarios(data)
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Error al cargar usuarios')
+        setError(
+          err instanceof Error ? err.message : 'Error al cargar usuarios'
+        )
       } finally {
         setLoading(false)
       }
@@ -279,6 +286,6 @@ export function useUsuarios() {
   return {
     usuarios,
     loading,
-    error
+    error,
   }
 }

@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { ColumnDef } from '@tanstack/react-table'
+import { useAuth } from '@/stores/authStore'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -9,7 +10,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { useAuth } from '@/stores/authStore'
 import { estadosMap } from '../data/data'
 import { Pedido, PedidoEstado } from '../data/schema'
 import {
@@ -129,7 +129,8 @@ const ImapToggleCell = ({ row }: { row: Pedido }) => {
   )
 }
 
-export const columns: ColumnDef<Pedido>[] = [  {
+export const columns: ColumnDef<Pedido>[] = [
+  {
     id: 'select',
     header: ({ table }) => (
       <Checkbox
@@ -225,9 +226,7 @@ export const columns: ColumnDef<Pedido>[] = [  {
   {
     accessorKey: 'precio',
     header: 'Precio',
-    cell: ({ row }) => (
-      <span>$ {row.original.precio.toFixed(2)}</span>
-    ),
+    cell: ({ row }) => <span>$ {row.original.precio.toFixed(2)}</span>,
   },
   {
     accessorKey: 'producto_precio_renovacion',

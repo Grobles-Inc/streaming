@@ -107,6 +107,10 @@ export function ImapConfigDialog({
   estado,
 }: ImapConfigDialogProps) {
   const { user } = useAuth()
+  // Auth custom: la identidad es `usuarios.id` (store + localStorage), nunca un
+  // `auth.uid()`. El fallback cubre el store sin hidratar, que es de donde sale
+  // el id que ya usan los RPC y las functions.
+  const userId = user?.id ?? localStorage.getItem('currentUserId')
   const saveConfig = useSaveImapConfig()
   const { data: plataformas = [], isLoading: plataformasLoading } =
     usePlataformas()
@@ -146,7 +150,10 @@ export function ImapConfigDialog({
   }, [open])
 
   const plataformaSeleccionada = form.watch('plataforma')
-  const esDuenio = !!user?.id && proveedorId === user.id
+  // Sin Supabase Auth el dueño se compara contra `usuarios.id`. Si la fila del
+  // stock no es visible (RLS con auth custom) se asume dueño: los listados ya
+  // vienen filtrados por `proveedor_id` y la base es la que valida al guardar.
+  const esDuenio = !!userId && (!proveedorId || proveedorId === userId)
 
   /** Cambio de plataforma: pide confirmación si hay reglas sin guardar. */
   function onSelectPlataforma(value: string) {
@@ -176,7 +183,7 @@ export function ImapConfigDialog({
   }
 
   function onSubmit(data: FormData) {
-    if (!user?.id) {
+    if (!userId) {
       toast.error('Sesión requerida')
       return
     }
@@ -189,7 +196,7 @@ export function ImapConfigDialog({
           ...(password ? { password } : {}),
           stock_producto_id: stockProductoId,
         },
-        userId: user.id,
+        userId,
       },
       { onSuccess: () => onOpenChange(false) }
     )
@@ -272,7 +279,7 @@ export function ImapConfigDialog({
                   <ReglasCorreoSection
                     stockProductoId={stockProductoId}
                     plataforma={plataformaSeleccionada}
-                    proveedorId={esDuenio && user ? user.id : null}
+                    proveedorId={esDuenio && userId ? userId : null}
                     onDirtyChange={setReglasDirty}
                   />
                 ))}

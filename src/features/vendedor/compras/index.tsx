@@ -84,7 +84,7 @@ export default function Compras() {
               />
             ) : undefined
           }
-          initialColumnVisibility={{ select: false }}
+          columnVisibilityStorageKey='vendedor-compras-columnas'
           getRowId={(row) => String(row.id)}
           loadingCopy={{
             title: 'Cargando compras...',

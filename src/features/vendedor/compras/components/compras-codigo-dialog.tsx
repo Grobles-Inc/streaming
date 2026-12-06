@@ -88,7 +88,7 @@ export function ComprasCodigoDialog({
   }
 
   const handleCopy = async () => {
-    if (!req.data?.codigo) return
+    if (req.data?.tipo !== 'code' || !req.data.codigo) return
     try {
       await navigator.clipboard.writeText(req.data.codigo)
       toast.success('Código copiado')
@@ -105,16 +105,24 @@ export function ComprasCodigoDialog({
   const notEnabled = req.error instanceof ImapNotEnabledError
   const notExtracted =
     req.error instanceof ImapCodeNotExtractedError ? req.error : null
-  const code = req.data?.codigo ?? ''
+  const data = req.data
+  const code = data?.tipo === 'code' ? data.codigo : ''
   const slotCount = code.length >= 4 && code.length <= 8 ? code.length : 6
-  const recibido = formatRecibido(req.data?.recibido_at ?? null)
+  const recibido = formatRecibido(data?.recibido_at ?? null)
   const rawRecibido = formatRecibido(notExtracted?.recibidoAt ?? null)
+  const isCode = data?.tipo === 'code'
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className='sm:max-w-[600px]'>
         <DialogHeader>
-          <DialogTitle>Obtener código</DialogTitle>
+          <DialogTitle>
+            {data?.tipo === 'confirm'
+              ? 'Confirmar compra'
+              : data?.tipo === 'link'
+                ? 'Obtener enlace'
+                : 'Obtener código'}
+          </DialogTitle>
           <DialogDescription>
             {email
               ? `Buscando código de verificación para ${email}`
@@ -198,37 +206,66 @@ export function ComprasCodigoDialog({
             </div>
           ) : (
             <>
-              <div className='flex flex-col items-center gap-3'>
-                <InputOTP
-                  maxLength={slotCount}
-                  value={code}
-                  onChange={() => {}}
-                >
-                  <InputOTPGroup>
-                    {Array.from({ length: slotCount }).map((_, i) => (
-                      <InputOTPSlot key={i} index={i} />
-                    ))}
-                  </InputOTPGroup>
-                </InputOTP>
-                <Button variant='outline' onClick={handleCopy} disabled={!code}>
-                  <Copy className='size-4' />
-                  Copiar
-                </Button>
-              </div>
+              {isCode ? (
+                <div className='flex flex-col items-center gap-3'>
+                  <InputOTP
+                    maxLength={slotCount}
+                    value={code}
+                    onChange={() => {}}
+                  >
+                    <InputOTPGroup>
+                      {Array.from({ length: slotCount }).map((_, i) => (
+                        <InputOTPSlot key={i} index={i} />
+                      ))}
+                    </InputOTPGroup>
+                  </InputOTP>
+                  <Button
+                    variant='outline'
+                    onClick={handleCopy}
+                    disabled={!code}
+                  >
+                    <Copy className='size-4' />
+                    Copiar
+                  </Button>
+                </div>
+              ) : (
+                <div className='flex flex-col items-center gap-3 py-2'>
+                  <p className='text-center text-sm'>
+                    {data?.tipo === 'confirm'
+                      ? 'Haz clic para confirmar tu compra.'
+                      : 'Haz clic para abrir el enlace de verificación.'}
+                  </p>
+                  <Button asChild variant='outline' size='sm'>
+                    <a
+                      href={data?.url ?? ''}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='flex items-center justify-center w-full'
+                    >
+                      {data?.tipo === 'confirm' ? 'Confirmar' : 'Abrir enlace'}
+                    </a>
+                  </Button>
+                  {data?.expira_at && (
+                    <p className='text-muted-foreground text-center text-xs'>
+                      Expira: {formatRecibido(data.expira_at)}
+                    </p>
+                  )}
+                </div>
+              )}
               <Separator />
               <dl className='grid gap-1 text-sm'>
-                {req.data?.remitente && (
+                {data?.remitente && (
                   <div className='flex gap-2'>
                     <dt className='text-muted-foreground w-16 shrink-0'>De</dt>
-                    <dd className='break-all'>{req.data.remitente}</dd>
+                    <dd className='break-all'>{data.remitente}</dd>
                   </div>
                 )}
-                {req.data?.asunto && (
+                {data?.asunto && (
                   <div className='flex gap-2'>
                     <dt className='text-muted-foreground w-16 shrink-0'>
                       Asunto
                     </dt>
-                    <dd className='break-words'>{req.data.asunto}</dd>
+                    <dd className='break-words'>{data.asunto}</dd>
                   </div>
                 )}
                 {recibido && (

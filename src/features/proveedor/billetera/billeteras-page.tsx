@@ -152,7 +152,7 @@ export default function BilleterasPage() {
             options={tiposTransaccion}
           />
         )}
-        initialColumnVisibility={{ select: false }}
+        columnVisibilityStorageKey='proveedor-billetera-columnas'
         loadingCopy={{
           title: 'Cargando movimientos...',
           description: 'Estamos obteniendo el historial de transacciones.',

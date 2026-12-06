@@ -100,6 +100,7 @@ export function PedidosPage() {
         getRowId={(row) => String(row.id)}
         selectionResetToken={selectionToken}
         initialColumnVisibility={{ producto_id: false }}
+        columnVisibilityStorageKey='proveedor-pedidos-columnas'
         bulkActions={(selectedRows) => (
           <Button
             variant='outline'

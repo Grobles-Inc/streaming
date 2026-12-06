@@ -1,7 +1,6 @@
 import { ColumnDef } from '@tanstack/react-table'
 import { useConversionRate } from '@/hooks/use-conversion'
 import { Badge } from '@/components/ui/badge'
-import { Checkbox } from '@/components/ui/checkbox'
 import { DataTableColumnHeader } from '@/components/data-table'
 
 // Declaración de extensión removida para evitar conflictos de tipos
@@ -125,28 +124,6 @@ const MontoCell = ({ transaccion }: { transaccion: TransaccionCompleta }) => {
 }
 
 export const columns: ColumnDef<TransaccionCompleta>[] = [
-  {
-    id: 'select',
-    header: ({ table }) => (
-      <Checkbox
-        checked={
-          table.getIsAllPageRowsSelected() ||
-          (table.getIsSomePageRowsSelected() && 'indeterminate')
-        }
-        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label='Seleccionar todas'
-      />
-    ),
-    cell: ({ row }) => (
-      <Checkbox
-        checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label='Seleccionar fila'
-      />
-    ),
-    enableSorting: false,
-    enableHiding: false,
-  },
   {
     id: 'id',
     header: ({ column }) => (

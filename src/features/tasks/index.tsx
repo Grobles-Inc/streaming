@@ -41,7 +41,6 @@ export default function Tasks() {
               />
             </>
           )}
-          initialColumnVisibility={{ select: false }}
           getRowId={(row) => row.id}
           loadingCopy={{
             title: 'Loading tasks...',

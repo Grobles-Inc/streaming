@@ -65,6 +65,7 @@ export function ProductosPage() {
           placeholder: 'Buscar productos...',
         }}
         filters={(table) => <ProductosFilters table={table} />}
+        columnVisibilityStorageKey='proveedor-productos-columnas'
         getRowId={(row) => String(row.id)}
         loadingCopy={{
           title: 'Cargando productos...',

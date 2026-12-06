@@ -41,6 +41,7 @@ export default function Recargas() {
             />
           )}
           actions={<RecargarDialog />}
+          columnVisibilityStorageKey='vendedor-recargas-columnas'
           getRowId={(row) => String(row.id)}
           loadingCopy={{
             title: 'Cargando recargas...',

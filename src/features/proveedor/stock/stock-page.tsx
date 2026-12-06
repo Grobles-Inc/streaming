@@ -241,6 +241,7 @@ export function StockPage() {
           globalFilter={globalFilter}
           onGlobalFilterChange={onGlobalFilterChange}
           search={{ global: true, placeholder: 'Buscar stock...' }}
+          columnVisibilityStorageKey='proveedor-stock-columnas'
           filters={(table) => (
             <>
               <DataTableFacetedFilter

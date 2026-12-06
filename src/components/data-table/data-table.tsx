@@ -33,6 +33,7 @@ import { CustomEmpty } from '@/components/custom-empty'
 import { PAGE_SIZE_OPTIONS } from './constants'
 import { DataTablePagination } from './data-table-pagination'
 import { DataTableToolbar, type DataTableSearch } from './data-table-toolbar'
+import { useColumnVisibilityPersistence } from './use-column-visibility-persistence'
 import { useDataTableState } from './use-data-table-state'
 
 export interface DataTableStateCopy {
@@ -83,6 +84,11 @@ export interface DataTableProps<TData> {
   enableSorting?: boolean
   getRowId?: (row: TData) => string
   initialColumnVisibility?: VisibilityState
+  /**
+   * Clave de `localStorage` para recordar las columnas visibles entre visitas
+   * (el toggle de "Mostrar columnas"). Sin ella no se persiste.
+   */
+  columnVisibilityStorageKey?: string
   initialPageSize?: number
   pageSizeOptions?: readonly number[]
   /** Cambiar el valor limpia la selección (tras un borrado masivo, p. ej.). */
@@ -120,6 +126,7 @@ export function DataTable<TData>({
   enableSorting,
   getRowId,
   initialColumnVisibility,
+  columnVisibilityStorageKey,
   initialPageSize,
   pageSizeOptions = PAGE_SIZE_OPTIONS,
   selectionResetToken,
@@ -129,7 +136,10 @@ export function DataTable<TData>({
   const isServerSide = total !== undefined
   const internal = useDataTableState({ initialPageSize })
   const [columnVisibility, setColumnVisibility] =
-    React.useState<VisibilityState>(initialColumnVisibility ?? {})
+    useColumnVisibilityPersistence({
+      storageKey: columnVisibilityStorageKey,
+      initialColumnVisibility,
+    })
   const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({})
 
   // Permite a la feature limpiar la selección tras una acción masiva.

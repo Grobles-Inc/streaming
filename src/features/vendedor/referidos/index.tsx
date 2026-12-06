@@ -26,7 +26,7 @@ export default function Referidos() {
         onRefresh={() => refetch()}
         isRefreshing={isLoading}
         search={{ columnId: 'usuario', placeholder: 'Buscar referido...' }}
-        initialColumnVisibility={{ select: false }}
+        columnVisibilityStorageKey='vendedor-referidos-columnas'
         getRowId={(row) => String(row.id)}
         loadingCopy={{
           title: 'Cargando referidos...',

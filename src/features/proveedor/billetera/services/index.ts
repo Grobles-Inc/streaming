@@ -456,15 +456,15 @@ export const getHistorialCompleto = async (usuarioId: string) => {
     throw error
   }
 
-  type MovimientosRpcArgs = Omit<
-    Database['public']['Functions']['get_movimientos_billetera']['Args'],
-    'p_tipo' | 'p_subtipo' | 'p_estado' | 'p_fecha_desde' | 'p_fecha_hasta'
-  > & {
+  type MovimientosRpcArgs = {
+    p_usuario_id: string
     p_tipo: string | null
     p_subtipo: string | null
     p_estado: string | null
     p_fecha_desde: string | null
     p_fecha_hasta: string | null
+    p_page: number
+    p_page_size: number
   }
 
   const rpcArgs: MovimientosRpcArgs = {

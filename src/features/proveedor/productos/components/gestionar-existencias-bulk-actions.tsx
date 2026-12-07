@@ -21,11 +21,11 @@ export function GestionarExistenciasBulkActions({
   onEliminar,
 }: GestionarExistenciasBulkActionsProps) {
   return (
-    <div className='bg-muted/50 flex items-center gap-2 rounded-lg border p-3'>
+    <div className='bg-muted/50 flex flex-wrap items-center gap-2 rounded-lg border p-3'>
       <span className='text-muted-foreground text-sm'>
         {selectedCount} fila(s) seleccionada(s)
       </span>
-      <div className='ml-auto flex items-center gap-2'>
+      <div className='ml-auto flex flex-wrap items-center gap-2'>
         <Button
           variant='outline'
           size='sm'

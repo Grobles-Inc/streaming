@@ -437,7 +437,12 @@ export function AgregarStockModal({
                   </div>
                   <div className='space-y-2'>
                     <Label htmlFor='pin'>PIN</Label>
-                    <Input {...register('pin')} placeholder='PIN' />
+                    <Input
+                      type='number'
+                      inputMode='decimal'
+                      {...register('pin')}
+                      placeholder='PIN'
+                    />
                   </div>
                 </div>
               </div>
@@ -535,6 +540,8 @@ export function AgregarStockModal({
                           <TableCell>
                             <Input
                               id={`perfiles.${index}.pin`}
+                              type='number'
+                              inputMode='decimal'
                               {...register(`perfiles.${index}.pin`)}
                               placeholder='PIN'
                             />
@@ -646,7 +653,12 @@ export function AgregarStockModal({
                   </div>
                   <div className='space-y-2'>
                     <Label htmlFor='pin'>PIN/Código</Label>
-                    <Input {...register('pin')} placeholder='PIN o código' />
+                    <Input
+                      type='number'
+                      inputMode='decimal'
+                      {...register('pin')}
+                      placeholder='PIN o código'
+                    />
                   </div>
                 </div>
               </div>

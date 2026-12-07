@@ -242,7 +242,7 @@ export function ComprasCodigoDialog({
                       rel='noopener noreferrer'
                       className='flex items-center justify-center w-full'
                     >
-                      {data?.tipo === 'confirm' ? 'Confirmar' : 'Abrir enlace'}
+                      ESTO FUI YO
                     </a>
                   </Button>
                   {data?.expira_at && (

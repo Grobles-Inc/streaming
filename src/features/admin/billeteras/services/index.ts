@@ -480,6 +480,13 @@ export class BilleterasService {
           | 'seller'
           | 'provider'
           | null,
+        renovadoPorId:
+          row.renovadoPorId == null && row.renovado_por_id == null
+            ? null
+            : String(row.renovadoPorId ?? row.renovado_por_id),
+        renovadoPorUsuario: (row.renovadoPorUsuario ??
+          row.renovado_por_usuario ??
+          null) as string | null,
       }
     })
 

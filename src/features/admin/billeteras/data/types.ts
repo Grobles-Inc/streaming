@@ -108,6 +108,8 @@ export type MovimientoBilleteraRow = {
   descripcion: string | null
   contraparteUsuario: string | null
   contraparteRol: 'seller' | 'provider' | null
+  renovadoPorId: string | null
+  renovadoPorUsuario: string | null
 }
 
 export type GetMovimientosBilleteraParams = {

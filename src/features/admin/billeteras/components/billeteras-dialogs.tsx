@@ -471,6 +471,15 @@ export function BilleterasDialogs() {
                                     : {movimiento.contraparteUsuario}
                                   </span>
                                 )}
+                              {movimiento.tipo === 'renovacion' &&
+                                movimiento.renovadoPorUsuario &&
+                                movimiento.renovadoPorUsuario !==
+                                  movimiento.contraparteUsuario && (
+                                  <span className='text-muted-foreground text-xs'>
+                                    Renovado por:{' '}
+                                    {movimiento.renovadoPorUsuario}
+                                  </span>
+                                )}
                             </div>
                           </div>
                         </td>

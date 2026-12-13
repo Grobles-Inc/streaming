@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { DotsHorizontalIcon } from '@radix-ui/react-icons'
 import { Row } from '@tanstack/react-table'
 import {
@@ -8,6 +9,7 @@ import {
   IconUserCheck,
 } from '@tabler/icons-react'
 import { Button } from '@/components/ui/button'
+import { ProveedorConfiguracionDialog } from './proveedor-configuracion-dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,6 +28,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const { setOpen, setCurrentRow } = useUsersContext()
   const user = row.original
   const isDisabled = !user.estado_habilitado
+  const [showConfigDialog, setShowConfigDialog] = useState(false)
 
   return (
     <>
@@ -70,6 +73,17 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
             Cambiar Rol
           </DropdownMenuItem>
           <DropdownMenuSeparator />
+          {user.rol === 'provider' && (
+            <DropdownMenuItem
+              onClick={() => {
+                setShowConfigDialog(true)
+              }}
+            >
+              <IconUserCog size={16} />
+              Configurar duración carteles
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuSeparator />
           {isDisabled ? (
             <DropdownMenuItem
               onClick={() => {
@@ -95,6 +109,12 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           )}
         </DropdownMenuContent>
       </DropdownMenu>
+
+      <ProveedorConfiguracionDialog
+        open={showConfigDialog}
+        onOpenChange={setShowConfigDialog}
+        usuarioId={user.id}
+      />
     </>
   )
 }

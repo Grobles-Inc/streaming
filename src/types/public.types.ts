@@ -1275,6 +1275,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      sincronizar_duracion_cartel_proveedor: {
+        Args: { p_usuario_id: string }
+        Returns: undefined
+      }
       verificar_imap_solicitud: {
         Args: { p_caller_id: string; p_compra_id: number }
         Returns: Json

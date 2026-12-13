@@ -508,10 +508,16 @@ export const getHistorialCompleto = async (usuarioId: string) => {
   return rows.map((raw) => {
     const row = raw as Record<string, unknown>
     const tipo = String(row.tipo ?? '')
-    const movimientoId = Number(row.id ?? 0)
+    const movimientoId = (row.id as string | number | undefined) ?? ''
+    const referenciaId = ((row.referenciaId ?? row.referencia_id) as string | number | undefined) ?? ''
+    const contraparteUsuario = String(row.contraparteUsuario ?? row.contraparte_usuario ?? '')
+    const contraparteRol = String(row.contraparteRol ?? row.contraparte_rol ?? '')
 
     return {
       id: movimientoId,
+      referenciaId,
+      contraparteUsuario,
+      contraparteRol,
       usuario_id: String(row.usuarioId ?? row.usuario_id ?? usuarioId),
       monto: Number(row.monto ?? 0),
       estado: String(row.estado ?? ''),

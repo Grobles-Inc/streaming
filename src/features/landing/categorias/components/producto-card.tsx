@@ -17,7 +17,7 @@ export default function ProductoCard({ producto }: { producto: Producto }) {
   const stockDisponible = Array.isArray(producto.stock_de_productos)
     ? producto.stock_de_productos.length
     : 0
-  const isAgotado = stockDisponible === 0
+  const isAgotado = stockDisponible === 0 && producto.disponibilidad !== 'a_pedido'
   const { data: configuracion } = useConfiguracionSistema()
   const precio_producto = user
     ? producto.precio_vendedor

@@ -186,6 +186,19 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
     minimumFractionDigits: 0,
   }).format(saldoActual)
 
+  // Costo fijo de renovación (sin escalar por duración) y saldo con separador
+  // de miles, usados únicamente en el diálogo de renovación.
+  const costoRenovacionFijo =
+    configuracion?.comision_publicacion_producto ?? 1.35
+  const costoRenovacionFormateado = new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(costoRenovacionFijo)
+  const saldoFormateadoMiles = new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(saldoActual)
+
   const handleEdit = () => {
     setShowEditDialog(true)
   }
@@ -379,20 +392,36 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
                 )}
               </div>
             )}
-            <InfoComisionCards
-              comisionFormateada={comisionFormateada}
-              saldoFormateado={saldoFormateado}
-              tienesSaldoSuficiente={tienesSaldoSuficiente}
-              saldoActual={saldoActual}
-              comisionMonto={comisionPublicacion}
-            />
+            <div className='mt-4 flex gap-3'>
+              <div className='flex-1 rounded-lg border border-orange-200 bg-orange-50 p-3'>
+                <div className='mb-1 flex items-center gap-2'>
+                  <IconCoins className='h-4 w-4 text-orange-600' />
+                  <span className='text-sm font-medium text-orange-800'>
+                    Costo renovación
+                  </span>
+                </div>
+                <div className='text-lg font-bold text-orange-900'>
+                  {costoRenovacionFormateado}
+                </div>
+              </div>
+              <div className='flex-1 rounded-lg border border-blue-200 bg-blue-50 p-3'>
+                <div className='mb-1 flex items-center gap-2'>
+                  <IconWallet className='h-4 w-4 text-blue-600' />
+                  <span className='text-sm font-medium text-blue-800'>
+                    Saldo actual
+                  </span>
+                </div>
+                <div className='text-lg font-bold text-blue-900'>
+                  {saldoFormateadoMiles}
+                </div>
+              </div>
+            </div>
           </div>
         }
         confirmText='Renovar y cobrar comisión'
         handleConfirm={confirmRenovar}
         isLoading={renovarProducto.isPending}
       />
-
       {/* Modal de confirmación de eliminación */}
       <ConfirmDialog
         open={showDeleteDialog}

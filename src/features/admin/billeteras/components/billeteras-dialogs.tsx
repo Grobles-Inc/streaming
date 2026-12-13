@@ -392,6 +392,8 @@ export function BilleterasDialogs() {
                 <thead>
                   <tr className='border-b bg-gray-50 dark:bg-gray-800'>
                     <th className='px-4 py-3 font-medium'>Tipo</th>
+                    <th className='px-4 py-3 font-medium'>ID de Compra</th>
+                    <th className='px-4 py-3 font-medium'>Usuario</th>
                     <th className='px-4 py-3 font-medium'>Monto</th>
                     <th className='px-4 py-3 font-medium'>Estado</th>
                     <th className='px-4 py-3 font-medium'>Fecha</th>
@@ -400,7 +402,7 @@ export function BilleterasDialogs() {
                 <tbody>
                   {loading ? (
                     <tr>
-                      <td colSpan={4} className='p-0'>
+                      <td colSpan={6} className='p-0'>
                         <div className='flex flex-col items-center gap-6 py-10'>
                           <CustomEmpty
                             title='Cargando movimientos...'
@@ -412,7 +414,7 @@ export function BilleterasDialogs() {
                     </tr>
                   ) : error ? (
                     <tr>
-                      <td colSpan={4} className='p-0'>
+                      <td colSpan={6} className='p-0'>
                         <div className='flex flex-col items-center gap-6 py-10'>
                           <CustomEmpty
                             title='Error al cargar movimientos'
@@ -424,7 +426,7 @@ export function BilleterasDialogs() {
                     </tr>
                   ) : movimientos.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className='p-0'>
+                      <td colSpan={6} className='p-0'>
                         <div className='flex flex-col items-center gap-6 py-10'>
                           <CustomEmpty
                             title={
@@ -482,6 +484,31 @@ export function BilleterasDialogs() {
                                 )}
                             </div>
                           </div>
+                        </td>
+                        <td className='px-4 py-4'>
+                          {movimiento.referenciaId &&
+                            (movimiento.tipo === 'compra' ||
+                              (movimiento.tipo === 'renovacion' &&
+                                movimiento.subtipo === 'pedido')) ? (
+                            <span className='font-mono text-xs text-foreground'>
+                              {String(movimiento.referenciaId)}
+                            </span>
+                          ) : (
+                            <span className='text-muted-foreground text-xs'>
+                              -
+                            </span>
+                          )}
+                        </td>
+                        <td className='px-4 py-4'>
+                          {movimiento.contraparteUsuario ? (
+                            <span className='font-mono text-xs text-foreground'>
+                              {movimiento.contraparteUsuario}
+                            </span>
+                          ) : (
+                            <span className='text-muted-foreground text-xs'>
+                              -
+                            </span>
+                          )}
                         </td>
                         <td className='px-4 py-4'>
                           <span

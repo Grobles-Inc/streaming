@@ -8,6 +8,10 @@ import { DataTableColumnHeader } from '@/components/data-table'
 // Tipo para transacciones combinadas (recargas + retiros + compras)
 type TransaccionCompleta = {
   id: string | number
+  referenciaId?: string | number | null
+  contraparteUsuario?: string | null
+  contraparteRol?: string | null
+  subtipo?: 'pedido' | 'producto' | null
   usuario_id?: string
   proveedor_id?: string
   vendedor_id?: string | null
@@ -130,17 +134,54 @@ export const columns: ColumnDef<TransaccionCompleta>[] = [
       <DataTableColumnHeader column={column} title='ID' />
     ),
     cell: ({ row }) => {
-      // Usar el índice absoluto + 1 como ID secuencial
-      const sequentialId = row.index + 1
-
-      return <div className='w-[80px] font-medium'>{sequentialId}</div>
+      const id = row.original.id
+      return <div className='w-[80px] font-medium'>{id}</div>
     },
     enableSorting: false,
     filterFn: (row, _columnId, value: string) => {
-      // Usar el índice absoluto + 1 como ID secuencial
-      const sequentialId = row.index + 1
-      return sequentialId.toString().includes(String(value ?? ''))
+      const id = String(row.original.id ?? '')
+      return id.includes(String(value ?? ''))
     },
+  },
+  {
+    id: 'referencia',
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='ID de Compra' />
+    ),
+    cell: ({ row }) => {
+      const transaccion = row.original as TransaccionCompleta
+      const referenciaId = transaccion.referenciaId ?? null
+
+      const isCompraRef =
+        transaccion.tipo === 'compra' ||
+        (transaccion.tipo === 'renovacion' && transaccion.subtipo === 'pedido')
+
+      if (!referenciaId || !isCompraRef) {
+        return <div className='text-muted-foreground text-xs'>-</div>
+      }
+
+      return <div className='font-medium text-xs'>{String(referenciaId)}</div>
+    },
+    enableSorting: false,
+    enableHiding: true,
+  },
+  {
+    id: 'cliente',
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='Usuario' />
+    ),
+    cell: ({ row }) => {
+      const transaccion = row.original as TransaccionCompleta
+      const contraparte = transaccion.contraparteUsuario
+
+      if (!contraparte) {
+        return <div className='text-muted-foreground text-xs'>-</div>
+      }
+
+      return <div className='font-medium text-xs'>{contraparte}</div>
+    },
+    enableSorting: false,
+    enableHiding: true,
   },
   {
     id: 'tipo',

@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { IconEdit, IconEye, IconEyeOff } from '@tabler/icons-react'
+import { IconCopy, IconEdit, IconEye, IconEyeOff } from '@tabler/icons-react'
+import { toast } from 'sonner'
 import type { Database } from '@/types/supabase'
 import { Button } from '@/components/ui/button'
 import {
@@ -54,6 +55,17 @@ export function EditarStockModal({
 
   // Estado para controlar visibilidad de contraseña
   const [mostrarClave, setMostrarClave] = useState(false)
+
+  // Copia la clave al portapapeles (útil en navegadores móviles)
+  const copiarClave = async () => {
+    if (!stock?.clave) return
+    try {
+      await navigator.clipboard.writeText(stock.clave)
+      toast.success('Clave copiada')
+    } catch {
+      toast.error('No se pudo copiar la clave')
+    }
+  }
 
   const {
     register,
@@ -173,21 +185,46 @@ export function EditarStockModal({
                     {...register('clave')}
                     type={mostrarClave ? 'text' : 'password'}
                     placeholder='Contraseña'
-                    className='pr-10'
+                    className='pr-16'
+                    onCopy={() => {
+                      void navigator.clipboard.writeText(watch('clave') ?? '')
+                    }}
+                    onCut={() => {
+                      void navigator.clipboard.writeText(watch('clave') ?? '')
+                      setValue('clave', '')
+                    }}
+                    onPaste={(e) => {
+                      e.preventDefault()
+                      void navigator.clipboard.readText().then((text) => {
+                        setValue('clave', text)
+                      })
+                    }}
                   />
-                  <Button
-                    type='button'
-                    variant='ghost'
-                    size='icon'
-                    className='absolute top-1/2 right-1 size-7 -translate-y-1/2'
-                    onClick={() => setMostrarClave(!mostrarClave)}
-                  >
-                    {mostrarClave ? (
-                      <IconEyeOff className='text-muted-foreground' />
-                    ) : (
-                      <IconEye className='text-muted-foreground' />
-                    )}
-                  </Button>
+                  <div className='absolute top-1/2 right-2 -translate-y-1/2 flex gap-1'>
+                    <Button
+                      type='button'
+                      variant='ghost'
+                      size='icon'
+                      className='size-7'
+                      onClick={() => setMostrarClave(!mostrarClave)}
+                    >
+                      {mostrarClave ? (
+                        <IconEyeOff className='text-muted-foreground' />
+                      ) : (
+                        <IconEye className='text-muted-foreground' />
+                      )}
+                    </Button>
+                    <Button
+                      type='button'
+                      variant='ghost'
+                      size='icon'
+                      className='size-7'
+                      onClick={copiarClave}
+                      aria-label='Copiar clave'
+                    >
+                      <IconCopy className='text-muted-foreground' />
+                    </Button>
+                  </div>
                 </div>
                 {errors.clave && (
                   <p className='text-destructive text-sm'>

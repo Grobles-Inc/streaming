@@ -599,33 +599,6 @@ export function ProductoFormDialog({
                     </FormItem>
                   )}
                 />
-                <FormField
-                  control={form.control}
-                  name='duracion_cartel_dias'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Duración del cartel</FormLabel>
-                      <Select
-                        value={String(field.value)}
-                        onValueChange={(value) => field.onChange(Number(value))}
-                      >
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder='Selecciona duración' />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value='15'>15 días</SelectItem>
-                          <SelectItem value='30'>30 días</SelectItem>
-                          <SelectItem value='180'>
-                            6 meses (180 días)
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
               </div>
 
               {/* Columna 2 */}

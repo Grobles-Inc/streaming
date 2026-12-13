@@ -1,11 +1,12 @@
 export function etiquetaDuracionCartel(dias: number): string {
-  if (dias === 180) return '6 meses'
+  if (dias === 365) return 'Sin caducidad'
   return `${dias} ${dias === 1 ? 'día' : 'días'}`
 }
 
 /**
  * Costo del cartel para una duración. La base siempre está expresada por
- * 30 días, así que 15 días cobra la mitad y 180 días cobra 6 veces.
+ * 30 días, así que 60 días cobra el doble y 365 días (sin caducidad) cobra
+ * aproximadamente 12 veces.
  */
 export function calcularCostoCartel(base30: number, dias: number): number {
   return Math.round(base30 * (dias / 30) * 100) / 100

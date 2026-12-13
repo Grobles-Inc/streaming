@@ -127,7 +127,7 @@ export default function ComprarProductoModal({
       : 0
     const stockDisponible = stockProductosIds?.length ?? stockEnPayload
 
-    if (stockDisponible === 0) {
+    if (stockDisponible === 0 && producto.disponibilidad !== 'a_pedido') {
       toast.error('No hay stock disponible', { duration: 3000 })
       return
     }

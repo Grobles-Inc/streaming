@@ -17,11 +17,11 @@ export const estadoProductoSchema = z.union([
 ])
 export type EstadoProducto = z.infer<typeof estadoProductoSchema>
 
-// Duración del cartel: 15 días, 30 días o 6 meses (180 días)
+// Duración del cartel: 30 días, 60 días o sin caducidad (365 días = 1 año)
 export const duracionCartelSchema = z.union([
-  z.literal(15),
   z.literal(30),
-  z.literal(180),
+  z.literal(60),
+  z.literal(365),
 ])
 export type DuracionCartel = z.infer<typeof duracionCartelSchema>
 
